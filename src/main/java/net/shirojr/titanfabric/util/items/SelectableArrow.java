@@ -61,7 +61,7 @@ public interface SelectableArrow {
 
         Integer selectedIndexOfBag = arrowSelector.getSelectedIndexOfBag(weaponStack);
         ItemStack bagStack = null;
-        NonNullList<ItemStack> playerInventory = player.getInventory().items;
+        NonNullList<ItemStack> playerInventory = player.getInventory().getNonEquipmentItems();
 
         if (selectedIndexOfBag == null) {
             if (selectedIndex < 0 || selectedIndex >= playerInventory.size()) return null;
@@ -119,7 +119,7 @@ public interface SelectableArrow {
                 }
             }
 
-            NonNullList<ItemStack> playerInventory = player.getInventory().items;
+            NonNullList<ItemStack> playerInventory = player.getInventory().getNonEquipmentItems();
             for (int inventoryIndex = 0; inventoryIndex < playerInventory.size(); inventoryIndex++) {
                 ItemStack stack = playerInventory.get(inventoryIndex);
                 if (stack.equals(searchStack)) {

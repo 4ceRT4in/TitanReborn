@@ -2,7 +2,7 @@ package net.shirojr.titanfabric.mixin;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
@@ -24,7 +24,7 @@ import java.util.List;
 @Mixin(CrossbowItem.class)
 public class CrossbowItemMixin implements SelectableArrow {
     @Inject(method = "use", at = @At("HEAD"))
-    private void titanFabric$use(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
+    private void titanFabric$use(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
         if (!world.isClientSide()) ArrowSelectionHelper.cleanUpProjectileSelection(user, user.getItemInHand(hand));
     }
 

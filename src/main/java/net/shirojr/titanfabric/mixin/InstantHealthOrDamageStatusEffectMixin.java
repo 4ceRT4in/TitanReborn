@@ -4,13 +4,14 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.HealOrHarmMobEffect;
-import net.minecraft.world.effect.InstantenousMobEffect;
+import net.minecraft.world.effect.InstantaneousMobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.item.custom.armor.CitrinArmorItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -22,10 +23,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import java.util.stream.IntStream;
 
 @Mixin(HealOrHarmMobEffect.class)
-public abstract class InstantHealthOrDamageStatusEffectMixin extends InstantenousMobEffect {
+public abstract class InstantHealthOrDamageStatusEffectMixin extends InstantaneousMobEffect {
 
     @Unique
     private static final Map<LivingEntity, Long> ticks = Collections.synchronizedMap(new WeakHashMap<>());
@@ -34,21 +34,23 @@ public abstract class InstantHealthOrDamageStatusEffectMixin extends Instantenou
         super(statusEffectCategory, i);
     }
 
-    @Inject(method = "applyInstantEffect", at = @At("HEAD"), cancellable = true)
-    public void applyInstantEffect(Entity source, Entity attacker, LivingEntity target, int amplifier, double proximity, CallbackInfo ci) {
+    @Inject(method = "applyInstantaneousEffect", at = @At("HEAD"), cancellable = true)
+    public void applyInstantEffect(ServerLevel world, Entity source, Entity attacker, LivingEntity target, int amplifier, double proximity, CallbackInfo ci) {
         long time = target.level().getGameTime();
         Long last = ticks.put(target, time);
         if (last != null && last == time) ci.cancel();
     }
 
-    @WrapOperation(method = "applyInstantEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;damage(Lnet/minecraft/entity/damage/DamageSource;F)Z"))
-    private boolean adjustDamage(LivingEntity instance, DamageSource source, float amount, Operation<Boolean> original) {
+    @WrapOperation(method = "applyInstantaneousEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
+    private boolean adjustDamage(LivingEntity instance, ServerLevel world, DamageSource source, float amount, Operation<Boolean> original) {
         float newAmount = amount;
 
         if (instance instanceof Player player) {
-            List<Item> armorSet = IntStream.rangeClosed(0, 3)
-                    .mapToObj(player.getInventory()::getArmor)
-                    .map(ItemStack::getItem).toList();
+            List<Item> armorSet = List.of(
+                    player.getItemBySlot(EquipmentSlot.FEET).getItem(),
+                    player.getItemBySlot(EquipmentSlot.LEGS).getItem(),
+                    player.getItemBySlot(EquipmentSlot.CHEST).getItem(),
+                    player.getItemBySlot(EquipmentSlot.HEAD).getItem());
             int itemCount = 0;
             for (Item armorItem : armorSet) {
                 if (armorItem instanceof CitrinArmorItem) itemCount++;
@@ -62,6 +64,6 @@ public abstract class InstantHealthOrDamageStatusEffectMixin extends Instantenou
             }
         }
 
-        return original.call(instance, source, newAmount);
+        return original.call(instance, world, source, newAmount);
     }
 }

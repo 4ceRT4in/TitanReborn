@@ -1,6 +1,6 @@
 package net.shirojr.titanfabric.init;
 
-import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
+import net.fabricmc.fabric.api.registry.FabricPotionBrewingBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -64,7 +64,7 @@ public class TitanFabricPotions {
     }
 
     public static void registerRecipes(Holder<Potion> input, Item ingredient, Holder<Potion> output) {
-        FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> builder.addMix(input, ingredient, output));
+        FabricPotionBrewingBuilder.BUILD.register(builder -> builder.addMix(input, ingredient, output));
     }
 
     public static void initialize() {

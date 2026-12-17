@@ -1,12 +1,12 @@
 package net.shirojr.titanfabric.item.custom.misc;
 
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -42,7 +42,7 @@ public class BackPackItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         if (hand.equals(InteractionHand.MAIN_HAND)) {
             openScreen(user, user.getItemInHand(hand));
         }
@@ -54,7 +54,7 @@ public class BackPackItem extends Item {
         if (!(backpackItemStack.getItem() instanceof BackPackItem backPackItem))
             return;
         if (!world.isClientSide()) {
-            user.openMenu(new ExtendedScreenHandlerFactory<>() {
+            user.openMenu(new ExtendedMenuProvider<>() {
 
                 @Override
                 public Object getScreenOpeningData(ServerPlayer player) {

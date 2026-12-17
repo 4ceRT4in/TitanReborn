@@ -1,8 +1,8 @@
 package net.shirojr.titanfabric.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -25,8 +25,8 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class TitanFabricTagProviders {
-    public static class ItemTagsProvider extends FabricTagProvider<Item> {
-        public ItemTagsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public static class ItemTagsProvider extends FabricTagsProvider<Item> {
+        public ItemTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
             super(output, Registries.ITEM, registriesFuture);
         }
 
@@ -84,8 +84,8 @@ public class TitanFabricTagProviders {
         }
     }
 
-    public static class BlockTagsProvider extends FabricTagProvider<Block> {
-        public BlockTagsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public static class BlockTagsProvider extends FabricTagsProvider<Block> {
+        public BlockTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
             super(output, Registries.BLOCK, registriesFuture);
         }
 
@@ -115,8 +115,8 @@ public class TitanFabricTagProviders {
         }
     }
 
-    public static class DamageTypeTagsProvider extends FabricTagProvider<DamageType> {
-        public DamageTypeTagsProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public static class DamageTypeTagsProvider extends FabricTagsProvider<DamageType> {
+        public DamageTypeTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
             super(output, Registries.DAMAGE_TYPE, registriesFuture);
         }
 
@@ -129,7 +129,7 @@ public class TitanFabricTagProviders {
                 }
             }
             for (var entry : invertedMap.entrySet()) {
-                FabricTagProvider<DamageType>.FabricTagBuilder builder = tag(entry.getKey()).setReplace(false);
+                FabricTagsProvider<DamageType>.FabricTagBuilder builder = tag(entry.getKey()).setReplace(false);
                 for (TitanFabricDamageTypes.DamageTypePair damageTypePair : entry.getValue()) {
                     builder.addOptional(damageTypePair.get());
                 }

@@ -4,13 +4,12 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.component.ChargedProjectiles;
-import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.util.Unit;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.item.custom.TitanFabricArrowItem;
 import net.shirojr.titanfabric.item.custom.TitanFabricShieldItem;
@@ -45,7 +44,7 @@ import java.util.Set;
 public interface TitanFabricItems {
     List<Item> ALL_ITEMS = new ArrayList<>();
 
-    List<SwordItem> EFFECT_SWORDS = new ArrayList<>();
+    List<TitanFabricSwordItem> EFFECT_SWORDS = new ArrayList<>();
     List<TitanFabricSpearItem> EFFECT_SPEARS = new ArrayList<>();
     List<CitrinArmorItem> CITRIN_ARMOR_ITEMS = new ArrayList<>();
     List<EmberArmorItem> EMBER_ARMOR_ITEMS = new ArrayList<>();
@@ -66,31 +65,31 @@ public interface TitanFabricItems {
 
     //region armor
     CitrinArmorItem CITRIN_HELMET = registerArmor("citrin_helmet",
-            new CitrinArmorItem(ArmorItem.Type.HELMET, new Item.Properties()), CITRIN_ARMOR_ITEMS);
+            new CitrinArmorItem(ArmorType.HELMET, new Item.Properties()), CITRIN_ARMOR_ITEMS);
     CitrinArmorItem CITRIN_CHESTPLATE = registerArmor("citrin_chestplate",
-            new CitrinArmorItem(ArmorItem.Type.CHESTPLATE, new Item.Properties()), CITRIN_ARMOR_ITEMS);
+            new CitrinArmorItem(ArmorType.CHESTPLATE, new Item.Properties()), CITRIN_ARMOR_ITEMS);
     CitrinArmorItem CITRIN_LEGGINGS = registerArmor("citrin_leggings",
-            new CitrinArmorItem(ArmorItem.Type.LEGGINGS, new Item.Properties()), CITRIN_ARMOR_ITEMS);
+            new CitrinArmorItem(ArmorType.LEGGINGS, new Item.Properties()), CITRIN_ARMOR_ITEMS);
     CitrinArmorItem CITRIN_BOOTS = registerArmor("citrin_boots",
-            new CitrinArmorItem(ArmorItem.Type.BOOTS, new Item.Properties()), CITRIN_ARMOR_ITEMS);
+            new CitrinArmorItem(ArmorType.BOOTS, new Item.Properties()), CITRIN_ARMOR_ITEMS);
 
     EmberArmorItem EMBER_HELMET = registerArmor("ember_helmet",
-            new EmberArmorItem(ArmorItem.Type.HELMET, new Item.Properties().fireResistant()), EMBER_ARMOR_ITEMS);
+            new EmberArmorItem(ArmorType.HELMET, new Item.Properties().fireResistant()), EMBER_ARMOR_ITEMS);
     EmberArmorItem EMBER_CHESTPLATE = registerArmor("ember_chestplate",
-            new EmberArmorItem(ArmorItem.Type.CHESTPLATE, new Item.Properties().fireResistant()), EMBER_ARMOR_ITEMS);
+            new EmberArmorItem(ArmorType.CHESTPLATE, new Item.Properties().fireResistant()), EMBER_ARMOR_ITEMS);
     EmberArmorItem EMBER_LEGGINGS = registerArmor("ember_leggings",
-            new EmberArmorItem(ArmorItem.Type.LEGGINGS, new Item.Properties().fireResistant()), EMBER_ARMOR_ITEMS);
+            new EmberArmorItem(ArmorType.LEGGINGS, new Item.Properties().fireResistant()), EMBER_ARMOR_ITEMS);
     EmberArmorItem EMBER_BOOTS = registerArmor("ember_boots",
-            new EmberArmorItem(ArmorItem.Type.BOOTS, new Item.Properties().fireResistant()), EMBER_ARMOR_ITEMS);
+            new EmberArmorItem(ArmorType.BOOTS, new Item.Properties().fireResistant()), EMBER_ARMOR_ITEMS);
 
     LegendArmorItem LEGEND_HELMET = registerArmor("legend_helmet",
-            new LegendArmorItem(ArmorItem.Type.HELMET, new Item.Properties(), 2.0f), LEGEND_ARMOR_ITEMS);
+            new LegendArmorItem(ArmorType.HELMET, new Item.Properties(), 2.0f), LEGEND_ARMOR_ITEMS);
     LegendArmorItem LEGEND_CHESTPLATE = registerArmor("legend_chestplate",
-            new LegendArmorItem(ArmorItem.Type.CHESTPLATE, new Item.Properties(), 4.0f), LEGEND_ARMOR_ITEMS);
+            new LegendArmorItem(ArmorType.CHESTPLATE, new Item.Properties(), 4.0f), LEGEND_ARMOR_ITEMS);
     LegendArmorItem LEGEND_LEGGINGS = registerArmor("legend_leggings",
-            new LegendArmorItem(ArmorItem.Type.LEGGINGS, new Item.Properties(), 3.0f), LEGEND_ARMOR_ITEMS);
+            new LegendArmorItem(ArmorType.LEGGINGS, new Item.Properties(), 3.0f), LEGEND_ARMOR_ITEMS);
     LegendArmorItem LEGEND_BOOTS = registerArmor("legend_boots",
-            new LegendArmorItem(ArmorItem.Type.BOOTS, new Item.Properties(), 1.0f), LEGEND_ARMOR_ITEMS);
+            new LegendArmorItem(ArmorType.BOOTS, new Item.Properties(), 1.0f), LEGEND_ARMOR_ITEMS);
     //endregion
 
     HashSet<WeaponEffectData> INNATE_POISON_COMP = new HashSet<>(Set.of(new WeaponEffectData(WeaponEffectType.INNATE_EFFECT, WeaponEffect.POISON, 2)));
@@ -106,16 +105,16 @@ public interface TitanFabricItems {
             new EmberSwordItem(true, TitanFabricToolMaterials.EMBER_GREAT, removeBaseDamage(8), -3f, SwordType.GREAT_SWORD, new Item.Properties().fireResistant().component(TitanFabricDataComponents.WEAPON_EFFECTS, INNATE_FIRE_COMP)));
     LegendSwordItem LEGEND_SWORD = registerEffectSword("legend_sword",
             new LegendSwordItem(true, TitanFabricToolMaterials.LEGEND, removeBaseDamage(8), -2.4f, SwordType.DEFAULT,
-                    new Item.Properties().component(DataComponents.UNBREAKABLE, new Unbreakable(true))));
+                    new Item.Properties().component(DataComponents.UNBREAKABLE, Unit.INSTANCE)));
     LegendSwordItem LEGEND_GREATSWORD = registerEffectSword("legend_greatsword",
             new LegendSwordItem(true, TitanFabricToolMaterials.LEGEND_GREAT, removeBaseDamage(9), -3f, SwordType.GREAT_SWORD,
-                    new Item.Properties().component(DataComponents.UNBREAKABLE, new Unbreakable(true))));
+                    new Item.Properties().component(DataComponents.UNBREAKABLE, Unit.INSTANCE)));
     DiamondSwordItem DIAMOND_SWORD = registerEffectSword("diamond_sword",
             new DiamondSwordItem(true, TitanFabricToolMaterials.DIAMOND, 6, -2.4f, SwordType.DEFAULT, null, new Item.Properties(), false));
     DiamondSwordItem DIAMOND_GREATSWORD = registerEffectSword("diamond_greatsword",
             new DiamondSwordItem(true, TitanFabricToolMaterials.DIAMOND_GREAT, removeBaseDamage(8), -3f, SwordType.GREAT_SWORD, null, new Item.Properties(), true));
-    SwordItem NETHERITE_SWORD = new SwordItem(TitanFabricToolMaterials.NETHERITE,
-            new Item.Properties().fireResistant().attributes(SwordItem.createAttributes(TitanFabricToolMaterials.NETHERITE, removeBaseDamage(9), -2.4f)));  // registered in ItemsMixin class
+    Item NETHERITE_SWORD = new Item(new Item.Properties().fireResistant()
+            .sword(TitanFabricToolMaterials.NETHERITE.toToolMaterial(), removeBaseDamage(9), -2.4f));  // registered in ItemsMixin class
     TitanFabricSwordItem NETHERITE_GREATSWORD = register("netherite_greatsword",
             new TitanFabricSwordItem(false, TitanFabricToolMaterials.NETHERITE_GREAT, removeBaseDamage(10), -3f, SwordType.GREAT_SWORD, null, new Item.Properties().fireResistant()));
 
@@ -127,10 +126,10 @@ public interface TitanFabricItems {
 
     TitanCrossBowItem TITAN_CROSSBOW = register("legend_crossbow", new TitanCrossBowItem(new Item.Properties().stacksTo(1)
             .component(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY)
-            .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
+            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE)
     ));
     LegendBowItem LEGEND_BOW = register("legend_bow", new LegendBowItem(new Item.Properties().stacksTo(1)
-            .component(DataComponents.UNBREAKABLE, new Unbreakable(true)))
+            .component(DataComponents.UNBREAKABLE, Unit.INSTANCE))
     );
     NetheriteBowItem NETHERITE_BOW = register("netherite_bow", new NetheriteBowItem(
             new Item.Properties().durability(500).fireResistant()));
@@ -150,7 +149,7 @@ public interface TitanFabricItems {
     TitanFabricShieldItem NETHERITE_SHIELD = register("netherite_shield",
             new TitanFabricShieldItem(new Item.Properties().stacksTo(1).durability(3370).fireResistant(),2, Items.NETHERITE_INGOT));
     TitanFabricShieldItem LEGEND_SHIELD = register("legend_shield",
-            new TitanFabricShieldItem(new Item.Properties().stacksTo(1).component(DataComponents.UNBREAKABLE, new Unbreakable(true)),3, TitanFabricItems.LEGEND_INGOT));
+            new TitanFabricShieldItem(new Item.Properties().stacksTo(1).component(DataComponents.UNBREAKABLE, Unit.INSTANCE),3, TitanFabricItems.LEGEND_INGOT));
 
     ArmorPlatingItem CITRIN_ARMOR_PLATING = register("citrin_armor_plating",
             new ArmorPlatingItem(new Item.Properties().stacksTo(16), ArmorPlateType.CITRIN));
@@ -204,7 +203,7 @@ public interface TitanFabricItems {
         return registeredEntry;
     }
 
-    private static <T extends SwordItem> T registerEffectSword(String name, T item) {
+    private static <T extends TitanFabricSwordItem> T registerEffectSword(String name, T item) {
         register(name, item);
         EFFECT_SWORDS.add(item);
         return item;
@@ -216,7 +215,7 @@ public interface TitanFabricItems {
         return item;
     }
 
-    private static <T extends ArmorItem> T registerArmor(String name, T item, List<T> list) {
+    private static <T extends Item> T registerArmor(String name, T item, List<T> list) {
         register(name, item);
         list.add(item);
         return item;

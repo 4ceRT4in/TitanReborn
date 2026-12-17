@@ -1,7 +1,7 @@
 package net.shirojr.titanfabric.event.custom;
 
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.world.entity.player.Player;
 import net.shirojr.titanfabric.render.renderer.ParachuteFeatureRenderer;
 import org.jetbrains.annotations.NotNull;
@@ -31,8 +31,8 @@ public class ParachuteFeatureRendererEventHandler {
     //endregion
 
     public static void register() {
-        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
-            if (entityRenderer instanceof PlayerRenderer) {
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
+            if (entityRenderer instanceof AvatarRenderer) {
                 registrationHelper.register(new ParachuteFeatureRenderer(entityRenderer, context.getModelSet()));
             }
         });

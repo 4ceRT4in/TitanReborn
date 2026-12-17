@@ -4,7 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -47,8 +47,8 @@ public class NetheriteBowItem extends TitanFabricBowItem {
             Integer bagSlot = getSelectedIndexOfBag(stack);
             if (bagSlot != null) {
                 ItemStack bag = bagSlot == -1 ? player.getOffhandItem()
-                        : bagSlot >= 0 && bagSlot < player.getInventory().items.size()
-                        ? player.getInventory().items.get(bagSlot) : ItemStack.EMPTY;
+                        : bagSlot >= 0 && bagSlot < player.getInventory().getNonEquipmentItems().size()
+                        ? player.getInventory().getNonEquipmentItems().get(bagSlot) : ItemStack.EMPTY;
                 BackPackContent contents = bag.get(TitanFabricDataComponents.BACKPACK_CONTENT);
                 if (bag.getItem() instanceof BackPackItem && contents != null) {
                     // Vanilla consumes the selected stack in place. Detach the contents first,

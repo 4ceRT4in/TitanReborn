@@ -4,7 +4,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Tuple;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -12,7 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
@@ -37,7 +37,7 @@ public class CitrinStarEntity extends ThrowableItemProjectile {
     }
 
     public CitrinStarEntity(Level world, LivingEntity owner) {
-        super(TitanFabricEntities.CITRIN_STAR, owner, world);
+        super(TitanFabricEntities.CITRIN_STAR, owner, world, TitanFabricItems.CITRIN_STAR.getDefaultInstance());
     }
 
     @Override
@@ -56,7 +56,7 @@ public class CitrinStarEntity extends ThrowableItemProjectile {
     }
 
     private Holder<MobEffect> updateStatusEffects(LivingEntity livingEntity, Holder<MobEffect> statusEffect) {
-        if (!level().isClientSide) {
+        if (!level().isClientSide()) {
             boolean unchanged = livingEntity.hasEffect(statusEffect) && !this.changedEffects.contains(statusEffect);
             if (unchanged) {
                 Holder<MobEffect> oppositeEffect = getEffectOpposites().getOpposite(statusEffect);
@@ -178,11 +178,11 @@ public class CitrinStarEntity extends ThrowableItemProjectile {
     }
 
     private BiDirectionalLookup<Holder<MobEffect>> getEffectOpposites() {
-        Set<Tuple<Holder<MobEffect>, Holder<MobEffect>>> opposites = new HashSet<>();
-        opposites.add(new Tuple<>(MobEffects.BLINDNESS, MobEffects.NIGHT_VISION));
-        opposites.add(new Tuple<>(MobEffects.POISON, MobEffects.REGENERATION));
-        opposites.add(new Tuple<>(MobEffects.WEAKNESS, MobEffects.DAMAGE_BOOST));
-        opposites.add(new Tuple<>(MobEffects.MOVEMENT_SLOWDOWN, MobEffects.MOVEMENT_SPEED));
+        Set<Pair<Holder<MobEffect>, Holder<MobEffect>>> opposites = new HashSet<>();
+        opposites.add(Pair.of(MobEffects.BLINDNESS, MobEffects.NIGHT_VISION));
+        opposites.add(Pair.of(MobEffects.POISON, MobEffects.REGENERATION));
+        opposites.add(Pair.of(MobEffects.WEAKNESS, MobEffects.STRENGTH));
+        opposites.add(Pair.of(MobEffects.SLOWNESS, MobEffects.SPEED));
         return new BiDirectionalLookup<>(opposites);
     }
 }

@@ -1,7 +1,7 @@
 package net.shirojr.titanfabric.datagen;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
@@ -18,8 +18,8 @@ import net.shirojr.titanfabric.init.TitanFabricItems;
 
 import java.util.concurrent.CompletableFuture;
 
-public class TitanFabricBlockLootTableProvider extends FabricBlockLootTableProvider {
-    public TitanFabricBlockLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
+public class TitanFabricBlockLootTableProvider extends FabricBlockLootSubProvider {
+    public TitanFabricBlockLootTableProvider(FabricPackOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(dataOutput, registryLookup);
     }
 

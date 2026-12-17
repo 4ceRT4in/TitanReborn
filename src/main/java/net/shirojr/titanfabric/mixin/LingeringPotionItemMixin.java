@@ -1,7 +1,7 @@
 package net.shirojr.titanfabric.mixin;
 
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.LingeringPotionItem;
@@ -21,7 +21,7 @@ public abstract class LingeringPotionItemMixin extends PotionItem {
 
     @Inject(method = "use", at = @At("RETURN"))
     private void onUse(Level world, Player user, InteractionHand hand,
-                       CallbackInfoReturnable<InteractionResultHolder<ItemStack>> info) {
+                       CallbackInfoReturnable<InteractionResult> info) {
         // Add a cooldown to prevent splash damage/health from becoming too overpowered when stackable
         user.getCooldowns().addCooldown(this, 10 * 10);
     }

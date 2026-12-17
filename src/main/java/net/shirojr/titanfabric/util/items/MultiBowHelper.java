@@ -3,7 +3,7 @@ package net.shirojr.titanfabric.util.items;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,7 +27,7 @@ public final class MultiBowHelper {
         if(!(entity instanceof Player player)) return 0.0f;
         if(player.isCreative()) return 3.0f;
         float count = 0;
-        for (ItemStack stack : player.getInventory().items) {
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
             if (stack.getItem() instanceof ArrowItem && !(stack.getItem() instanceof TitanFabricArrowItem)) count += stack.getCount();
         }
         return Math.min(count, 3.0f);
@@ -115,7 +115,7 @@ public final class MultiBowHelper {
             }
         }
         if (outputStack.isEmpty()) {
-            for (ItemStack stack : player.getInventory().items) {
+            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
                 if (!isSelectableArrow.test(stack)) continue;
                 outputStack = stack;
                 break;

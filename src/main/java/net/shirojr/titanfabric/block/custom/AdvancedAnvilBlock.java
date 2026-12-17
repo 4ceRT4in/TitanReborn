@@ -1,6 +1,5 @@
 package net.shirojr.titanfabric.block.custom;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +25,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -36,9 +35,8 @@ import net.shirojr.titanfabric.block.stats.TitanFabricStats;
 import org.jetbrains.annotations.Nullable;
 
 public class AdvancedAnvilBlock extends FallingBlock {
-    public static final MapCodec<AdvancedAnvilBlock> CODEC = simpleCodec(AdvancedAnvilBlock::new);
     private static final Component TITLE = Component.translatable("block.titanfabric.netherite_anvil");
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 
     public AdvancedAnvilBlock(Properties settings) {
         super(settings);
@@ -46,8 +44,8 @@ public class AdvancedAnvilBlock extends FallingBlock {
     }
 
     @Override
-    protected MapCodec<? extends FallingBlock> codec() {
-        return CODEC;
+    public int getDustColor(BlockState state, BlockGetter world, BlockPos pos) {
+        return state.getMapColor(world, pos).col;
     }
 
 
@@ -73,7 +71,7 @@ public class AdvancedAnvilBlock extends FallingBlock {
 
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
-        if (world.isClientSide) return InteractionResult.SUCCESS;
+        if (world.isClientSide()) return InteractionResult.SUCCESS;
         player.openMenu(state.getMenuProvider(world, pos));
         player.awardStat(TitanFabricStats.USED_ADVANCED_ANVIL);
         return InteractionResult.CONSUME;

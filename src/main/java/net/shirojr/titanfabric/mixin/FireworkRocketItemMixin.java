@@ -1,7 +1,7 @@
 package net.shirojr.titanfabric.mixin;
 
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.FireworkRocketItem;
 import net.minecraft.world.item.Item;
@@ -21,8 +21,8 @@ public abstract class FireworkRocketItemMixin extends Item {
 
 
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
-    public void use(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
-        if(!world.isClientSide && world.getGameRules().getBoolean(TitanFabricGamerules.DISABLE_ELYTRA_BOOSTING)) {
+    public void use(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+        if(!world.isClientSide && world.getGameRules().get(TitanFabricGamerules.DISABLE_ELYTRA_BOOSTING)) {
             cir.cancel();
         }
     }

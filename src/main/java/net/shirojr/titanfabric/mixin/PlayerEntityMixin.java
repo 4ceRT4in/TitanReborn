@@ -120,7 +120,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
 
     @Unique
     private boolean titanfabric$isDisableSwimmingEnabledServer() {
-        return this.level().getGameRules().getBoolean(TitanFabricGamerules.DISABLE_SWIMMING);
+        return this.level().getGameRules().get(TitanFabricGamerules.DISABLE_SWIMMING);
     }
 
 
@@ -266,7 +266,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
                 ci.cancel();
                 return;
             }
-            if (!target.level().isClientSide() && target.level().getGameRules().getBoolean(TitanFabricGamerules.GREATSWORD_COOLDOWN)) {
+            if (!target.level().isClientSide() && target.level().getGameRules().get(TitanFabricGamerules.GREATSWORD_COOLDOWN)) {
                 cooldown = titanFabricSwordItem.getCooldownTicks();
             }
         } else if (stack.getItem() instanceof TitanFabricSpearItem) {
@@ -289,7 +289,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
 
     @Inject(method = "getAttackCooldownProgressPerTick", at = @At("HEAD"), cancellable = true)
     private void titanfabric$getAttackCooldownProgressPerTickMixin(CallbackInfoReturnable<Float> cir) {
-        if (this.level().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_COMBAT)) {
+        if (this.level().getGameRules().get(TitanFabricGamerules.LEGACY_COMBAT)) {
             cir.setReturnValue(Float.MIN_NORMAL);
         }
     }

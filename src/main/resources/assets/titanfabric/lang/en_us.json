@@ -245,6 +245,7 @@
   "itemGroup.titanfabric.greatsword_variants": "§e§kl §r§3Effect Greatswords §e§kl",
   "itemGroup.titanfabric.spear_variants": "§e§kl §r§3Effect Spears §e§kl",
   "keys.titanfabric.misc": "Titan Reborn",
+  "key.category.titanfabric.misc": "Titan Reborn",
   "key.titanfabric.arrow.selection": "Change Arrow Selection For Bows",
 
   "overlay.titanfabric.netherite.resistance": "Active",

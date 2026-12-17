@@ -39,7 +39,7 @@ public abstract class HungerManagerMixin {
     // method from Globox1997
     @Inject(method = "update", at = @At("HEAD"), cancellable = true)
     private void updateMixin(Player player, CallbackInfo info) {
-        if (player.level().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_FOOD_REGENERATION)) {
+        if (player.level().getGameRules().get(TitanFabricGamerules.LEGACY_FOOD_REGENERATION)) {
             Difficulty difficulty = player.level().getDifficulty();
             this.prevFoodLevel = this.foodLevel;
             if (this.exhaustion > 4.0f) {
@@ -50,7 +50,7 @@ public abstract class HungerManagerMixin {
                     this.foodLevel = Math.max(this.foodLevel - 1, 0);
                 }
             }
-            if (player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION) && this.foodLevel >= 18 && player.isHurt()) {
+            if (player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION) && this.foodLevel >= 18 && player.isHurt()) {
                 ++this.foodTickTimer;
                 int requiredFoodTick = 80;
                 MobEffectInstance witherEffectInstance = player.getEffect(MobEffects.WITHER);

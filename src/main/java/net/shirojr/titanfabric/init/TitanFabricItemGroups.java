@@ -1,8 +1,8 @@
 package net.shirojr.titanfabric.init;
 
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -18,7 +18,6 @@ import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -39,7 +38,7 @@ public class TitanFabricItemGroups {
 
     public static final ResourceKey<CreativeModeTab> TITAN = register(
             "titan",
-            FabricItemGroup.builder()
+            FabricCreativeModeTab.builder()
                     .icon(() -> new ItemStack(TitanFabricBlocks.LEGEND_CRYSTAL))
                     .title(Component.translatable("itemGroup.titanfabric.titan"))
                     .build()
@@ -49,7 +48,7 @@ public class TitanFabricItemGroups {
     // in the intended order without changing their visible translated names.
     public static final ResourceKey<CreativeModeTab> SWORD_VARIANTS = register(
             "titan_1_sword_variants",
-            FabricItemGroup.builder()
+            FabricCreativeModeTab.builder()
                     .icon(() -> new ItemStack(TitanFabricItems.LEGEND_SWORD))
                     .title(Component.translatable("itemGroup.titanfabric.sword_variants"))
                     .build()
@@ -57,7 +56,7 @@ public class TitanFabricItemGroups {
 
     public static final ResourceKey<CreativeModeTab> GREATSWORD_VARIANTS = register(
             "titan_2_greatsword_variants",
-            FabricItemGroup.builder()
+            FabricCreativeModeTab.builder()
                     .icon(() -> new ItemStack(TitanFabricItems.LEGEND_GREATSWORD))
                     .title(Component.translatable("itemGroup.titanfabric.greatsword_variants"))
                     .build()
@@ -65,7 +64,7 @@ public class TitanFabricItemGroups {
 
     public static final ResourceKey<CreativeModeTab> SPEAR_VARIANTS = register(
             "titan_3_spear_variants",
-            FabricItemGroup.builder()
+            FabricCreativeModeTab.builder()
                     .icon(() -> new ItemStack(TitanFabricItems.LEGEND_SPEAR))
                     .title(Component.translatable("itemGroup.titanfabric.spear_variants"))
                     .build()
@@ -74,7 +73,7 @@ public class TitanFabricItemGroups {
 
     static {
 
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries ->
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries ->
                 addPotionFamilies(
                         entries,
                         List.of(TitanFabricPotions.STRONG_FIRE_RESISTANCE),
@@ -82,7 +81,7 @@ public class TitanFabricItemGroups {
                 )
         );
 
-        ItemGroupEvents.modifyEntriesEvent(TITAN).register(entries -> {
+        CreativeModeTabEvents.modifyOutputEvent(TITAN).register(entries -> {
 
             addRaw(
                     entries,
@@ -290,14 +289,14 @@ public class TitanFabricItemGroups {
             );
         });
 
-        ItemGroupEvents.modifyEntriesEvent(SWORD_VARIANTS).register(entries ->
+        CreativeModeTabEvents.modifyOutputEvent(SWORD_VARIANTS).register(entries ->
                 addEffectSwords(
                         entries,
                         SwordType.DEFAULT
                 )
         );
 
-        ItemGroupEvents.modifyEntriesEvent(GREATSWORD_VARIANTS).register(entries ->
+        CreativeModeTabEvents.modifyOutputEvent(GREATSWORD_VARIANTS).register(entries ->
                 addEffectSwords(
                         entries,
                         SwordType.GREAT_SWORD
@@ -305,13 +304,13 @@ public class TitanFabricItemGroups {
         );
 
 
-        ItemGroupEvents.modifyEntriesEvent(SPEAR_VARIANTS).register(
+        CreativeModeTabEvents.modifyOutputEvent(SPEAR_VARIANTS).register(
                 TitanFabricItemGroups::addEffectSpears
         );
     }
 
     private static void addRaw(
-            FabricItemGroupEntries entries,
+            FabricCreativeModeTabOutput entries,
             ItemLike... items
     ) {
         for (ItemLike item : items) {
@@ -322,7 +321,7 @@ public class TitanFabricItemGroups {
     }
 
     private static void addVar(
-            FabricItemGroupEntries entries,
+            FabricCreativeModeTabOutput entries,
             ItemLike item
     ) {
         Item actualItem = item.asItem();
@@ -341,16 +340,13 @@ public class TitanFabricItemGroups {
     }
 
     private static void addEffectSwords(
-            FabricItemGroupEntries entries,
+            FabricCreativeModeTabOutput entries,
             SwordType type
     ) {
 
-        List<SwordItem> swords = TitanFabricItems.EFFECT_SWORDS
+        List<TitanFabricSwordItem> swords = TitanFabricItems.EFFECT_SWORDS
                 .stream()
-                .filter(sword ->
-                        sword instanceof TitanFabricSwordItem tf
-                                && tf.getSwordType() == type
-                )
+                .filter(sword -> sword.getSwordType() == type)
                 .sorted(
                         Comparator.comparingInt(
                                 TitanFabricItemGroups::getMaterialOrder
@@ -358,7 +354,7 @@ public class TitanFabricItemGroups {
                 )
                 .toList();
 
-        for (SwordItem sword : swords) {
+        for (TitanFabricSwordItem sword : swords) {
 
             List<ItemStack> effectStacks =
                     EffectHelper.generateWeaponEffectStacks(
@@ -374,7 +370,7 @@ public class TitanFabricItemGroups {
 
 
     private static void addEffectSpears(
-            FabricItemGroupEntries entries
+            FabricCreativeModeTabOutput entries
     ) {
 
         List<TitanFabricSpearItem> spears =
@@ -432,7 +428,7 @@ public class TitanFabricItemGroups {
     }
 
     private static void addEnchBook(
-            FabricItemGroupEntries entries,
+            FabricCreativeModeTabOutput entries,
             HolderLookup<Enchantment> wrapper,
             ResourceKey<Enchantment> key,
             int level
@@ -454,7 +450,7 @@ public class TitanFabricItemGroups {
 
     @SafeVarargs
     private static void addPotionFamilies(
-            FabricItemGroupEntries entries,
+            FabricCreativeModeTabOutput entries,
             List<Holder<Potion>>... potionFamilies
     ) {
 
@@ -479,7 +475,7 @@ public class TitanFabricItemGroups {
 
     @SafeVarargs
     private static void addPotionType(
-            FabricItemGroupEntries entries,
+            FabricCreativeModeTabOutput entries,
             Item potionItem,
             List<Holder<Potion>>... potionFamilies
     ) {

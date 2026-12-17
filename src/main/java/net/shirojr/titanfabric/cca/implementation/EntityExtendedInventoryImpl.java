@@ -26,7 +26,7 @@ public class EntityExtendedInventoryImpl extends AbstractExtendedInventoryCompon
 
     @Override
     public boolean shouldDropInventory() {
-        return super.shouldDropInventory() && !this.provider.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
+        return super.shouldDropInventory() && !this.provider.level().getGameRules().get(GameRules.KEEP_INVENTORY);
     }
 
     @Override

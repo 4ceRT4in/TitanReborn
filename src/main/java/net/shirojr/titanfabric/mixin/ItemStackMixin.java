@@ -126,7 +126,7 @@ public abstract class ItemStackMixin implements FabricItemStack {
 
     @Inject(at = @At("HEAD"), method = "finishUsing")
     private void titanfabric$finishUsing(Level world, LivingEntity user, CallbackInfoReturnable<ItemStack> info) {
-        if (((ItemStack) (Object) this).getItem() == Items.GOLDEN_APPLE && user.getCommandSenderWorld() != null && user.getCommandSenderWorld().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_ABSORPTION)) {
+        if (((ItemStack) (Object) this).getItem() == Items.GOLDEN_APPLE && user.getCommandSenderWorld() != null && user.getCommandSenderWorld().getGameRules().get(TitanFabricGamerules.LEGACY_ABSORPTION)) {
             if (user.hasEffect(MobEffects.ABSORPTION)) {
                 MobEffectInstance absorptionEffect = user.getEffect(MobEffects.ABSORPTION);
                 if (absorptionEffect != null) {

@@ -18,7 +18,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
@@ -146,7 +147,7 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         if (!canHaveStatusEffect(effect))
             return;
 
-        List<Holder<MobEffect>> blockedEffectList = List.of(MobEffects.BLINDNESS, MobEffects.POISON, MobEffects.WEAKNESS, MobEffects.WITHER, MobEffects.MOVEMENT_SLOWDOWN);
+        List<Holder<MobEffect>> blockedEffectList = List.of(MobEffects.BLINDNESS, MobEffects.POISON, MobEffects.WEAKNESS, MobEffects.WITHER, MobEffects.SLOWNESS);
 
         if (!blockedEffectList.contains(effect.getEffect())) return;
 
@@ -252,14 +253,14 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         if (entity.level() == null || entity.level().isClientSide() || source == null) return amount;
 
         if (source.is(DamageTypeTags.IS_FIRE)) {
-            int totalArmor = 0;
-            for (ItemStack armorStack : entity.getArmorSlots()) {
-                if (!armorStack.isEmpty() && armorStack.getItem() instanceof ArmorItem armorItem) {
-                    totalArmor += armorItem.getDefense();
-                }
+            double[] totalArmor = {0};
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD}) {
+                entity.getItemBySlot(slot).forEachModifier(slot, (attribute, modifier) -> {
+                    if (attribute.equals(Attributes.ARMOR)) totalArmor[0] += modifier.amount();
+                });
             }
-            if (totalArmor > 0) {
-                float multiplier = 1.0F - (totalArmor * 0.04F);
+            if (totalArmor[0] > 0) {
+                float multiplier = 1.0F - (float) (totalArmor[0] * 0.04F);
                 multiplier = Math.max(0.0F, multiplier);
                 amount = (amount * multiplier) + 0.5F;
             }
@@ -319,7 +320,7 @@ public abstract class LivingEntityMixin implements HealthAccessor {
     @Inject(method = "pushAwayFrom", at = @At("HEAD"), cancellable = true)
     private void pushAwayFrom(Entity entity, CallbackInfo ci) {
         if (entity instanceof Player player) {
-            if (!player.level().isClientSide() && player.level().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_COMBAT)) {
+            if (!player.level().isClientSide() && player.level().getGameRules().get(TitanFabricGamerules.LEGACY_COMBAT)) {
                 ci.cancel();
             }
         }

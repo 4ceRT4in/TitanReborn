@@ -167,7 +167,7 @@ public final class EffectHelper {
             return PotionContents.createItemStack(Items.POTION, Potions.POISON);
         } else if (weaponEffect.getIngredientEffect() == MobEffects.WEAKNESS) {
             return PotionContents.createItemStack(Items.POTION, Potions.WEAKNESS);
-        } else if (weaponEffect.getIngredientEffect() == MobEffects.HARM || weaponEffect.getIngredientEffect() == MobEffects.WITHER) {
+        } else if (weaponEffect.getIngredientEffect() == MobEffects.INSTANT_DAMAGE || weaponEffect.getIngredientEffect() == MobEffects.WITHER) {
             return PotionContents.createItemStack(Items.POTION, Potions.HARMING);
         } else {
             LoggerUtil.devLogger("No matching StatusEffect for WeaponEffect: " + weaponEffect.name());

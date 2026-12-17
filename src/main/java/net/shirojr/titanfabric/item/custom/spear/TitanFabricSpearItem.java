@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -16,10 +16,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.shirojr.titanfabric.item.custom.material.TitanFabricToolMaterials;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.TridentItem;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -64,7 +64,7 @@ public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCra
         return settings;
     }
 
-    private static ItemAttributeModifiers attributes(Tier material, int damage) {
+    private static ItemAttributeModifiers attributes(TitanFabricToolMaterials material, int damage) {
         return ItemAttributeModifiers.builder()
                 // Attribute tooltips include the player's intrinsic one attack-damage point.
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, damage - 1.0 + material.getAttackDamageBonus(), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
@@ -80,7 +80,7 @@ public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCra
         return tier.durability() > 0 && tier.material().getRepairIngredient().test(ingredient);
     }
 
-    @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.SPEAR; }
+    @Override public ItemUseAnimation getUseAnimation(ItemStack stack) { return ItemUseAnimation.SPEAR; }
     @Override public int getUseDuration(ItemStack stack, LivingEntity user) { return 72000; }
     public SpearTier getTier() { return tier; }
 
@@ -118,11 +118,11 @@ public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCra
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         ItemStack stack = user.getItemInHand(hand);
-        if (hasSpearCooldown(user)) return InteractionResultHolder.fail(stack);
+        if (hasSpearCooldown(user)) return InteractionResult.FAIL;
         user.startUsingItem(hand);
-        return InteractionResultHolder.consume(stack);
+        return InteractionResult.CONSUME;
     }
 
     @Override

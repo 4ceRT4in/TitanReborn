@@ -11,8 +11,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.TitanFabric;
@@ -89,7 +89,7 @@ public class TitanFabricArrowEntity extends Arrow {
     @Override
     public void tick() {
         super.tick();
-        if (this.inGround) {
+        if (this.isInGround()) {
             if (this.inGroundTime % 5 == 0) {
                 this.makeParticle(1);
             }

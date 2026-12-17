@@ -5,11 +5,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -98,7 +98,7 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
         if (!world.isClientSide()) {
             ArrowSelectionHelper.cleanUpProjectileSelection(user, user.getItemInHand(hand));
 
@@ -106,7 +106,7 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
             var comp = stack.get(TitanFabricDataComponents.MULTI_BOW_ARROWS_COUNT);
             if(comp == null) return super.use(world, user, hand);
 
-            if(comp.doubleValue() > 0) return InteractionResultHolder.fail(stack);
+            if(comp.doubleValue() > 0) return InteractionResult.FAIL;
         }
         return super.use(world, user, hand);
     }

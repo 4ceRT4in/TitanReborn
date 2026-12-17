@@ -5,7 +5,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.LingeringPotionItem;
@@ -102,14 +102,14 @@ public class BackPackItemScreenHandler extends AbstractContainerMenu {
     }
 
     @Override
-    public void clicked(int slotId, int button, ClickType actionType, Player player) {
+    public void clicked(int slotId, int button, ContainerInput actionType, Player player) {
         if(player.getMainHandItem().isEmpty()) {
             super.clicked(slotId, button, actionType, player);
             return;
         }
         if (this.backPackType == BackPackItem.Type.POTION && slotId >= 0 && slotId < this.inventory.getContainerSize()) {
             ItemStack itemToCheck;
-            if (actionType == ClickType.SWAP) {
+            if (actionType == ContainerInput.SWAP) {
                 itemToCheck = player.getInventory().getItem(button);
             } else {
                 itemToCheck = this.getCarried();
@@ -120,7 +120,7 @@ public class BackPackItemScreenHandler extends AbstractContainerMenu {
         }
         if(slotId >= 0){
             Slot slot = this.slots.get(slotId);
-            if (actionType == ClickType.SWAP && button >= 0 && button < 9) {
+            if (actionType == ContainerInput.SWAP && button >= 0 && button < 9) {
                 ItemStack swappedItem = player.getInventory().getItem(button);
                 if (swappedItem == player.getMainHandItem()) {
                     return;
@@ -129,9 +129,9 @@ public class BackPackItemScreenHandler extends AbstractContainerMenu {
             if (slot.hasItem()) {
                 ItemStack stackInSlot = slot.getItem();
                 if (stackInSlot == player.getMainHandItem() || this.getCarried() == player.getMainHandItem()) {
-                    if (actionType == ClickType.THROW || actionType == ClickType.SWAP || actionType == ClickType.QUICK_MOVE ||
-                            actionType == ClickType.PICKUP || actionType == ClickType.CLONE ||
-                            actionType == ClickType.QUICK_CRAFT || actionType == ClickType.PICKUP_ALL) {
+                    if (actionType == ContainerInput.THROW || actionType == ContainerInput.SWAP || actionType == ContainerInput.QUICK_MOVE ||
+                            actionType == ContainerInput.PICKUP || actionType == ContainerInput.CLONE ||
+                            actionType == ContainerInput.QUICK_CRAFT || actionType == ContainerInput.PICKUP_ALL) {
                         return;
                     }
                 }

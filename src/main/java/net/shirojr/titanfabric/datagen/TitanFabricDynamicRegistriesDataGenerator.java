@@ -1,6 +1,6 @@
 package net.shirojr.titanfabric.datagen;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -9,7 +9,7 @@ import net.shirojr.titanfabric.init.TitanFabricDamageTypes;
 import java.util.concurrent.CompletableFuture;
 
 public class TitanFabricDynamicRegistriesDataGenerator extends FabricDynamicRegistryProvider {
-    public TitanFabricDynamicRegistriesDataGenerator(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public TitanFabricDynamicRegistriesDataGenerator(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 

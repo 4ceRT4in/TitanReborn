@@ -4,20 +4,20 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Set;
-import net.minecraft.util.Tuple;
+import com.mojang.datafixers.util.Pair;
 
 @SuppressWarnings("unused")
 public class BiDirectionalLookup<T> {
     private final HashMap<T, T> data;
     private final HashMap<T, T> invertedData;
 
-    public BiDirectionalLookup(@Nullable Set<Tuple<T, T>> input) {
+    public BiDirectionalLookup(@Nullable Set<Pair<T, T>> input) {
         this.data = new HashMap<>();
         this.invertedData = new HashMap<>();
         if (input == null) return;
         for (var entry : input) {
-            data.put(entry.getA(), entry.getB());
-            invertedData.put(entry.getB(), entry.getA());
+            data.put(entry.getFirst(), entry.getSecond());
+            invertedData.put(entry.getSecond(), entry.getFirst());
         }
     }
 

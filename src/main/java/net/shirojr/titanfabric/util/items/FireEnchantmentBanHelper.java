@@ -24,7 +24,7 @@ public final class FireEnchantmentBanHelper {
     }
 
     public static boolean isFireEnchantmentBanEnabled(@Nullable Level world) {
-        return world != null && world.getGameRules().getBoolean(TitanFabricGamerules.DISABLE_FIRE_ENCHANTMENTS);
+        return world != null && world.getGameRules().get(TitanFabricGamerules.DISABLE_FIRE_ENCHANTMENTS);
     }
 
     public static boolean isRestrictedCombatItem(ItemStack stack) {

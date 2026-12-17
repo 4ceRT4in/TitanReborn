@@ -19,7 +19,7 @@ public enum WeaponEffect {
     FIRE("fire", MobEffects.FIRE_RESISTANCE, null, 16750848),
     POISON("poison", MobEffects.POISON, new PotionContents(Potions.POISON).getColor()),
     WEAK("weak", MobEffects.WEAKNESS, new PotionContents(Potions.WEAKNESS).getColor()),
-    WITHER("wither", MobEffects.HARM, MobEffects.WITHER, 0x0D0D0D);
+    WITHER("wither", MobEffects.INSTANT_DAMAGE, MobEffects.WITHER, 0x0D0D0D);
 
     public static final int MAX_LEVEL = 2;
 

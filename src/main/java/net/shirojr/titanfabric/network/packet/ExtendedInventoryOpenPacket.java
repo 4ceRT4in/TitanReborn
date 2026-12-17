@@ -2,7 +2,7 @@ package net.shirojr.titanfabric.network.packet;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -62,7 +62,7 @@ public record ExtendedInventoryOpenPacket(int playerEntityId,
         if (!(world.getEntity(this.playerEntityId) instanceof ServerPlayer player)) return;
         ExtendedInventoryComponent extendedInventory = ExtendedInventoryOpenPacket.this.getExtendedInventory(player.serverLevel());
 
-        player.openMenu(new ExtendedScreenHandlerFactory<ExtendedInventoryOpenPacket>() {
+        player.openMenu(new ExtendedMenuProvider<ExtendedInventoryOpenPacket>() {
             @Override
             public ExtendedInventoryOpenPacket getScreenOpeningData(ServerPlayer player) {
                 return new ExtendedInventoryOpenPacket(

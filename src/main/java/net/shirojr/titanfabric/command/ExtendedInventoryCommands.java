@@ -6,10 +6,11 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,13 +40,13 @@ public class ExtendedInventoryCommands implements CommandRegistrationCallback {
         dispatcher.register(literal("saveinventory")
                 .executes(ExtendedInventoryCommands::viewSelf)
                 .then(literal("target")
-                        .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(argument("entity", EntityArgument.entity())
                                 .executes(ExtendedInventoryCommands::viewOther)
                         )
                 )
                 .then(literal("global")
-                        .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(ExtendedInventoryCommands::viewGlobal)
                 )
         );
@@ -83,12 +84,12 @@ public class ExtendedInventoryCommands implements CommandRegistrationCallback {
     private static int view(ServerPlayer opener, @Nullable LivingEntity target) {
         ExtendedInventoryComponent inventoryComponent;
         if (target == null) {
-            inventoryComponent = ExtendedInventoryComponent.getGlobal(opener.serverLevel());
+            inventoryComponent = ExtendedInventoryComponent.getGlobal(opener.level());
         } else {
             inventoryComponent = ExtendedInventoryComponent.getTeamOrEntity(target);
         }
 
-        opener.openMenu(new ExtendedScreenHandlerFactory<ExtendedInventoryOpenPacket>() {
+        opener.openMenu(new ExtendedMenuProvider<ExtendedInventoryOpenPacket>() {
             @Override
             public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
                 return new ExtendedInventoryScreenHandler(syncId, playerInventory, inventoryComponent);

@@ -1,9 +1,10 @@
 package net.shirojr.titanfabric.block.custom;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,25 +24,25 @@ public class BarrelBombBlock extends Block {
 
     @Override public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(world, pos, state, placer, stack);
-        if (!world.isClientSide && placer instanceof Player player) {
-            player.getCooldowns().addCooldown(TitanFabricBlocks.CITRIN_BARREL_BOMB.asItem(), 5 * 20);
-            player.getCooldowns().addCooldown(TitanFabricBlocks.EMBER_BARREL_BOMB.asItem(), 5 * 20);
+        if (!world.isClientSide() && placer instanceof Player player) {
+            player.getCooldowns().addCooldown(TitanFabricBlocks.CITRIN_BARREL_BOMB.asItem().getDefaultInstance(), 5 * 20);
+            player.getCooldowns().addCooldown(TitanFabricBlocks.EMBER_BARREL_BOMB.asItem().getDefaultInstance(), 5 * 20);
         }
-        if (!world.isClientSide && world.getGameRules().getBoolean(TitanFabricGamerules.SELF_IGNITING_BARREL_BOMBS)) prime(world, pos, placer);
+        if (world instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(TitanFabricGamerules.SELF_IGNITING_BARREL_BOMBS)) prime(world, pos, placer);
     }
 
-    @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+    @Override protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
         if (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE) || stack.is(TitanFabricItems.FLINT_AND_EMBER)) {
-            if (!world.isClientSide) {
+            if (!world.isClientSide()) {
                 prime(world, pos, player);
                 if (!player.getAbilities().instabuild) {
                     if (stack.is(Items.FIRE_CHARGE)) stack.shrink(1);
                     else stack.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
                 }
             }
-            return ItemInteractionResult.sidedSuccess(world.isClientSide);
+            return world.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     private void prime(Level world, BlockPos pos, LivingEntity owner) {

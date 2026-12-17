@@ -1,7 +1,6 @@
 package net.shirojr.titanfabric.item.custom.spear;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.world.item.Tier;
 import net.shirojr.titanfabric.item.custom.material.TitanFabricToolMaterials;
 import net.shirojr.titanfabric.util.effects.WeaponEffect;
 
@@ -15,7 +14,7 @@ public enum SpearTier {
     LEGEND(TitanFabricToolMaterials.LEGEND, 7, 0, 6 * 20, 35, 1.75f, null, true, ChatFormatting.LIGHT_PURPLE),
     NETHERITE(TitanFabricToolMaterials.NETHERITE, 8, 2250, 5 * 20, 40, 2.00f, null, false, ChatFormatting.DARK_GRAY);
 
-    private final Tier material;
+    private final TitanFabricToolMaterials material;
     private final int damage;
     private final int durability;
     private final int throwCooldown;
@@ -25,7 +24,7 @@ public enum SpearTier {
     private final boolean weaponEffects;
     private final ChatFormatting nameColor;
 
-    SpearTier(Tier material, int damage, int durability, int throwCooldown, int range, float rangeModifier, WeaponEffect innateEffect,
+    SpearTier(TitanFabricToolMaterials material, int damage, int durability, int throwCooldown, int range, float rangeModifier, WeaponEffect innateEffect,
               boolean weaponEffects, ChatFormatting nameColor) {
         this.material = material;
         this.damage = damage;
@@ -38,7 +37,7 @@ public enum SpearTier {
         this.nameColor = nameColor;
     }
 
-    public Tier material() { return material; }
+    public TitanFabricToolMaterials material() { return material; }
     public int damage() { return damage; }
     public int durability() { return durability; }
     public int throwCooldown() { return throwCooldown; }

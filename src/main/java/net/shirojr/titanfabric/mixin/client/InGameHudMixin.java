@@ -23,6 +23,7 @@ import net.shirojr.titanfabric.effect.ImmunityEffect;
 import net.shirojr.titanfabric.init.TitanFabricGamerules;
 import net.shirojr.titanfabric.init.TitanFabricStatusEffects;
 import net.shirojr.titanfabric.network.packet.ArmorHudOverlayPacket;
+import net.shirojr.titanfabric.util.items.ArmorHelper;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -118,7 +119,7 @@ public abstract class InGameHudMixin {
 
         List<ItemStack> armorToRender = new ArrayList<>();
 
-        Iterator<ItemStack> armorItems = player.getArmorSlots().iterator();
+        Iterator<ItemStack> armorItems = ArmorHelper.getArmorStacks(player).iterator();
         ItemStack[] orderedArmor = new ItemStack[4];
 
         int idx = 3;
@@ -166,7 +167,7 @@ public abstract class InGameHudMixin {
     @Unique
     private boolean titanfabric$shouldRenderArmorHudOverlay() {
         if (client.getSingleplayerServer() != null) {
-            return client.getSingleplayerServer().getGameRules().getBoolean(TitanFabricGamerules.ARMOR_HUD_OVERLAY);
+            return client.getSingleplayerServer().getGameRules().get(TitanFabricGamerules.ARMOR_HUD_OVERLAY);
         }
         return ArmorHudOverlayPacket.isClientEnabled();
     }

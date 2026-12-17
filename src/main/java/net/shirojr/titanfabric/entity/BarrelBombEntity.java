@@ -4,7 +4,8 @@ import net.shirojr.titanfabric.init.TitanFabricEntities;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -24,7 +25,7 @@ public class BarrelBombEntity extends PrimedTnt {
     public BarrelBombEntity(EntityType<? extends BarrelBombEntity> entityType, Level world) { super(entityType, world); }
     public BarrelBombEntity(Level world, double x, double y, double z, LivingEntity owner, Type type) {
         super(TitanFabricEntities.BARREL_BOMB, world);
-        moveTo(x, y, z, 0, 0);
+        setPos(x, y, z);
         setFuse(20);
         this.type = type;
         setBlockState(type == Type.CITRIN
@@ -33,7 +34,7 @@ public class BarrelBombEntity extends PrimedTnt {
     }
 
     @Override public void tick() {
-        if (level().isClientSide) return;
+        if (level().isClientSide()) return;
         if (level() instanceof ServerLevel serverWorld) {
             serverWorld.sendParticles(
                     particle(type), getX(), getY() + 0.5, getZ(),
@@ -54,7 +55,7 @@ public class BarrelBombEntity extends PrimedTnt {
             cloud.setPotionContents(new PotionContents(net.minecraft.world.item.alchemy.Potions.POISON));
             cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
         } else {
-            cloud.setParticle(particle(type));
+            cloud.setCustomParticle(particle(type));
         }
         level().addFreshEntity(cloud);
         discard();
@@ -66,16 +67,16 @@ public class BarrelBombEntity extends PrimedTnt {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag nbt) {
+    protected void addAdditionalSaveData(ValueOutput nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putString("BarrelBombType", type.name());
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag nbt) {
+    protected void readAdditionalSaveData(ValueInput nbt) {
         super.readAdditionalSaveData(nbt);
         try {
-            type = Type.valueOf(nbt.getString("BarrelBombType"));
+            type = Type.valueOf(nbt.getStringOr("BarrelBombType", Type.CITRIN.name()));
         } catch (IllegalArgumentException ignored) {
             type = Type.CITRIN;
         }

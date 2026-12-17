@@ -1,6 +1,6 @@
 package net.shirojr.titanfabric.init;
 
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.*;
@@ -18,30 +18,30 @@ import net.shirojr.titanfabric.screen.handler.ExtendedInventoryScreenHandler;
 
 public class TitanFabricScreenHandlers {
     public static MenuType<BackPackItemScreenHandler> BACKPACK_ITEM_SMALL_SCREEN_HANDLER =
-            registerScreenHandler("backpack_item_small", new ExtendedScreenHandlerType<>(
+            registerScreenHandler("backpack_item_small", new ExtendedMenuType<>(
                     (syncId, inventory, data) -> new BackPackItemScreenHandler(syncId, inventory, BackPackItem.Type.SMALL, data),
                     ItemStack.STREAM_CODEC
             ));
 
     public static MenuType<BackPackItemScreenHandler> BACKPACK_ITEM_MEDIUM_SCREEN_HANDLER =
-            registerScreenHandler("backpack_item_medium", new ExtendedScreenHandlerType<>(
+            registerScreenHandler("backpack_item_medium", new ExtendedMenuType<>(
                     (syncId, inventory, data) -> new BackPackItemScreenHandler(syncId, inventory, BackPackItem.Type.MEDIUM, data),
                     ItemStack.STREAM_CODEC
             ));
 
     public static MenuType<BackPackItemScreenHandler> BACKPACK_ITEM_BIG_SCREEN_HANDLER =
-            registerScreenHandler("backpack_item_big", new ExtendedScreenHandlerType<>(
+            registerScreenHandler("backpack_item_big", new ExtendedMenuType<>(
                     (syncId, inventory, data) -> new BackPackItemScreenHandler(syncId, inventory, BackPackItem.Type.BIG, data),
                     ItemStack.STREAM_CODEC
             ));
 
     public static MenuType<BackPackItemScreenHandler> POTION_BUNDLE_SCREEN_HANDLER =
-            registerScreenHandler("potion_bundle", new ExtendedScreenHandlerType<>(
+            registerScreenHandler("potion_bundle", new ExtendedMenuType<>(
                     (syncId, inventory, data) -> new BackPackItemScreenHandler(syncId, inventory, BackPackItem.Type.POTION, data),
                     ItemStack.STREAM_CODEC
             ));
     public static MenuType<ExtendedInventoryScreenHandler> EXTENDED_INVENTORY =
-            registerScreenHandler("extended_inventory", new ExtendedScreenHandlerType<>(ExtendedInventoryScreenHandler::new, ExtendedInventoryOpenPacket.CODEC));
+            registerScreenHandler("extended_inventory", new ExtendedMenuType<>(ExtendedInventoryScreenHandler::new, ExtendedInventoryOpenPacket.CODEC));
     public static final MenuType<DiamondFurnaceScreenHandler> DIAMOND_FURNACE_SCREEN_HANDLER = registerAbstract("diamond_furnace", DiamondFurnaceScreenHandler::new);
 
     private static <T extends AbstractContainerMenu> MenuType<T> registerAbstract(String id, MenuType.MenuSupplier<T> factory) {

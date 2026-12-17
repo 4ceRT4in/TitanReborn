@@ -20,7 +20,7 @@ public class ArrowSelectionHelper {
         List<ItemStack> supported = new ArrayList<>();
         Predicate<ItemStack> isSupportedArrowStack = stack -> bowItem.titanFabric$supportedArrows().contains(stack.getItem());
 
-        for (ItemStack stack : player.getInventory().items) {
+        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
             if (isSupportedArrowStack.test(stack)) {
                 supported.add(stack);
                 continue;

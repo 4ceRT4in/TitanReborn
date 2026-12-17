@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -227,7 +227,7 @@ public class ExtendedInventoryScreen extends EffectRenderingInventoryScreen<Exte
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int button, ClickType actionType) {
+    protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
         super.slotClicked(slot, slotId, button, actionType);
         this.recipeBook.slotClicked(slot);
     }

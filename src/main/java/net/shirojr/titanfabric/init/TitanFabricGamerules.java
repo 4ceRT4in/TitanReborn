@@ -1,75 +1,86 @@
 package net.shirojr.titanfabric.init;
 
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleEvents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.shirojr.titanfabric.network.packet.ArmorHudOverlayPacket;
 import net.shirojr.titanfabric.network.packet.DisableSwimmingPacket;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BiConsumer;
+import java.util.Locale;
 
 public interface TitanFabricGamerules {
-    GameRules.Key<GameRules.BooleanValue> LEGACY_COMBAT = registerBooleanGamerule("TitanFabric.LegacyCombat", GameRules.Category.PLAYER, true);
-    GameRules.Key<GameRules.BooleanValue> LEGACY_ABSORPTION = registerBooleanGamerule("TitanFabric.LegacyAbsorption", GameRules.Category.PLAYER, false);
-    GameRules.Key<GameRules.BooleanValue> LEGACY_FOOD_REGENERATION = registerBooleanGamerule("TitanFabric.LegacyFoodRegeneration", GameRules.Category.PLAYER, true);
-    GameRules.Key<GameRules.BooleanValue> DISABLE_ELYTRA_BOOSTING = registerBooleanGamerule("TitanFabric.DisableElytraBoosting", GameRules.Category.PLAYER, true);
-    GameRules.Key<GameRules.BooleanValue> GREATSWORD_COOLDOWN = registerBooleanGamerule("TitanFabric.GreatSwordCooldown", GameRules.Category.PLAYER, true);
-    GameRules.Key<GameRules.BooleanValue> SELF_IGNITING_BARREL_BOMBS = registerBooleanGamerule("TitanFabric.SelfIgnitingBarrelBombs", GameRules.Category.MISC, true);
-    GameRules.Key<GameRules.BooleanValue> ARMOR_HUD_OVERLAY = registerBooleanGamerule(
+    GameRule<Boolean> LEGACY_COMBAT = registerBooleanGamerule("TitanFabric.LegacyCombat", GameRuleCategory.PLAYER, true);
+    GameRule<Boolean> LEGACY_ABSORPTION = registerBooleanGamerule("TitanFabric.LegacyAbsorption", GameRuleCategory.PLAYER, false);
+    GameRule<Boolean> LEGACY_FOOD_REGENERATION = registerBooleanGamerule("TitanFabric.LegacyFoodRegeneration", GameRuleCategory.PLAYER, true);
+    GameRule<Boolean> DISABLE_ELYTRA_BOOSTING = registerBooleanGamerule("TitanFabric.DisableElytraBoosting", GameRuleCategory.PLAYER, true);
+    GameRule<Boolean> GREATSWORD_COOLDOWN = registerBooleanGamerule("TitanFabric.GreatSwordCooldown", GameRuleCategory.PLAYER, true);
+    GameRule<Boolean> SELF_IGNITING_BARREL_BOMBS = registerBooleanGamerule("TitanFabric.SelfIgnitingBarrelBombs", GameRuleCategory.MISC, true);
+    GameRule<Boolean> ARMOR_HUD_OVERLAY = registerBooleanGamerule(
             "TitanFabric.ArmorHudOverlay",
-            GameRules.Category.PLAYER,
+            GameRuleCategory.PLAYER,
             true,
             (server, rule) -> {
-                boolean enabled = rule.get();
+                boolean enabled = rule;
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                     new ArmorHudOverlayPacket(enabled).sendPacket(player);
                 }
             }
     );
-    GameRules.Key<GameRules.BooleanValue> DISABLE_SWIMMING = registerBooleanGamerule(
+    GameRule<Boolean> DISABLE_SWIMMING = registerBooleanGamerule(
             "TitanFabric.DisableSwimming",
-            GameRules.Category.PLAYER,
+            GameRuleCategory.PLAYER,
             true,
             (server, rule) -> {
-                boolean enabled = rule.get();
+                boolean enabled = rule;
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                     new DisableSwimmingPacket(enabled).sendPacket(player);
                 }
             }
     );
-    GameRules.Key<GameRules.BooleanValue> DISABLE_FIRE_ENCHANTMENTS = registerBooleanGamerule(
+    GameRule<Boolean> DISABLE_FIRE_ENCHANTMENTS = registerBooleanGamerule(
             "TitanFabric.DisableFireEnchantments",
-            GameRules.Category.PLAYER,
+            GameRuleCategory.PLAYER,
             true
     );
     @SuppressWarnings("SameParameterValue")
-    private static GameRules.Key<GameRules.BooleanValue> registerBooleanGamerule(String name, GameRules.Category category, boolean defaultValue) {
-        return GameRuleRegistry.register(name, category, GameRuleFactory.createBooleanRule(defaultValue));
+    private static GameRule<Boolean> registerBooleanGamerule(String name, GameRuleCategory category, boolean defaultValue) {
+        return GameRuleBuilder.forBoolean(defaultValue).category(category).buildAndRegister(ruleId(name));
     }
 
     @SuppressWarnings("SameParameterValue")
-    private static GameRules.Key<GameRules.BooleanValue> registerBooleanGamerule(
-            String name, GameRules.Category category, boolean defaultValue,
-            BiConsumer<MinecraftServer, GameRules.BooleanValue> callback) {
-        return GameRuleRegistry.register(name, category, GameRuleFactory.createBooleanRule(defaultValue, callback));
+    private static GameRule<Boolean> registerBooleanGamerule(
+            String name, GameRuleCategory category, boolean defaultValue,
+            BiConsumer<MinecraftServer, Boolean> callback) {
+        GameRule<Boolean> rule = registerBooleanGamerule(name, category, defaultValue);
+        GameRuleEvents.changeCallback(rule).register((value, server) -> callback.accept(server, value));
+        return rule;
     }
 
     @SuppressWarnings("SameParameterValue")
-    private static GameRules.Key<GameRules.IntegerValue> registerIntegerGamerule(
-            String name, GameRules.Category category, int defaultValue, @Nullable Integer min, @Nullable Integer max) {
+    private static GameRule<Integer> registerIntegerGamerule(
+            String name, GameRuleCategory category, int defaultValue, @Nullable Integer min, @Nullable Integer max) {
         if (min != null) {
             if (max != null) {
-                return GameRuleRegistry.register(name, category, GameRuleFactory.createIntRule(defaultValue, min, max));
+                return GameRuleBuilder.forInteger(defaultValue).category(category).range(min, max).buildAndRegister(ruleId(name));
             }
-            return GameRuleRegistry.register(name, category, GameRuleFactory.createIntRule(defaultValue, min));
+            return GameRuleBuilder.forInteger(defaultValue).category(category).range(min, Integer.MAX_VALUE).buildAndRegister(ruleId(name));
         }
         if (max != null) {
             throw new IllegalArgumentException("Tried to register Integer Gamerule with max value and without min value");
         }
-        return GameRuleRegistry.register(name, category, GameRuleFactory.createIntRule(defaultValue));
+        return GameRuleBuilder.forInteger(defaultValue).category(category).buildAndRegister(ruleId(name));
+    }
+
+    private static Identifier ruleId(String oldName) {
+        // The new registry accepts lowercase paths only. Old world rule values need migration.
+        return Identifier.fromNamespaceAndPath("titanfabric", oldName.substring("TitanFabric.".length()).toLowerCase(Locale.ROOT));
     }
 
     static void initialize() {
@@ -77,12 +88,12 @@ public interface TitanFabricGamerules {
     }
 
     static void syncArmorHudOverlay(ServerPlayer player) {
-        boolean enabled = player.level().getGameRules().getBoolean(ARMOR_HUD_OVERLAY);
+        boolean enabled = player.level().getGameRules().get(ARMOR_HUD_OVERLAY);
         new ArmorHudOverlayPacket(enabled).sendPacket(player);
     }
 
     static void syncDisableSwimming(ServerPlayer player) {
-        boolean enabled = player.level().getGameRules().getBoolean(DISABLE_SWIMMING);
+        boolean enabled = player.level().getGameRules().get(DISABLE_SWIMMING);
         new DisableSwimmingPacket(enabled).sendPacket(player);
     }
 }

@@ -1,18 +1,18 @@
 package net.shirojr.titanfabric.datagen;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
+import net.shirojr.titanfabric.item.custom.TitanFabricSwordItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.init.TitanFabricBlocks;
@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class TitanFabricRecipeProvider extends FabricRecipeProvider {
-    public TitanFabricRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public TitanFabricRecipeProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
@@ -71,7 +71,7 @@ public class TitanFabricRecipeProvider extends FabricRecipeProvider {
         for (LegendArmorItem entry : TitanFabricItems.LEGEND_ARMOR_ITEMS) {
             offerSpecialArmor(exporter, entry, TitanFabricItems.LEGEND_INGOT, TitanFabricBlocks.LEGEND_CRYSTAL.asItem());
         }
-        for (SwordItem effectSword : TitanFabricItems.EFFECT_SWORDS) {
+        for (TitanFabricSwordItem effectSword : TitanFabricItems.EFFECT_SWORDS) {
             Identifier id = BuiltInRegistries.ITEM.getKey(effectSword);
             offerEssenceUpgrade(id.getPath() + "_upgrade", effectSword, exporter);
         }
@@ -121,22 +121,22 @@ public class TitanFabricRecipeProvider extends FabricRecipeProvider {
                 .save(exporter, TitanFabric.getId(name));
     }
 
-    private static void offerCitrinArmor(RecipeOutput exporter, ArmorItem output) {
+    private static void offerCitrinArmor(RecipeOutput exporter, Item output) {
         String name = BuiltInRegistries.ITEM.getKey(output).getPath();
         ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, output);
         builder = builder.define('X', TitanFabricItems.CITRIN_SHARD);
-        switch (output.getType()) {
-            case BOOTS -> builder = builder
+        switch (output.getDefaultInstance().get(DataComponents.EQUIPPABLE).slot()) {
+            case FEET -> builder = builder
                     .pattern("X X")
                     .pattern("X X");
-            case CHESTPLATE -> builder = builder
+            case CHEST -> builder = builder
                     .pattern("X X")
                     .pattern("XXX")
                     .pattern("XXX");
-            case HELMET -> builder = builder
+            case HEAD -> builder = builder
                     .pattern("XXX")
                     .pattern("X X");
-            case LEGGINGS -> builder = builder
+            case LEGS -> builder = builder
                     .pattern("XXX")
                     .pattern("X X")
                     .pattern("X X");
@@ -147,22 +147,22 @@ public class TitanFabricRecipeProvider extends FabricRecipeProvider {
         ).save(exporter, name);
     }
 
-    private static void offerSpecialArmor(RecipeOutput exporter, ArmorItem output, Item baseMaterial, Item extraItem) {
+    private static void offerSpecialArmor(RecipeOutput exporter, Item output, Item baseMaterial, Item extraItem) {
         String name = BuiltInRegistries.ITEM.getKey(output).getPath();
         ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, output);
         builder = builder.define('X', baseMaterial).define('E', extraItem);
-        switch (output.getType()) {
-            case BOOTS -> builder = builder
+        switch (output.getDefaultInstance().get(DataComponents.EQUIPPABLE).slot()) {
+            case FEET -> builder = builder
                     .pattern("X X")
                     .pattern("XEX");
-            case CHESTPLATE -> builder = builder
+            case CHEST -> builder = builder
                     .pattern("X X")
                     .pattern("XEX")
                     .pattern("XXX");
-            case HELMET -> builder = builder
+            case HEAD -> builder = builder
                     .pattern("XXX")
                     .pattern("XEX");
-            case LEGGINGS -> builder = builder
+            case LEGS -> builder = builder
                     .pattern("XXX")
                     .pattern("XEX")
                     .pattern("X X");

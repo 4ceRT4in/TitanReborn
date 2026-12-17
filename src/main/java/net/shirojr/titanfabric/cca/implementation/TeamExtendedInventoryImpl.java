@@ -38,7 +38,7 @@ public class TeamExtendedInventoryImpl extends AbstractExtendedInventoryComponen
     public boolean shouldDropInventory() {
         if (!super.shouldDropInventory()) return false;
         if (server == null) return false;
-        return !server.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
+        return !server.getGameRules().get(GameRules.KEEP_INVENTORY);
     }
 
     @Override
