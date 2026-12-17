@@ -2,12 +2,12 @@ package net.shirojr.titanfabric.network.packet;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.util.LoggerUtil;
 import net.shirojr.titanfabric.util.items.ArrowSelectionHelper;
@@ -17,15 +17,15 @@ import net.shirojr.titanfabric.util.items.SelectableArrow;
 import java.util.List;
 import java.util.Optional;
 
-public record ArrowSelectionPacket() implements CustomPayload {
-    public static final Id<ArrowSelectionPacket> IDENTIFIER =
-            new Id<>(TitanFabric.getId("arrow_selection"));
+public record ArrowSelectionPacket() implements CustomPacketPayload {
+    public static final Type<ArrowSelectionPacket> IDENTIFIER =
+            new Type<>(TitanFabric.getId("arrow_selection"));
 
-    public static final PacketCodec<RegistryByteBuf, ArrowSelectionPacket> CODEC =
-            PacketCodec.unit(new ArrowSelectionPacket());
+    public static final StreamCodec<RegistryFriendlyByteBuf, ArrowSelectionPacket> CODEC =
+            StreamCodec.unit(new ArrowSelectionPacket());
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return IDENTIFIER;
     }
 
@@ -34,12 +34,12 @@ public record ArrowSelectionPacket() implements CustomPayload {
     }
 
     public void handlePacket(ServerPlayNetworking.Context context) {
-        ServerPlayerEntity player = context.player();
+        ServerPlayer player = context.player();
         ItemStack weaponStack;
-        if (player.getMainHandStack().getItem() instanceof SelectableArrow) {
-            weaponStack = player.getMainHandStack();
-        } else if (player.getOffHandStack().getItem() instanceof SelectableArrow) {
-            weaponStack = player.getOffHandStack();
+        if (player.getMainHandItem().getItem() instanceof SelectableArrow) {
+            weaponStack = player.getMainHandItem();
+        } else if (player.getOffhandItem().getItem() instanceof SelectableArrow) {
+            weaponStack = player.getOffhandItem();
         } else {
             return;
         }
@@ -68,8 +68,8 @@ public record ArrowSelectionPacket() implements CustomPayload {
             }
         }
 
-        Text arrowStackName = newSelectedArrowStack.getItem().getName(newSelectedArrowStack);
-        player.sendMessage(Text.translatable("actionbar.titanfabric.arrow_selection").append(arrowStackName), true);
+        Component arrowStackName = newSelectedArrowStack.getItem().getName(newSelectedArrowStack);
+        player.displayClientMessage(Component.translatable("actionbar.titanfabric.arrow_selection").append(arrowStackName), true);
 
         Optional<SelectableArrow.Index> newStackIndex = SelectableArrow.Index.get(player, newSelectedArrowStack);
 
@@ -78,6 +78,6 @@ public record ArrowSelectionPacket() implements CustomPayload {
             changedComponent = SelectableArrow.applySelectedArrowStack(weaponStack, newStackIndex.orElse(null));
         }
 
-        LoggerUtil.devLogger("SelectedStack: %s | Changed final Stack Component: %s".formatted(newSelectedArrowStack.getName(), changedComponent));
+        LoggerUtil.devLogger("SelectedStack: %s | Changed final Stack Component: %s".formatted(newSelectedArrowStack.getHoverName(), changedComponent));
     }
 }

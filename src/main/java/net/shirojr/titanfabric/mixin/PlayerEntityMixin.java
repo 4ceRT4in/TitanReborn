@@ -3,26 +3,32 @@ package net.shirojr.titanfabric.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.player.ItemCooldownManager;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.*;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.Stat;
-import net.minecraft.stat.Stats;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.item.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.stats.Stat;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemCooldowns;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricGamerules;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 import net.shirojr.titanfabric.util.effects.DiamondAbsorptionHelper;
@@ -49,14 +55,14 @@ import java.util.Arrays;
 import java.util.Map;
 
 @Debug(export = true)
-@Mixin(PlayerEntity.class)
+@Mixin(Player.class)
 public abstract class PlayerEntityMixin extends LivingEntity implements ArrowShootingHandler {
     @Unique
-    private static final TrackedData<Boolean> SHOOTING_ARROWS = DataTracker.registerData(PlayerEntityMixin.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHOOTING_ARROWS = SynchedEntityData.defineId(PlayerEntityMixin.class, EntityDataSerializers.BOOLEAN);
     @Unique
     private int titanfabric$spearMeleeCooldownEnd;
 
-    protected PlayerEntityMixin(EntityType<? extends LivingEntity> entityType, World world) {
+    protected PlayerEntityMixin(EntityType<? extends LivingEntity> entityType, Level world) {
         super(entityType, world);
     }
 
@@ -64,28 +70,28 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
     public abstract void incrementStat(Stat<?> stat);
 
     @Shadow
-    public abstract ItemCooldownManager getItemCooldownManager();
+    public abstract ItemCooldowns getItemCooldownManager();
 
     @Shadow
     public abstract void remove(RemovalReason reason);
 
     @Shadow
-    public abstract PlayerInventory getInventory();
+    public abstract Inventory getInventory();
 
     @Inject(method = "initDataTracker", at = @At("TAIL"))
-    private void titanfabric$appendSelectedArrowDataTracker(DataTracker.Builder builder, CallbackInfo ci) {
-        builder.add(SHOOTING_ARROWS, false);
+    private void titanfabric$appendSelectedArrowDataTracker(SynchedEntityData.Builder builder, CallbackInfo ci) {
+        builder.define(SHOOTING_ARROWS, false);
     }
 
     @Inject(method = "updateSwimming", at = @At("HEAD"), cancellable = true)
     private void titanfabric$disableSwimmingState(CallbackInfo ci) {
-        if (this.getWorld().isClient()) return;
+        if (this.level().isClientSide()) return;
         if (!titanfabric$isDisableSwimmingEnabledServer()) return;
 
         if (this.isSwimming()) {
             this.setSwimming(false);
         }
-        if ((this.isTouchingWater() || this.isSubmergedInWater()) && this.isSprinting()) {
+        if ((this.isInWater() || this.isUnderWater()) && this.isSprinting()) {
             this.setSprinting(false);
         }
 
@@ -93,49 +99,49 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
     }
 
     @Inject(method = "readCustomDataFromNbt", at = @At(value = "TAIL"))
-    private void titanfabric$readNbt(NbtCompound nbt, CallbackInfo ci) {
+    private void titanfabric$readNbt(CompoundTag nbt, CallbackInfo ci) {
         titanfabric$shootsArrows(nbt.getBoolean("shoots_arrows"));
     }
 
     @Inject(method = "writeCustomDataToNbt", at = @At("TAIL"))
-    private void titanfabric$writeNbt(NbtCompound nbt, CallbackInfo ci) {
+    private void titanfabric$writeNbt(CompoundTag nbt, CallbackInfo ci) {
         nbt.putBoolean("shoots_arrows", titanfabric$isShootingArrows());
     }
 
     @Override
     public boolean titanfabric$isShootingArrows() {
-        return this.dataTracker.get(SHOOTING_ARROWS);
+        return this.entityData.get(SHOOTING_ARROWS);
     }
 
     @Override
     public void titanfabric$shootsArrows(boolean shootsArrows) {
-        this.dataTracker.set(SHOOTING_ARROWS, shootsArrows);
+        this.entityData.set(SHOOTING_ARROWS, shootsArrows);
     }
 
     @Unique
     private boolean titanfabric$isDisableSwimmingEnabledServer() {
-        return this.getWorld().getGameRules().getBoolean(TitanFabricGamerules.DISABLE_SWIMMING);
+        return this.level().getGameRules().getBoolean(TitanFabricGamerules.DISABLE_SWIMMING);
     }
 
 
     @Inject(method = "getProjectileType", at = @At("HEAD"), cancellable = true)
     private void titanfabric$handleArrowSelection(ItemStack stack, CallbackInfoReturnable<ItemStack> cir) {
-        ItemStack selectedArrowStack = SelectableArrow.getSelectedArrowStack(stack, (PlayerEntity) (Object) this);
+        ItemStack selectedArrowStack = SelectableArrow.getSelectedArrowStack(stack, (Player) (Object) this);
         if (selectedArrowStack == null) return;
         // A selected inventory slot can change while the bow is being drawn.
         if (stack.getItem() instanceof NetheriteBowItem bow
-                && !bow.getProjectiles().test(selectedArrowStack)) return;
+                && !bow.getAllSupportedProjectiles().test(selectedArrowStack)) return;
         cir.setReturnValue(selectedArrowStack);
     }
 
     @ModifyVariable(method = "attack(Lnet/minecraft/entity/Entity;)V", at = @At("STORE"), ordinal = 2)
     private boolean attack(boolean bl3, Entity target) {
-        PlayerEntity self = (PlayerEntity) (Object) this;
+        Player self = (Player) (Object) this;
         if (!(target instanceof LivingEntity livingEntity)) return bl3;
         if (hasFullDiamondArmor(livingEntity)) return false;
-        if (livingEntity.timeUntilRegen > 10.0F) return bl3;
+        if (livingEntity.invulnerableTime > 10.0F) return bl3;
 
-        ItemStack stack = self.getStackInHand(Hand.MAIN_HAND);
+        ItemStack stack = self.getItemInHand(InteractionHand.MAIN_HAND);
         if (stack == null) return bl3;
         boolean diamondWeapon = Arrays.asList(Items.DIAMOND_SWORD, TitanFabricItems.DIAMOND_SWORD, TitanFabricItems.DIAMOND_GREATSWORD).contains(stack.getItem())
                 || stack.getItem() instanceof TitanFabricSpearItem spear && spear.getTier() == SpearTier.DIAMOND;
@@ -154,30 +160,30 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
      */
     @ModifyVariable(method = "attack(Lnet/minecraft/entity/Entity;)V", at = @At("STORE"), ordinal = 3)
     private boolean titanfabric$allowSpearSweep(boolean original) {
-        return original || this.getMainHandStack().getItem() instanceof TitanFabricSpearItem;
+        return original || this.getMainHandItem().getItem() instanceof TitanFabricSpearItem;
     }
 
     @Unique
     private boolean hasFullDiamondArmor(LivingEntity entity) {
-        return entity.getEquippedStack(EquipmentSlot.HEAD).isOf(Items.DIAMOND_HELMET)
-                && entity.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.DIAMOND_CHESTPLATE)
-                && entity.getEquippedStack(EquipmentSlot.LEGS).isOf(Items.DIAMOND_LEGGINGS)
-                && entity.getEquippedStack(EquipmentSlot.FEET).isOf(Items.DIAMOND_BOOTS);
+        return entity.getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET)
+                && entity.getItemBySlot(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE)
+                && entity.getItemBySlot(EquipmentSlot.LEGS).is(Items.DIAMOND_LEGGINGS)
+                && entity.getItemBySlot(EquipmentSlot.FEET).is(Items.DIAMOND_BOOTS);
     }
 
     @ModifyVariable(method = "damage", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private float damage(float amount, DamageSource source) {
-        PlayerEntity player = (PlayerEntity) (Object) this;
-        if (!player.getWorld().isClient()) {
-            if (source != null && source.getSource() != null && source.getSource() instanceof LivingEntity attacker) {
-                ItemStack mainIs = attacker.getMainHandStack();
+        Player player = (Player) (Object) this;
+        if (!player.level().isClientSide()) {
+            if (source != null && source.getDirectEntity() != null && source.getDirectEntity() instanceof LivingEntity attacker) {
+                ItemStack mainIs = attacker.getMainHandItem();
 
-                if (mainIs != null && mainIs.getItem() instanceof ToolItem) {
-                    ToolMaterial toolMaterial = ((ToolItem) mainIs.getItem()).getMaterial();
+                if (mainIs != null && mainIs.getItem() instanceof TieredItem) {
+                    Tier toolMaterial = ((TieredItem) mainIs.getItem()).getTier();
 
-                    Map<ToolMaterial, ArmorPlateType> armorPlateTypes = Map.of(
-                            ToolMaterials.DIAMOND, ArmorPlateType.DIAMOND,
-                            ToolMaterials.NETHERITE, ArmorPlateType.NETHERITE,
+                    Map<Tier, ArmorPlateType> armorPlateTypes = Map.of(
+                            Tiers.DIAMOND, ArmorPlateType.DIAMOND,
+                            Tiers.NETHERITE, ArmorPlateType.NETHERITE,
                             TitanFabricToolMaterials.CITRIN, ArmorPlateType.CITRIN,
                             TitanFabricToolMaterials.EMBER, ArmorPlateType.EMBER,
                             TitanFabricToolMaterials.LEGEND, ArmorPlateType.LEGEND
@@ -199,17 +205,17 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
 
     @Inject(method = "damage", at = @At(value = "TAIL", shift = At.Shift.BEFORE), cancellable = true)
     private void titanfabric$damageMixin(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (amount > 0.00001f && (this.timeUntilRegen <= 10 || amount > this.lastDamageTaken)) {
-            PlayerEntity player = (PlayerEntity) (Object) this;
-            if (source.isOf(DamageTypes.WITHER) || source.isOf(DamageTypes.MAGIC)) {
+        if (amount > 0.00001f && (this.invulnerableTime <= 10 || amount > this.lastHurt)) {
+            Player player = (Player) (Object) this;
+            if (source.is(DamageTypes.WITHER) || source.is(DamageTypes.MAGIC)) {
                 int citrinArmorCount = Math.min(4, ArmorHelper.getCitrinArmorCount(player));
                 if (citrinArmorCount > 0) {
                     if (citrinArmorCount == 4) {
                         cir.setReturnValue(false);
                     } else {
-                        if (EffectHelper.shouldEffectApply(player.getWorld().getRandom(), citrinArmorCount)) {
-                            this.timeUntilRegen = 20;
-                            this.lastDamageTaken = amount;
+                        if (EffectHelper.shouldEffectApply(player.level().getRandom(), citrinArmorCount)) {
+                            this.invulnerableTime = 20;
+                            this.lastHurt = amount;
                             cir.setReturnValue(false);
                         }
                     }
@@ -225,8 +231,8 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
             )
     )
     private float titanfabric$critChanges(float constant, Entity target) {
-        PlayerEntity player = (PlayerEntity) (Object) this;
-        ItemStack stack = player.getMainHandStack();
+        Player player = (Player) (Object) this;
+        ItemStack stack = player.getMainHandItem();
         float crit;
         if (stack.getItem() instanceof TitanFabricSwordItem titanFabricSwordItem) {
             crit = titanFabricSwordItem.getCritMultiplier();
@@ -239,10 +245,10 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
         }
         int pieces = 0;
         if (target instanceof LivingEntity living) {
-            if (living.getEquippedStack(EquipmentSlot.HEAD).isOf(Items.DIAMOND_HELMET)) pieces++;
-            if (living.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.DIAMOND_CHESTPLATE)) pieces++;
-            if (living.getEquippedStack(EquipmentSlot.LEGS).isOf(Items.DIAMOND_LEGGINGS)) pieces++;
-            if (living.getEquippedStack(EquipmentSlot.FEET).isOf(Items.DIAMOND_BOOTS)) pieces++;
+            if (living.getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET)) pieces++;
+            if (living.getItemBySlot(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE)) pieces++;
+            if (living.getItemBySlot(EquipmentSlot.LEGS).is(Items.DIAMOND_LEGGINGS)) pieces++;
+            if (living.getItemBySlot(EquipmentSlot.FEET).is(Items.DIAMOND_BOOTS)) pieces++;
         }
         float reduction = Math.max(0f, 1f - 0.25f * pieces);
         float endCrit = Math.max(0f, crit - 1f);
@@ -251,25 +257,25 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
 
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
     private void titanfabric$coolDownChanges(Entity target, CallbackInfo ci) {
-        PlayerEntity player = (PlayerEntity) (Object) this;
-        ItemStack stack = player.getMainHandStack();
+        Player player = (Player) (Object) this;
+        ItemStack stack = player.getMainHandItem();
 
         int cooldown = 0;
         if (stack.getItem() instanceof TitanFabricSwordItem titanFabricSwordItem) {
-            if (this.getItemCooldownManager().isCoolingDown(titanFabricSwordItem)) {
+            if (this.getItemCooldownManager().isOnCooldown(titanFabricSwordItem)) {
                 ci.cancel();
                 return;
             }
-            if (!target.getWorld().isClient() && target.getWorld().getGameRules().getBoolean(TitanFabricGamerules.GREATSWORD_COOLDOWN)) {
+            if (!target.level().isClientSide() && target.level().getGameRules().getBoolean(TitanFabricGamerules.GREATSWORD_COOLDOWN)) {
                 cooldown = titanFabricSwordItem.getCooldownTicks();
             }
         } else if (stack.getItem() instanceof TitanFabricSpearItem) {
-            if (this.age < this.titanfabric$spearMeleeCooldownEnd) {
+            if (this.tickCount < this.titanfabric$spearMeleeCooldownEnd) {
                 ci.cancel();
                 return;
             }
-            this.titanfabric$spearMeleeCooldownEnd = this.age + 6;
-            if (!player.getWorld().isClient()) {
+            this.titanfabric$spearMeleeCooldownEnd = this.tickCount + 6;
+            if (!player.level().isClientSide()) {
                 // Keep the six-tick melee cooldown visible without shortening an active throw cooldown.
                 if (!TitanFabricSpearItem.hasSpearCooldown(player)) {
                     TitanFabricSpearItem.setSpearCooldown(player, 6);
@@ -278,48 +284,48 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
             return;
         }
         if (cooldown <= 0) return;
-        this.getItemCooldownManager().set(stack.getItem(), cooldown);
+        this.getItemCooldownManager().addCooldown(stack.getItem(), cooldown);
     }
 
     @Inject(method = "getAttackCooldownProgressPerTick", at = @At("HEAD"), cancellable = true)
     private void titanfabric$getAttackCooldownProgressPerTickMixin(CallbackInfoReturnable<Float> cir) {
-        if (this.getWorld().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_COMBAT)) {
+        if (this.level().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_COMBAT)) {
             cir.setReturnValue(Float.MIN_NORMAL);
         }
     }
 
     @Inject(method = "damageShield", at = @At("HEAD"))
     private void titanfabric$damageShield(float amount, CallbackInfo ci) {
-        if (!(this.activeItemStack.getItem() instanceof TitanFabricShieldItem)) return;
+        if (!(this.useItem.getItem() instanceof TitanFabricShieldItem)) return;
         if (amount < 3.0f) return;
-        if (!getWorld().isClient()) this.incrementStat(Stats.USED.getOrCreateStat(this.activeItemStack.getItem()));
-        int i = 1 + MathHelper.floor(amount);
-        Hand hand = this.getActiveHand();
-        this.activeItemStack.damage(i, this, LivingEntity.getSlotForHand(hand));
-        if (!this.activeItemStack.isEmpty()) return;
+        if (!level().isClientSide()) this.incrementStat(Stats.ITEM_USED.get(this.useItem.getItem()));
+        int i = 1 + Mth.floor(amount);
+        InteractionHand hand = this.getUsedItemHand();
+        this.useItem.hurtAndBreak(i, this, LivingEntity.getSlotForHand(hand));
+        if (!this.useItem.isEmpty()) return;
 
-        if (hand == Hand.MAIN_HAND) this.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        else this.equipStack(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        this.activeItemStack = ItemStack.EMPTY;
-        this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8F, 0.8F + getWorld().random.nextFloat() * 0.4F);
+        if (hand == InteractionHand.MAIN_HAND) this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        else this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        this.useItem = ItemStack.EMPTY;
+        this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + level().random.nextFloat() * 0.4F);
     }
 
     @Inject(method = "disableShield", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/ItemCooldownManager;set(Lnet/minecraft/item/Item;I)V"))
     public void titanfabric$disableNeMuelchShield(CallbackInfo ci) {
-        this.getItemCooldownManager().set(TitanFabricItems.DIAMOND_SHIELD.asItem(), 80);
-        this.getItemCooldownManager().set(TitanFabricItems.LEGEND_SHIELD.asItem(), 60);
-        this.getItemCooldownManager().set(TitanFabricItems.NETHERITE_SHIELD.asItem(), 40);
+        this.getItemCooldownManager().addCooldown(TitanFabricItems.DIAMOND_SHIELD.asItem(), 80);
+        this.getItemCooldownManager().addCooldown(TitanFabricItems.LEGEND_SHIELD.asItem(), 60);
+        this.getItemCooldownManager().addCooldown(TitanFabricItems.NETHERITE_SHIELD.asItem(), 40);
     }
 
     @Debug(export = true)
     @WrapOperation(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;getAbsorptionAmount()F", ordinal = 0))
-    private float titanfabric$countConvertedDiamondAbsorption(PlayerEntity instance, Operation<Float> original,
+    private float titanfabric$countConvertedDiamondAbsorption(Player instance, Operation<Float> original,
                                                              @Local(argsOnly = true) DamageSource source) {
         return DiamondAbsorptionHelper.getDamageableAbsorption(instance, source);
     }
 
     @WrapOperation(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;setAbsorptionAmount(F)V"))
-    private void titanfabric$trackAbsorptionDamage(PlayerEntity instance, float amount, Operation<Void> original,
+    private void titanfabric$trackAbsorptionDamage(Player instance, float amount, Operation<Void> original,
                                                    @Local(argsOnly = true) DamageSource source) {
         float before = instance.getAbsorptionAmount();
         float convertedAmount = DiamondAbsorptionHelper.preserveConvertedDiamondAbsorption(

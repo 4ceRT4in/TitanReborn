@@ -1,10 +1,10 @@
 package net.shirojr.titanfabric.init;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.component.ComponentType;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.data.BackPackContent;
 import net.shirojr.titanfabric.data.PotionBundleContent;
@@ -17,48 +17,48 @@ import java.util.HashSet;
 import java.util.function.Consumer;
 
 public interface TitanFabricDataComponents {
-    ComponentType<Boolean> ACTIVATED = register("activated",
-            builder -> builder.codec(Codec.BOOL).packetCodec(PacketCodecs.BOOL));
+    DataComponentType<Boolean> ACTIVATED = register("activated",
+            builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
-    ComponentType<Integer> MULTI_BOW_MAX_ARROWS_COUNT = register("max_arrow_count",
-            builder -> builder.codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT));
+    DataComponentType<Integer> MULTI_BOW_MAX_ARROWS_COUNT = register("max_arrow_count",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    ComponentType<Integer> MULTI_BOW_ARROWS_COUNT = register("arrow_count",
-            builder -> builder.codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT));
+    DataComponentType<Integer> MULTI_BOW_ARROWS_COUNT = register("arrow_count",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    ComponentType<Integer> MULTI_BOW_PROJECTILE_TICK = register("shooting_tick",
-            builder -> builder.codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT));
+    DataComponentType<Integer> MULTI_BOW_PROJECTILE_TICK = register("shooting_tick",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    ComponentType<WeaponEffect> WEAPON_EFFECT = register("weapon_effect",
-            builder -> builder.codec(WeaponEffect.CODEC).packetCodec(WeaponEffect.PACKET_CODEC));
+    DataComponentType<WeaponEffect> WEAPON_EFFECT = register("weapon_effect",
+            builder -> builder.persistent(WeaponEffect.CODEC).networkSynchronized(WeaponEffect.PACKET_CODEC));
 
-    ComponentType<HashSet<WeaponEffectData>> WEAPON_EFFECTS = register("weapon_effects",
+    DataComponentType<HashSet<WeaponEffectData>> WEAPON_EFFECTS = register("weapon_effects",
             weaponEffectDataBuilder -> weaponEffectDataBuilder
-                    .codec(TitanFabricCodecs.WEAPON_EFFECTS)
-                    .packetCodec(WeaponEffectData.PACKET_CODEC.collect(PacketCodecs.toCollection(HashSet::new)))
+                    .persistent(TitanFabricCodecs.WEAPON_EFFECTS)
+                    .networkSynchronized(WeaponEffectData.PACKET_CODEC.apply(ByteBufCodecs.collection(HashSet::new)))
     );
 
-    ComponentType<BackPackContent> BACKPACK_CONTENT = register("backpack_content",
-            builder -> builder.codec(BackPackContent.CODEC).packetCodec(BackPackContent.PACKET_CODEC));
+    DataComponentType<BackPackContent> BACKPACK_CONTENT = register("backpack_content",
+            builder -> builder.persistent(BackPackContent.CODEC).networkSynchronized(BackPackContent.PACKET_CODEC));
 
-    ComponentType<PotionBundleContent> POTION_BUNDLE_CONTENT = register("potion_bundle_content",
-            builder -> builder.codec(PotionBundleContent.CODEC).packetCodec(PotionBundleContent.PACKET_CODEC));
+    DataComponentType<PotionBundleContent> POTION_BUNDLE_CONTENT = register("potion_bundle_content",
+            builder -> builder.persistent(PotionBundleContent.CODEC).networkSynchronized(PotionBundleContent.PACKET_CODEC));
 
-    ComponentType<Integer> SELECTED_PROJECTILE = register("selected_projectile_index",
-            builder -> builder.codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT));
+    DataComponentType<Integer> SELECTED_PROJECTILE = register("selected_projectile_index",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
-    ComponentType<Integer> CONTAINER_FOR_SELECTED_PROJECTILE = register("container_index",
-            builder -> builder.codec(Codec.INT).packetCodec(PacketCodecs.VAR_INT));
+    DataComponentType<Integer> CONTAINER_FOR_SELECTED_PROJECTILE = register("container_index",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
 
-    ComponentType<ArmorPlateType> ARMOR_PLATING = register("armor_plating",
-            builder -> builder.codec(ArmorPlateType.CODEC).packetCodec(ArmorPlateType.PACKET_CODEC));
+    DataComponentType<ArmorPlateType> ARMOR_PLATING = register("armor_plating",
+            builder -> builder.persistent(ArmorPlateType.CODEC).networkSynchronized(ArmorPlateType.PACKET_CODEC));
 
     @SuppressWarnings("SameParameterValue")
-    private static <T> ComponentType<T> register(String name, Consumer<ComponentType.Builder<T>> componentTypeConsumer) {
-        ComponentType.Builder<T> builder = ComponentType.builder();
+    private static <T> DataComponentType<T> register(String name, Consumer<DataComponentType.Builder<T>> componentTypeConsumer) {
+        DataComponentType.Builder<T> builder = DataComponentType.builder();
         componentTypeConsumer.accept(builder);
-        return Registry.register(Registries.DATA_COMPONENT_TYPE, TitanFabric.getId(name), builder.build());
+        return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, TitanFabric.getId(name), builder.build());
     }
 
     static void initialize() {

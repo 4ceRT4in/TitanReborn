@@ -1,10 +1,10 @@
 package net.shirojr.titanfabric.item.custom.bow;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.shirojr.titanfabric.color.TitanFabricDyeProviders;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 import net.shirojr.titanfabric.init.TitanFabricTags;
@@ -15,14 +15,14 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public class LegendBowItem extends TitanFabricBowItem implements Anvilable {
-    public static final Predicate<ItemStack> BOW_PROJECTILES = stack -> stack.isIn(TitanFabricTags.Items.DEFAULT_ARROWS);
+    public static final Predicate<ItemStack> BOW_PROJECTILES = stack -> stack.is(TitanFabricTags.Items.DEFAULT_ARROWS);
 
-    public LegendBowItem(Item.Settings settings) {
+    public LegendBowItem(Item.Properties settings) {
         super(settings);
     }
 
     @Override
-    public Predicate<ItemStack> getProjectiles() {
+    public Predicate<ItemStack> getAllSupportedProjectiles() {
         return stack -> {
             for (Item supportedArrowItem : this.titanFabric$supportedArrows()) {
                 if (stack.getItem().equals(supportedArrowItem)) {
@@ -39,8 +39,8 @@ public class LegendBowItem extends TitanFabricBowItem implements Anvilable {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        super.appendTooltip(stack, context, tooltip, type);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, tooltip, type);
         TitanFabricDyeProviders.applyExtendedTooltip(tooltip, "tooltip.titanfabric.legendBowKeybind");
     }
 

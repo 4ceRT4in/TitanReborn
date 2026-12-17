@@ -1,18 +1,18 @@
 package net.shirojr.titanfabric.entity.attribute;
 
-import net.minecraft.entity.attribute.ClampedEntityAttribute;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.shirojr.titanfabric.TitanFabric;
 
 public class ExtendedEntityAttributes {
-    public static final RegistryEntry<EntityAttribute> GENERIC_CRIT_MODIFIER = register(
-            "generic.crit_modifier", new ClampedEntityAttribute("tooltip.titanfabric.attribute.critModifier", 1.2, 0.0, 2048.0)
+    public static final Holder<Attribute> GENERIC_CRIT_MODIFIER = register(
+            "generic.crit_modifier", new RangedAttribute("tooltip.titanfabric.attribute.critModifier", 1.2, 0.0, 2048.0)
     );
 
-    private static RegistryEntry<EntityAttribute> register(String id, EntityAttribute attribute) {
-        return Registry.registerReference(Registries.ATTRIBUTE, TitanFabric.getId(id), attribute);
+    private static Holder<Attribute> register(String id, Attribute attribute) {
+        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, TitanFabric.getId(id), attribute);
     }
 }

@@ -1,37 +1,37 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.village.TradeOffer;
-import net.minecraft.village.TradeOffers;
 import net.shirojr.titanfabric.util.items.FireEnchantmentBanHelper;
+import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.shirojr.titanfabric.util.effects.OverpoweredEnchantmentsHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(TradeOffers.EnchantBookFactory.class)
-public abstract class EnchantBookFactoryMixin implements TradeOffers.Factory {
+@Mixin(VillagerTrades.EnchantBookForEmeralds.class)
+public abstract class EnchantBookFactoryMixin implements VillagerTrades.ItemListing {
 
     @Inject(method = "create", at = @At("RETURN"), cancellable = true)
-    public void create(Entity entity, Random random, CallbackInfoReturnable<TradeOffer> cir) {
-        TradeOffer offer = cir.getReturnValue();
+    public void create(Entity entity, RandomSource random, CallbackInfoReturnable<MerchantOffer> cir) {
+        MerchantOffer offer = cir.getReturnValue();
         if (offer == null) return;
-        ItemStack sell = offer.getSellItem();
+        ItemStack sell = offer.getResult();
         OverpoweredEnchantmentsHelper.capGeneratedLevels(sell);
 
-        if (!FireEnchantmentBanHelper.isFireEnchantmentBanEnabled(entity.getWorld())) return;
-        if (!sell.isOf(Items.ENCHANTED_BOOK)) return;
+        if (!FireEnchantmentBanHelper.isFireEnchantmentBanEnabled(entity.level())) return;
+        if (!sell.is(Items.ENCHANTED_BOOK)) return;
 
-        var enchantments = EnchantmentHelper.getEnchantments(sell);
+        var enchantments = EnchantmentHelper.getEnchantmentsForCrafting(sell);
 
-        for (RegistryEntry<Enchantment> enchantmentEntry : enchantments.getEnchantments()) {
+        for (Holder<Enchantment> enchantmentEntry : enchantments.keySet()) {
             if (FireEnchantmentBanHelper.isFireEnchantment(enchantmentEntry)) {
                 cir.setReturnValue(null);
                 return;

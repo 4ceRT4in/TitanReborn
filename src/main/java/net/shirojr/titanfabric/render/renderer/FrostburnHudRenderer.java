@@ -1,11 +1,11 @@
 package net.shirojr.titanfabric.render.renderer;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.Identifier;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.cca.component.FrostburnComponent;
 
@@ -42,15 +42,15 @@ public class FrostburnHudRenderer implements HudRenderCallback {
     }
 
     @Override
-    public void onHudRender(DrawContext context, RenderTickCounter tickCounter) {
-        ClientPlayerEntity player = MinecraftClient.getInstance().player;
+    public void onHudRender(GuiGraphics context, DeltaTracker tickCounter) {
+        LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || player.isSpectator() || player.isCreative()) return;
         FrostburnComponent frostburnComponent = FrostburnComponent.get(player);
         float frostburn = frostburnComponent.getFrostburn();
         if (frostburn <= 0) return;
 
-        int centerX = context.getScaledWindowWidth() / 2;
-        int bottomY = context.getScaledWindowHeight();
+        int centerX = context.guiWidth() / 2;
+        int bottomY = context.guiHeight();
 
         int startX = centerX - 19;
         int startY = bottomY - 39 + getYWobbleOffset();
@@ -84,8 +84,8 @@ public class FrostburnHudRenderer implements HudRenderCallback {
         }
     }
 
-    private static void drawHeart(DrawContext context, int x, int y, boolean half) {
+    private static void drawHeart(GuiGraphics context, int x, int y, boolean half) {
         Identifier textureIdentifier = TitanFabric.getId("hud/heart/frozen_" + (half ? "half" : "full"));
-        context.drawGuiTexture(textureIdentifier, x, y, 0, SPRITE_SIZE, SPRITE_SIZE);
+        context.blitSprite(textureIdentifier, x, y, 0, SPRITE_SIZE, SPRITE_SIZE);
     }
 }

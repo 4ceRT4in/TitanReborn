@@ -1,9 +1,9 @@
 package net.shirojr.titanfabric.cca.implementation;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.world.GameRules;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.shirojr.titanfabric.TitanFabricComponents;
 
 public class EntityExtendedInventoryImpl extends AbstractExtendedInventoryComponentImpl {
@@ -15,7 +15,7 @@ public class EntityExtendedInventoryImpl extends AbstractExtendedInventoryCompon
     }
 
     @Override
-    public Text getHeaderText() {
+    public Component getHeaderText() {
         return provider.getDisplayName();
     }
 
@@ -26,7 +26,7 @@ public class EntityExtendedInventoryImpl extends AbstractExtendedInventoryCompon
 
     @Override
     public boolean shouldDropInventory() {
-        return super.shouldDropInventory() && !this.provider.getWorld().getGameRules().getBoolean(GameRules.KEEP_INVENTORY);
+        return super.shouldDropInventory() && !this.provider.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY);
     }
 
     @Override
@@ -35,7 +35,7 @@ public class EntityExtendedInventoryImpl extends AbstractExtendedInventoryCompon
     }
 
     @Override
-    public boolean shouldSyncWith(ServerPlayerEntity player) {
+    public boolean shouldSyncWith(ServerPlayer player) {
         return super.shouldSyncWith(player) || provider.equals(player);
     }
 }

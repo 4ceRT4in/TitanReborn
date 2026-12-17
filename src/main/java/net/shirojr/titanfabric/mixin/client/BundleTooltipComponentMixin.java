@@ -2,15 +2,15 @@ package net.shirojr.titanfabric.mixin.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.tooltip.BundleTooltipComponent;
-import net.minecraft.client.gui.tooltip.TooltipComponent;
-import net.minecraft.component.type.BundleContentsComponent;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
 import net.shirojr.titanfabric.TitanFabric;
 import org.apache.commons.lang3.math.Fraction;
 import org.jetbrains.annotations.Nullable;
@@ -26,10 +26,10 @@ import java.util.List;
 import java.util.Objects;
 
 @Environment(EnvType.CLIENT)
-@Mixin(BundleTooltipComponent.class)
-public abstract class BundleTooltipComponentMixin implements TooltipComponent {
+@Mixin(ClientBundleTooltip.class)
+public abstract class BundleTooltipComponentMixin implements ClientTooltipComponent {
     @Shadow @Final
-    private BundleContentsComponent bundleContents;
+    private BundleContents bundleContents;
 
     @Unique
     private static final Identifier BUNDLE_PROGRESS_BAR_BORDER_TEXTURE = TitanFabric.getId("container/bundle/bundle_progressbar_border");
@@ -44,7 +44,7 @@ public abstract class BundleTooltipComponentMixin implements TooltipComponent {
         return this.bundleContents.isEmpty() ? 39 : this.getHeightOfNonEmpty();
     }
 
-    public int getWidth(TextRenderer textRenderer) {
+    public int getWidth(Font textRenderer) {
         return 96;
     }
 
@@ -60,7 +60,7 @@ public abstract class BundleTooltipComponentMixin implements TooltipComponent {
 
     @Unique
     private int getRows() {
-        return MathHelper.ceilDiv(this.getNumVisibleSlots(), 3);
+        return Mth.positiveCeilDiv(this.getNumVisibleSlots(), 3);
     }
 
     @Unique
@@ -69,7 +69,7 @@ public abstract class BundleTooltipComponentMixin implements TooltipComponent {
     }
 
     @Inject(method = "drawItems", at = @At("HEAD"), cancellable = true)
-    public void drawItems(TextRenderer textRenderer, int x, int y, DrawContext context, CallbackInfo ci) {
+    public void drawItems(Font textRenderer, int x, int y, GuiGraphics context, CallbackInfo ci) {
         if (!this.bundleContents.isEmpty()) {
             this.drawNonEmptyTooltip(textRenderer, x, y, this.getWidth(textRenderer), this.getHeight(), context);
         }
@@ -77,13 +77,13 @@ public abstract class BundleTooltipComponentMixin implements TooltipComponent {
     }
 
     @Unique
-    private void drawEmptyTooltip(TextRenderer textRenderer, int x, int y, int width, int height, DrawContext context) {
+    private void drawEmptyTooltip(Font textRenderer, int x, int y, int width, int height, GuiGraphics context) {
         drawEmptyDescription(x + this.getItemsXMargin(width), y, textRenderer, context);
         this.drawProgressBar(x, y + getDescriptionHeight(textRenderer) + 4, textRenderer, context);
     }
 
     @Unique
-    private void drawNonEmptyTooltip(TextRenderer textRenderer, int x, int y, int width, int height, DrawContext context) {
+    private void drawNonEmptyTooltip(Font textRenderer, int x, int y, int width, int height, GuiGraphics context) {
         boolean hasMore = this.bundleContents.size() > 12;
         List<ItemStack> list = this.firstStacksInContents(this.getNumberOfStacksShown());
         int startX = x + this.getItemsXMargin(width);
@@ -118,17 +118,17 @@ public abstract class BundleTooltipComponentMixin implements TooltipComponent {
     @Unique
     private List<ItemStack> firstStacksInContents(int numberOfStacksShown) {
         int i = Math.min(this.bundleContents.size(), numberOfStacksShown);
-        return this.bundleContents.stream().toList().subList(0, i);
+        return this.bundleContents.itemCopyStream().toList().subList(0, i);
     }
 
     @Unique
-    private static void drawEmptyDescription(int x, int y, TextRenderer textRenderer, DrawContext context) {
-        context.drawTextWithBackground(textRenderer, Text.empty(), x, y, 96, 0xAAAAAA);
+    private static void drawEmptyDescription(int x, int y, Font textRenderer, GuiGraphics context) {
+        context.drawStringWithBackdrop(textRenderer, Component.empty(), x, y, 96, 0xAAAAAA);
     }
 
     @Unique
-    private static void drawExtraItemsCount(int x, int y, int numExtra, TextRenderer textRenderer, DrawContext context) {
-        context.drawTextWithShadow(textRenderer, "+" + numExtra, x + 12, y + 10, 0xFFFFFF);
+    private static void drawExtraItemsCount(int x, int y, int numExtra, Font textRenderer, GuiGraphics context) {
+        context.drawString(textRenderer, "+" + numExtra, x + 12, y + 10, 0xFFFFFF);
     }
 
     @Unique
@@ -137,52 +137,52 @@ public abstract class BundleTooltipComponentMixin implements TooltipComponent {
     }
 
     @Unique
-    private void drawItem(int index, int x, int y, List<ItemStack> stacks, int seed, TextRenderer textRenderer, DrawContext context) {
+    private void drawItem(int index, int x, int y, List<ItemStack> stacks, int seed, Font textRenderer, GuiGraphics context) {
         int i = index - 1;
         ItemStack stack = stacks.get(i);
-        context.drawGuiTexture(BUNDLE_SLOT_BACKGROUND_TEXTURE, x, y, 24, 24);
-        context.drawItem(stack, x + 4, y + 4, seed);
-        context.drawItemInSlot(textRenderer, stack, x + 4, y + 4);
+        context.blitSprite(BUNDLE_SLOT_BACKGROUND_TEXTURE, x, y, 24, 24);
+        context.renderItem(stack, x + 4, y + 4, seed);
+        context.renderItemDecorations(textRenderer, stack, x + 4, y + 4);
     }
 
     @Unique
-    private static int getDescriptionHeight(TextRenderer textRenderer) {
-        int lines = textRenderer.wrapLines(Text.empty(), 96).size();
+    private static int getDescriptionHeight(Font textRenderer) {
+        int lines = textRenderer.split(Component.empty(), 96).size();
         Objects.requireNonNull(textRenderer);
         return lines * 9;
     }
 
     @Unique
-    private void drawProgressBar(int x, int y, TextRenderer textRenderer, DrawContext context) {
-        context.drawGuiTexture(this.getProgressBarFillTexture(), x + 1, y, this.getProgressBarFill(), 13);
-        context.drawGuiTexture(BUNDLE_PROGRESS_BAR_BORDER_TEXTURE, x, y, 96, 13);
-        Text text = this.getProgressBarLabel();
+    private void drawProgressBar(int x, int y, Font textRenderer, GuiGraphics context) {
+        context.blitSprite(this.getProgressBarFillTexture(), x + 1, y, this.getProgressBarFill(), 13);
+        context.blitSprite(BUNDLE_PROGRESS_BAR_BORDER_TEXTURE, x, y, 96, 13);
+        Component text = this.getProgressBarLabel();
         if (text != null) {
-            context.drawCenteredTextWithShadow(textRenderer, text, x + 48, y + 3, 0xFFFFFF);
+            context.drawCenteredString(textRenderer, text, x + 48, y + 3, 0xFFFFFF);
         }
     }
 
     @Unique
     private Identifier getProgressBarFillTexture() {
-        return this.bundleContents.getOccupancy().compareTo(Fraction.ONE) >= 0 ? BUNDLE_PROGRESS_BAR_FULL_TEXTURE : BUNDLE_PROGRESS_BAR_FILL_TEXTURE;
+        return this.bundleContents.weight().compareTo(Fraction.ONE) >= 0 ? BUNDLE_PROGRESS_BAR_FULL_TEXTURE : BUNDLE_PROGRESS_BAR_FILL_TEXTURE;
     }
 
     @Unique
     private int getProgressBarFill() {
-        return MathHelper.clamp((int)Math.floor(this.bundleContents.getOccupancy().floatValue() * 94.0F), 0, 94);
+        return Mth.clamp((int)Math.floor(this.bundleContents.weight().floatValue() * 94.0F), 0, 94);
     }
 
     @Unique
     private int numContentItemsAfter(List<ItemStack> items) {
-        return this.bundleContents.stream().skip(items.size()).mapToInt(ItemStack::getCount).sum();
+        return this.bundleContents.itemCopyStream().skip(items.size()).mapToInt(ItemStack::getCount).sum();
     }
 
     @Unique
-    private @Nullable Text getProgressBarLabel() {
+    private @Nullable Component getProgressBarLabel() {
         if (this.bundleContents.isEmpty()) {
-            return Text.empty();
+            return Component.empty();
         } else {
-            return this.bundleContents.getOccupancy().compareTo(Fraction.ONE) >= 0 ? Text.empty() : null;
+            return this.bundleContents.weight().compareTo(Fraction.ONE) >= 0 ? Component.empty() : null;
         }
     }
 

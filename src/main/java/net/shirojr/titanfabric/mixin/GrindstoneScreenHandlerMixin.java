@@ -1,9 +1,9 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.GrindstoneScreenHandler;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.ScreenHandlerType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.GrindstoneMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.access.GrindstoneScreenHandlerAccessor;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 import net.shirojr.titanfabric.util.effects.EffectHelper;
@@ -15,12 +15,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(GrindstoneScreenHandler.class)
-public abstract class GrindstoneScreenHandlerMixin extends ScreenHandler implements GrindstoneScreenHandlerAccessor {
+@Mixin(GrindstoneMenu.class)
+public abstract class GrindstoneScreenHandlerMixin extends AbstractContainerMenu implements GrindstoneScreenHandlerAccessor {
     @Unique
     private boolean titanfabric$platingAction;
 
-    protected GrindstoneScreenHandlerMixin(@Nullable ScreenHandlerType<?> type, int syncId) {
+    protected GrindstoneScreenHandlerMixin(@Nullable MenuType<?> type, int syncId) {
         super(type, syncId);
     }
 
@@ -37,8 +37,8 @@ public abstract class GrindstoneScreenHandlerMixin extends ScreenHandler impleme
     @Inject(method = "getOutputStack", at = @At("HEAD"), cancellable = true)
     private void getOutputStack(ItemStack firstInput, ItemStack secondInput, CallbackInfoReturnable<ItemStack> cir) {
         titanfabric$platingAction = false;
-        if (firstInput.isOf(TitanFabricItems.ENCHANTED_DIAMOND_APPLE)
-                || secondInput.isOf(TitanFabricItems.ENCHANTED_DIAMOND_APPLE)) {
+        if (firstInput.is(TitanFabricItems.ENCHANTED_DIAMOND_APPLE)
+                || secondInput.is(TitanFabricItems.ENCHANTED_DIAMOND_APPLE)) {
             cir.setReturnValue(ItemStack.EMPTY);
             return;
         }

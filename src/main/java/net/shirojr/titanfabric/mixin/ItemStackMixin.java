@@ -3,26 +3,26 @@ package net.shirojr.titanfabric.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.fabricmc.fabric.api.item.v1.FabricItemStack;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.screen.ScreenTexts;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Rarity;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.effect.ImmunityEffect;
 import net.shirojr.titanfabric.init.TitanFabricGamerules;
 import net.shirojr.titanfabric.init.TitanFabricItems;
@@ -45,7 +45,7 @@ import java.util.function.Consumer;
 public abstract class ItemStackMixin implements FabricItemStack {
 
     @Inject(method = "getTooltip", at = @At("RETURN"))
-    public void getTooltip(Item.TooltipContext context, @Nullable PlayerEntity player, TooltipType type, CallbackInfoReturnable<List<Text>> cir) {
+    public void getTooltip(Item.TooltipContext context, @Nullable Player player, TooltipFlag type, CallbackInfoReturnable<List<Component>> cir) {
         ItemStack stack = (ItemStack)(Object)this;
         if (stack == null) return;
         Item item = stack.getItem();
@@ -53,39 +53,39 @@ public abstract class ItemStackMixin implements FabricItemStack {
                 item == TitanFabricItems.LEGEND_CHESTPLATE || item == TitanFabricItems.LEGEND_LEGGINGS || item == TitanFabricItems.LEGEND_BOOTS ||
                 item == TitanFabricItems.TITAN_CROSSBOW || item == TitanFabricItems.LEGEND_BOW || item == TitanFabricItems.LEGEND_SHIELD ||
                 item == TitanFabricItems.LEGEND_SPEAR) {
-            cir.getReturnValue().removeIf(text -> text.getString().equals(Text.translatable("item.unbreakable").formatted(Formatting.BLUE).getString()));
+            cir.getReturnValue().removeIf(text -> text.getString().equals(Component.translatable("item.unbreakable").withStyle(ChatFormatting.BLUE).getString()));
         }
     }
 
     @Inject(method = "appendAttributeModifierTooltip", at = @At("HEAD"), cancellable = true)
-    private void appendAttributeModifierTooltip(Consumer<Text> textConsumer, @Nullable PlayerEntity player, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier, CallbackInfo ci) {
+    private void appendAttributeModifierTooltip(Consumer<Component> textConsumer, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier, CallbackInfo ci) {
         String name = modifier.toString();
         if (name.contains("crit")) {
-            double d = modifier.value();
-            textConsumer.accept(ScreenTexts.space().append(Text.translatable(
-                    "attribute.modifier.equals." + modifier.operation().getId(),
-                    AttributeModifiersComponent.DECIMAL_FORMAT.format(d),
-                    Text.translatable(attribute.value().getTranslationKey())
-            ).formatted(Formatting.DARK_GREEN)));
+            double d = modifier.amount();
+            textConsumer.accept(CommonComponents.space().append(Component.translatable(
+                    "attribute.modifier.equals." + modifier.operation().id(),
+                    ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(d),
+                    Component.translatable(attribute.value().getDescriptionId())
+            ).withStyle(ChatFormatting.DARK_GREEN)));
             ItemStack stack = (ItemStack) (Object) this;
             if (stack.getItem() instanceof TitanFabricSpearItem spear) {
-                textConsumer.accept(ScreenTexts.space().append(Text.translatable(
+                textConsumer.accept(CommonComponents.space().append(Component.translatable(
                         "tooltip.titanfabric.spear.range_modifier",
                         String.format(Locale.ROOT, "%.2f", spear.getTier().rangeModifier())
-                ).formatted(Formatting.DARK_GREEN)));
-                textConsumer.accept(ScreenTexts.space().append(Text.translatable(
+                ).withStyle(ChatFormatting.DARK_GREEN)));
+                textConsumer.accept(CommonComponents.space().append(Component.translatable(
                         "tooltip.titanfabric.spear.effective_range",
                         spear.getTier().range()
-                ).formatted(Formatting.DARK_GREEN)));
+                ).withStyle(ChatFormatting.DARK_GREEN)));
             }
             ci.cancel();
         }
     }
 
     @ModifyExpressionValue(method = "damage(ILnet/minecraft/server/world/ServerWorld;Lnet/minecraft/server/network/ServerPlayerEntity;Ljava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;isDamageable()Z"))
-    private boolean titanfabric$avoidDamage(boolean original, @Local(argsOnly = true) ServerPlayerEntity player) {
+    private boolean titanfabric$avoidDamage(boolean original, @Local(argsOnly = true) ServerPlayer player) {
         if (player == null) return original;
-        if (player.hasStatusEffect(TitanFabricStatusEffects.INDESTRUCTIBILITY)) {
+        if (player.hasEffect(TitanFabricStatusEffects.INDESTRUCTIBILITY)) {
             return false;
         }
         var stack = (ItemStack) (Object) this;
@@ -102,16 +102,16 @@ public abstract class ItemStackMixin implements FabricItemStack {
     }
 
     @ModifyVariable(method = "appendAttributeModifierTooltip", at = @At(value = "STORE", ordinal = 0), ordinal = 0)
-    private double modifyDVariable(double d, Consumer<Text> textConsumer, @Nullable PlayerEntity player, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier) {
-        if (!(attribute.matches(EntityAttributes.GENERIC_ATTACK_DAMAGE) && modifier.idMatches(Item.BASE_ATTACK_DAMAGE_MODIFIER_ID))) return d;
+    private double modifyDVariable(double d, Consumer<Component> textConsumer, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier) {
+        if (!(attribute.is(Attributes.ATTACK_DAMAGE) && modifier.is(Item.BASE_ATTACK_DAMAGE_ID))) return d;
 
         ItemStack stack = (ItemStack)(Object)this;
 
         var enchantments = stack.getEnchantments();
         var sharpnessLevel = 0;
 
-        for (var entry : enchantments.getEnchantments()) {
-            if (entry.matchesKey(Enchantments.SHARPNESS)) {
+        for (var entry : enchantments.keySet()) {
+            if (entry.is(Enchantments.SHARPNESS)) {
                 sharpnessLevel = enchantments.getLevel(entry);
                 break;
             }
@@ -125,14 +125,14 @@ public abstract class ItemStackMixin implements FabricItemStack {
     }
 
     @Inject(at = @At("HEAD"), method = "finishUsing")
-    private void titanfabric$finishUsing(World world, LivingEntity user, CallbackInfoReturnable<ItemStack> info) {
-        if (((ItemStack) (Object) this).getItem() == Items.GOLDEN_APPLE && user.getEntityWorld() != null && user.getEntityWorld().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_ABSORPTION)) {
-            if (user.hasStatusEffect(StatusEffects.ABSORPTION)) {
-                StatusEffectInstance absorptionEffect = user.getStatusEffect(StatusEffects.ABSORPTION);
+    private void titanfabric$finishUsing(Level world, LivingEntity user, CallbackInfoReturnable<ItemStack> info) {
+        if (((ItemStack) (Object) this).getItem() == Items.GOLDEN_APPLE && user.getCommandSenderWorld() != null && user.getCommandSenderWorld().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_ABSORPTION)) {
+            if (user.hasEffect(MobEffects.ABSORPTION)) {
+                MobEffectInstance absorptionEffect = user.getEffect(MobEffects.ABSORPTION);
                 if (absorptionEffect != null) {
                     int remainingDuration = absorptionEffect.getDuration();
-                    user.removeStatusEffect(StatusEffects.ABSORPTION);
-                    user.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, remainingDuration, absorptionEffect.getAmplifier()));
+                    user.removeEffect(MobEffects.ABSORPTION);
+                    user.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, remainingDuration, absorptionEffect.getAmplifier()));
                 }
             }
         }

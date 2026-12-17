@@ -1,20 +1,20 @@
 package net.shirojr.titanfabric.entity;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.EntityEffectParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.init.TitanFabricEntities;
@@ -27,50 +27,50 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 
-public class TitanFabricArrowEntity extends ArrowEntity {
+public class TitanFabricArrowEntity extends Arrow {
     @Nullable
     private ItemStack itemStack;
     @Nullable
     private WeaponEffect effect;
-    private static final TrackedData<Text> arrowEffect;
+    private static final EntityDataAccessor<Component> arrowEffect;
 
 
-    public TitanFabricArrowEntity(EntityType<? extends TitanFabricArrowEntity> entityType, World world) {
+    public TitanFabricArrowEntity(EntityType<? extends TitanFabricArrowEntity> entityType, Level world) {
         super(entityType, world);
     }
 
     static {
-        arrowEffect = DataTracker.registerData(TitanFabricArrowEntity.class, TrackedDataHandlerRegistry.TEXT_COMPONENT);
+        arrowEffect = SynchedEntityData.defineId(TitanFabricArrowEntity.class, EntityDataSerializers.COMPONENT);
     }
 
-    protected void initDataTracker(DataTracker.Builder builder) {
-        super.initDataTracker(builder);
-        builder.add(arrowEffect, Text.of(""));
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(arrowEffect, Component.nullToEmpty(""));
     }
 
-    public TitanFabricArrowEntity(World world, LivingEntity owner, @Nullable WeaponEffect effect, @Nullable ItemStack itemStack) {
+    public TitanFabricArrowEntity(Level world, LivingEntity owner, @Nullable WeaponEffect effect, @Nullable ItemStack itemStack) {
         this(TitanFabricEntities.ARROW_ITEM, world);
-        this.setPosition(owner.getX(), owner.getEyeY() - 0.1F, owner.getZ());
+        this.setPos(owner.getX(), owner.getEyeY() - 0.1F, owner.getZ());
         this.setOwner(owner);
-        if (owner instanceof PlayerEntity player) {
-            this.pickupType = PersistentProjectileEntity.PickupPermission.ALLOWED;
-            if (player.getAbilities().creativeMode) { // more vanilla accurate
-                this.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
+        if (owner instanceof Player player) {
+            this.pickup = AbstractArrow.Pickup.ALLOWED;
+            if (player.getAbilities().instabuild) { // more vanilla accurate
+                this.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
             }
         }
         this.itemStack = itemStack;
         if (itemStack == null) {
             throw new IllegalArgumentException("Custom Effect arrow was initialized without an ItemStack");
         }
-        if (!itemStack.contains(TitanFabricDataComponents.WEAPON_EFFECTS) || effect == null) {
+        if (!itemStack.has(TitanFabricDataComponents.WEAPON_EFFECTS) || effect == null) {
             throw new IllegalArgumentException("Custom Effect arrow was initialized without a WeaponEffect");
         }
         this.effect = effect;
-        dataTracker.set(arrowEffect, Text.of(effect.toString()));
+        entityData.set(arrowEffect, Component.nullToEmpty(effect.toString()));
         if(effect != null && effect.equals(WeaponEffect.FIRE)) {
             if(!this.isOnFire()) {
-                this.setOnFire(true);
-                this.setOnFireFor(10000);
+                this.setSharedFlagOnFire(true);
+                this.igniteForSeconds(10000);
             }
         }
     }
@@ -91,10 +91,10 @@ public class TitanFabricArrowEntity extends ArrowEntity {
         super.tick();
         if (this.inGround) {
             if (this.inGroundTime % 5 == 0) {
-                this.spawnParticles(1);
+                this.makeParticle(1);
             }
         } else {
-            this.spawnParticles(2);
+            this.makeParticle(2);
         }
     }
 
@@ -104,16 +104,16 @@ public class TitanFabricArrowEntity extends ArrowEntity {
         return EffectHelper.getColor(this.getInateWeaponEffectData().weaponEffect());
     }
 
-    private void spawnParticles(int amount) {
-        if (this.getInateWeaponEffectData() == null || !(getWorld() instanceof ServerWorld serverWorld)) return;
+    private void makeParticle(int amount) {
+        if (this.getInateWeaponEffectData() == null || !(level() instanceof ServerLevel serverWorld)) return;
         int i = EffectHelper.getColor(this.getInateWeaponEffectData().weaponEffect());
         if (i == -1 || amount <= 0) return;
 
         float d = (float) ((i >> 16 & 0xFF) / 255.0);
         float e = (float) ((i >> 8 & 0xFF) / 255.0);
         float f = (float) ((i & 0xFF) / 255.0);
-        serverWorld.spawnParticles(EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, d, e, f), this.getParticleX(0.5),
-                this.getRandomBodyY(), this.getParticleZ(0.5), amount, 0, 0, 0, 1);
+        serverWorld.sendParticles(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, d, e, f), this.getRandomX(0.5),
+                this.getRandomY(), this.getRandomZ(0.5), amount, 0, 0, 0, 1);
     }
 
     /*
@@ -122,9 +122,9 @@ public class TitanFabricArrowEntity extends ArrowEntity {
      */
     @Nullable
     public Identifier getTexture() {
-        var weaponEffect = dataTracker.get(arrowEffect);
+        var weaponEffect = entityData.get(arrowEffect);
         if (weaponEffect == null) {
-            return Identifier.ofVanilla("textures/entity/projectiles/arrow.png");
+            return Identifier.withDefaultNamespace("textures/entity/projectiles/arrow.png");
         }
         String effectString = weaponEffect.getString();
         return switch (effectString) {
@@ -133,23 +133,23 @@ public class TitanFabricArrowEntity extends ArrowEntity {
             case "POISON" -> TitanFabric.getId("textures/item/projectiles/poison_arrow.png");
             case "WEAK" -> TitanFabric.getId("textures/item/projectiles/weakness_arrow.png");
             case "WITHER" -> TitanFabric.getId("textures/item/projectiles/wither_arrow.png");
-            default -> Identifier.ofVanilla("textures/entity/projectiles/arrow.png");
+            default -> Identifier.withDefaultNamespace("textures/entity/projectiles/arrow.png");
         };
     }
 
     @Override
-    protected ItemStack asItemStack() {
+    protected ItemStack getPickupItem() {
         if (this.getInateWeaponEffectData() != null) {
             return EffectHelper.applyEffectToStack(new ItemStack(TitanFabricItems.EFFECT_ARROW), this.getInateWeaponEffectData(), false);
         }
-        return super.asItemStack();
+        return super.getPickupItem();
     }
 
     @Override
-    protected void onHit(LivingEntity target) {
+    protected void doPostHurtEffects(LivingEntity target) {
         if (this.getOwner() instanceof LivingEntity && this.itemStack != null) {
-            EffectHelper.applyWeaponEffectsOnTarget(target.getWorld(), this.itemStack, target);
+            EffectHelper.applyWeaponEffectsOnTarget(target.level(), this.itemStack, target);
         }
-        super.onHit(target);
+        super.doPostHurtEffects(target);
     }
 }

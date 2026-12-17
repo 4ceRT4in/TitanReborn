@@ -2,14 +2,13 @@ package net.shirojr.titanfabric.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
 
 public record BackPackContent(List<ItemStack> items) {
 
@@ -17,9 +16,9 @@ public record BackPackContent(List<ItemStack> items) {
             ItemStack.OPTIONAL_CODEC.listOf().fieldOf("items").forGetter(BackPackContent::items)
     ).apply(instance, BackPackContent::new));
 
-    public static final PacketCodec<RegistryByteBuf, BackPackContent> PACKET_CODEC =
-            PacketCodec.tuple(
-                    PacketCodecs.optional(ItemStack.OPTIONAL_PACKET_CODEC).collect(PacketCodecs.toList()),
+    public static final StreamCodec<RegistryFriendlyByteBuf, BackPackContent> PACKET_CODEC =
+            StreamCodec.composite(
+                    ByteBufCodecs.optional(ItemStack.OPTIONAL_STREAM_CODEC).apply(ByteBufCodecs.list()),
                     items -> items.items().stream()
                             .map(stack -> stack.isEmpty() ? Optional.<ItemStack>empty() : Optional.of(stack))
                             .toList(),

@@ -1,17 +1,17 @@
 package net.shirojr.titanfabric.item.custom;
 
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.SwordItem;
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.entity.attribute.ExtendedEntityAttributes;
 import net.shirojr.titanfabric.util.SwordType;
@@ -32,24 +32,24 @@ public class TitanFabricSwordItem extends SwordItem implements WeaponEffectCraft
     private final SwordType swordType;
     private static final Identifier BASE_CRIT_MODIFIER_ID = TitanFabric.getId("base_crit_modifier");
 
-    public TitanFabricSwordItem(boolean canHaveWeaponEffects, ToolMaterial toolMaterial, int attackDamage,
-                                float attackSpeed, SwordType swordType, WeaponEffect baseEffect, Item.Settings settings) {
-        super(toolMaterial, settings.attributeModifiers(createAttributeModifiers(toolMaterial, attackDamage, attackSpeed, swordType.getCritMultiplier())));
+    public TitanFabricSwordItem(boolean canHaveWeaponEffects, Tier toolMaterial, int attackDamage,
+                                float attackSpeed, SwordType swordType, WeaponEffect baseEffect, Item.Properties settings) {
+        super(toolMaterial, settings.attributes(createAttributeModifiers(toolMaterial, attackDamage, attackSpeed, swordType.getCritMultiplier())));
         this.canHaveWeaponEffects = canHaveWeaponEffects;
         this.baseEffect = baseEffect;
         this.swordType = swordType;
     }
 
-    public static AttributeModifiersComponent createAttributeModifiers(ToolMaterial material, int baseAttackDamage, float attackSpeed, float critModifier) {
-        return AttributeModifiersComponent.builder().add(EntityAttributes.GENERIC_ATTACK_DAMAGE, new EntityAttributeModifier(BASE_ATTACK_DAMAGE_MODIFIER_ID, (double)((float)baseAttackDamage + material.getAttackDamage()), EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND).add(EntityAttributes.GENERIC_ATTACK_SPEED, new EntityAttributeModifier(BASE_ATTACK_SPEED_MODIFIER_ID, (double)attackSpeed, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND)
+    public static ItemAttributeModifiers createAttributeModifiers(Tier material, int baseAttackDamage, float attackSpeed, float critModifier) {
+        return ItemAttributeModifiers.builder().add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, (double)((float)baseAttackDamage + material.getAttackDamageBonus()), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, (double)attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .add(ExtendedEntityAttributes.GENERIC_CRIT_MODIFIER,
-                        new EntityAttributeModifier(BASE_CRIT_MODIFIER_ID, critModifier, EntityAttributeModifier.Operation.ADD_VALUE),
-                        AttributeModifierSlot.MAINHAND).build();
+                        new AttributeModifier(BASE_CRIT_MODIFIER_ID, critModifier, AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND).build();
     }
 
     @Override
-    public ItemStack getDefaultStack() {
-        ItemStack stack = super.getDefaultStack();
+    public ItemStack getDefaultInstance() {
+        ItemStack stack = super.getDefaultInstance();
         if (this.getBaseEffect() != null) {
             EffectHelper.applyEffectToStack(stack, this.getBaseEffect(), false);
         }
@@ -76,16 +76,16 @@ public class TitanFabricSwordItem extends SwordItem implements WeaponEffectCraft
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
         ToolTipHelper.appendSwordToolTip(tooltip, stack);
-        super.appendTooltip(stack, context, tooltip, type);
+        super.appendHoverText(stack, context, tooltip, type);
     }
 
     @Override
-    public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        EffectHelper.applyWeaponEffectsOnTarget(target.getWorld(), stack, target);
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        EffectHelper.applyWeaponEffectsOnTarget(target.level(), stack, target);
 
-        return super.postHit(stack, target, attacker);
+        return super.hurtEnemy(stack, target, attacker);
     }
 
     public SwordType getSwordType() {

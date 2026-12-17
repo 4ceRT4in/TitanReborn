@@ -3,18 +3,17 @@ package net.shirojr.titanfabric.util;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.recipe.Ingredient;
-
 import java.util.Arrays;
 import java.util.stream.Collectors;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 
 public record IngredientModule(Ingredient ingredient, int[] slots) {
     public static final MapCodec<IngredientModule> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                    Ingredient.DISALLOW_EMPTY_CODEC.fieldOf("ingredient").forGetter(IngredientModule::ingredient),
+                    Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(IngredientModule::ingredient),
                     Codec.INT.listOf().xmap(
                             list -> list.stream().mapToInt(Integer::intValue).toArray(),
                             array -> Arrays.stream(array).boxed().toList()
@@ -22,9 +21,9 @@ public record IngredientModule(Ingredient ingredient, int[] slots) {
             ).apply(instance, IngredientModule::new)
     );
 
-    public static final PacketCodec<RegistryByteBuf, IngredientModule> PACKET_CODEC = PacketCodec.tuple(
-            Ingredient.PACKET_CODEC, IngredientModule::ingredient,
-            PacketCodecs.VAR_INT.collect(PacketCodecs.toList()).xmap(
+    public static final StreamCodec<RegistryFriendlyByteBuf, IngredientModule> PACKET_CODEC = StreamCodec.composite(
+            Ingredient.CONTENTS_STREAM_CODEC, IngredientModule::ingredient,
+            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).map(
                     list -> list.stream().mapToInt(Integer::intValue).toArray(),
                     array -> Arrays.stream(array).boxed().collect(Collectors.toList())
             ), IngredientModule::slots,

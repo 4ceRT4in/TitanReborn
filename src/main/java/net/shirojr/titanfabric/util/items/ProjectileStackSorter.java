@@ -1,10 +1,15 @@
 package net.shirojr.titanfabric.util.items;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.*;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.*;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.LingeringPotionItem;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.SplashPotionItem;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.shirojr.titanfabric.item.custom.TitanFabricArrowItem;
 import net.shirojr.titanfabric.util.effects.WeaponEffectData;
 import net.shirojr.titanfabric.util.effects.WeaponEffectType;
@@ -15,11 +20,11 @@ public class ProjectileStackSorter {
     // using ":" to avoid potential collisions with item IDs
     public static final String IS_IN_BAG_KEY = ":stack:is:from:bag:";
 
-    private final PlayerEntity player;
+    private final Player player;
     private List<ItemStack> stacks;
 
     @SafeVarargs
-    public ProjectileStackSorter(PlayerEntity player, Collection<ItemStack>... toBeProcessed) {
+    public ProjectileStackSorter(Player player, Collection<ItemStack>... toBeProcessed) {
         this.player = player;
         this.stacks = new ArrayList<>();
         for (Collection<ItemStack> rawCollection : toBeProcessed) {
@@ -110,10 +115,10 @@ public class ProjectileStackSorter {
         }
 
         if (item instanceof PotionItem) {
-            PotionContentsComponent effectComponent = stack.get(DataComponentTypes.POTION_CONTENTS);
+            PotionContents effectComponent = stack.get(DataComponents.POTION_CONTENTS);
             if (effectComponent != null) {
-                for (StatusEffectInstance effect : effectComponent.getEffects()) {
-                    uniqueNameHolder.add(effect.getEffectType().getIdAsString());
+                for (MobEffectInstance effect : effectComponent.getAllEffects()) {
+                    uniqueNameHolder.add(effect.getEffect().getRegisteredName());
                 }
             }
         } else if (item instanceof TitanFabricArrowItem) {

@@ -1,21 +1,21 @@
 package net.shirojr.titanfabric.network.packet;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.TitanFabric;
 
-public record BackPackScreenPacket(ItemStack backPackStack) implements CustomPayload {
-    public static final Id<BackPackScreenPacket> IDENTIFIER = new Id<>(TitanFabric.getId("backpack_inventory_open"));
-    public static final PacketCodec<RegistryByteBuf, BackPackScreenPacket> CODEC = PacketCodec.tuple(
-            ItemStack.PACKET_CODEC, BackPackScreenPacket::backPackStack,
+public record BackPackScreenPacket(ItemStack backPackStack) implements CustomPacketPayload {
+    public static final Type<BackPackScreenPacket> IDENTIFIER = new Type<>(TitanFabric.getId("backpack_inventory_open"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, BackPackScreenPacket> CODEC = StreamCodec.composite(
+            ItemStack.STREAM_CODEC, BackPackScreenPacket::backPackStack,
             BackPackScreenPacket::new
     );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return IDENTIFIER;
     }
 

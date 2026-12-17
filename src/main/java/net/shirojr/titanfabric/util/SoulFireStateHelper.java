@@ -1,37 +1,37 @@
 package net.shirojr.titanfabric.util;
 
-import net.minecraft.block.AbstractFireBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.FireBlock;
-import net.minecraft.block.SoulFireBlock;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.WorldView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.world.level.block.SoulFireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Builds soul-fire states with the same directional properties as normal fire. */
 public final class SoulFireStateHelper {
     private SoulFireStateHelper() {
     }
 
-    public static boolean canPlaceAt(WorldView world, BlockPos pos) {
-        return SoulFireBlock.isSoulBase(world.getBlockState(pos.down()))
-                || Blocks.FIRE.getDefaultState().canPlaceAt(world, pos);
+    public static boolean canPlaceAt(LevelReader world, BlockPos pos) {
+        return SoulFireBlock.canSurviveOnBlock(world.getBlockState(pos.below()))
+                || Blocks.FIRE.defaultBlockState().canSurvive(world, pos);
     }
 
-    public static BlockState getStateForPosition(BlockView world, BlockPos pos) {
-        BlockState soulFire = Blocks.SOUL_FIRE.getDefaultState();
-        BlockState normalFire = AbstractFireBlock.getState(world, pos);
-        if (!normalFire.isOf(Blocks.FIRE)) {
+    public static BlockState getStateForPosition(BlockGetter world, BlockPos pos) {
+        BlockState soulFire = Blocks.SOUL_FIRE.defaultBlockState();
+        BlockState normalFire = BaseFireBlock.getState(world, pos);
+        if (!normalFire.is(Blocks.FIRE)) {
             return soulFire;
         }
 
         return soulFire
-                .with(FireBlock.AGE, normalFire.get(FireBlock.AGE))
-                .with(FireBlock.NORTH, normalFire.get(FireBlock.NORTH))
-                .with(FireBlock.EAST, normalFire.get(FireBlock.EAST))
-                .with(FireBlock.SOUTH, normalFire.get(FireBlock.SOUTH))
-                .with(FireBlock.WEST, normalFire.get(FireBlock.WEST))
-                .with(FireBlock.UP, normalFire.get(FireBlock.UP));
+                .setValue(FireBlock.AGE, normalFire.getValue(FireBlock.AGE))
+                .setValue(FireBlock.NORTH, normalFire.getValue(FireBlock.NORTH))
+                .setValue(FireBlock.EAST, normalFire.getValue(FireBlock.EAST))
+                .setValue(FireBlock.SOUTH, normalFire.getValue(FireBlock.SOUTH))
+                .setValue(FireBlock.WEST, normalFire.getValue(FireBlock.WEST))
+                .setValue(FireBlock.UP, normalFire.getValue(FireBlock.UP));
     }
 }

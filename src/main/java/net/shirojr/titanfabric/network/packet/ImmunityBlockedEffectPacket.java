@@ -2,16 +2,16 @@ package net.shirojr.titanfabric.network.packet;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Uuids;
+import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.effect.ImmunityEffect;
 import org.jetbrains.annotations.Nullable;
@@ -19,26 +19,26 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
-public record ImmunityBlockedEffectPacket(UUID entityUuid, Optional<Identifier> blockedEffectId) implements CustomPayload {
-    public ImmunityBlockedEffectPacket(UUID entityUuid, @Nullable StatusEffect blockedEffect) {
-        this(entityUuid, Optional.ofNullable(blockedEffect).map(Registries.STATUS_EFFECT::getId));
+public record ImmunityBlockedEffectPacket(UUID entityUuid, Optional<Identifier> blockedEffectId) implements CustomPacketPayload {
+    public ImmunityBlockedEffectPacket(UUID entityUuid, @Nullable MobEffect blockedEffect) {
+        this(entityUuid, Optional.ofNullable(blockedEffect).map(BuiltInRegistries.MOB_EFFECT::getKey));
     }
 
-    public static final Id<ImmunityBlockedEffectPacket> IDENTIFIER =
-            new Id<>(TitanFabric.getId("immunity_blocked_effect_sync"));
+    public static final Type<ImmunityBlockedEffectPacket> IDENTIFIER =
+            new Type<>(TitanFabric.getId("immunity_blocked_effect_sync"));
 
-    public static final PacketCodec<RegistryByteBuf, ImmunityBlockedEffectPacket> CODEC = PacketCodec.tuple(
-            Uuids.PACKET_CODEC, ImmunityBlockedEffectPacket::entityUuid,
-            PacketCodecs.optional(Identifier.PACKET_CODEC), ImmunityBlockedEffectPacket::blockedEffectId,
+    public static final StreamCodec<RegistryFriendlyByteBuf, ImmunityBlockedEffectPacket> CODEC = StreamCodec.composite(
+            UUIDUtil.STREAM_CODEC, ImmunityBlockedEffectPacket::entityUuid,
+            ByteBufCodecs.optional(Identifier.STREAM_CODEC), ImmunityBlockedEffectPacket::blockedEffectId,
             ImmunityBlockedEffectPacket::new
     );
 
-    public void sendPacket(ServerPlayerEntity target) {
+    public void sendPacket(ServerPlayer target) {
         ServerPlayNetworking.send(target, this);
     }
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return IDENTIFIER;
     }
 
@@ -49,14 +49,14 @@ public record ImmunityBlockedEffectPacket(UUID entityUuid, Optional<Identifier> 
                 ImmunityEffect.clearBlockedEffect(packet.entityUuid());
                 return;
             }
-            StatusEffect effect = Registries.STATUS_EFFECT.get(packet.blockedEffectId().get());
+            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(packet.blockedEffectId().get());
             ImmunityEffect.setBlockedEffect(packet.entityUuid(), effect);
 
             // Ensure client state cannot keep a stale blocked effect entry.
-            if (clientPlayer != null && clientPlayer.getUuid().equals(packet.entityUuid())) {
-                RegistryEntry<StatusEffect> blockedEffectEntry = Registries.STATUS_EFFECT.getEntry(effect);
-                if (clientPlayer.hasStatusEffect(blockedEffectEntry)) {
-                    clientPlayer.removeStatusEffect(blockedEffectEntry);
+            if (clientPlayer != null && clientPlayer.getUUID().equals(packet.entityUuid())) {
+                Holder<MobEffect> blockedEffectEntry = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect);
+                if (clientPlayer.hasEffect(blockedEffectEntry)) {
+                    clientPlayer.removeEffect(blockedEffectEntry);
                 }
             }
         });

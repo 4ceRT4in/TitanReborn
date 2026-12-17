@@ -1,42 +1,42 @@
 package net.shirojr.titanfabric.screen.handler;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.LingeringPotionItem;
-import net.minecraft.item.SplashPotionItem;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.LingeringPotionItem;
+import net.minecraft.world.item.SplashPotionItem;
 import net.shirojr.titanfabric.init.TitanFabricScreenHandlers;
 import net.shirojr.titanfabric.item.custom.misc.BackPackItem;
 
 import java.awt.*;
 
-public class BackPackItemScreenHandler extends ScreenHandler {
-    private final Inventory inventory;
+public class BackPackItemScreenHandler extends AbstractContainerMenu {
+    private final Container inventory;
     private final BackPackItem.Type backPackType;
     private final ItemStack backpackStack;
 
-    public BackPackItemScreenHandler(int syncId, PlayerInventory playerInventory, BackPackItem.Type type, ItemStack backpackStack) {
-        this(syncId, playerInventory, new SimpleInventory(type.getSize()), type, backpackStack);
+    public BackPackItemScreenHandler(int syncId, Inventory playerInventory, BackPackItem.Type type, ItemStack backpackStack) {
+        this(syncId, playerInventory, new SimpleContainer(type.getSize()), type, backpackStack);
     }
 
-    public BackPackItemScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, BackPackItem.Type backPackType, ItemStack backpackStack) {
+    public BackPackItemScreenHandler(int syncId, Inventory playerInventory, Container inventory, BackPackItem.Type backPackType, ItemStack backpackStack) {
         super(backPackType == BackPackItem.Type.SMALL ? TitanFabricScreenHandlers.BACKPACK_ITEM_SMALL_SCREEN_HANDLER
                         : backPackType == BackPackItem.Type.MEDIUM ? TitanFabricScreenHandlers.BACKPACK_ITEM_MEDIUM_SCREEN_HANDLER
                         : backPackType == BackPackItem.Type.BIG ? TitanFabricScreenHandlers.BACKPACK_ITEM_BIG_SCREEN_HANDLER
                         : TitanFabricScreenHandlers.POTION_BUNDLE_SCREEN_HANDLER,
                 syncId);
-        checkSize(inventory, backPackType.getSize());
+        checkContainerSize(inventory, backPackType.getSize());
 
         this.inventory = inventory;
         this.backPackType = backPackType;
         this.backpackStack = backpackStack;
 
-        inventory.onOpen(playerInventory.player);
+        inventory.startOpen(playerInventory.player);
 
         Point location;
         switch (backPackType) {
@@ -55,14 +55,14 @@ public class BackPackItemScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public boolean canUse(PlayerEntity player) {
+    public boolean stillValid(Player player) {
         return this.backpackStack.getItem() instanceof BackPackItem;
     }
 
     @Override
-    public void onClosed(PlayerEntity player) {
-        super.onClosed(player);
-        if(player == null || player.isDead() || backpackStack == null || inventory == null) return;
+    public void removed(Player player) {
+        super.removed(player);
+        if(player == null || player.isDeadOrDying() || backpackStack == null || inventory == null) return;
         BackPackItem.writeComponentsFromInventory(backpackStack, inventory);
     }
 
@@ -88,11 +88,11 @@ public class BackPackItemScreenHandler extends ScreenHandler {
 
                 this.addSlot(new Slot(this.inventory, slotIndex, slotPos.x, slotPos.y) {
                     @Override
-                    public boolean canInsert(ItemStack stack) {
+                    public boolean mayPlace(ItemStack stack) {
                         if (stack.getItem() instanceof BackPackItem) {
                             return false;
                         }
-                        return super.canInsert(stack);
+                        return super.mayPlace(stack);
                     }
                 });
                 slotIndex++;
@@ -102,17 +102,17 @@ public class BackPackItemScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public void onSlotClick(int slotId, int button, SlotActionType actionType, PlayerEntity player) {
-        if(player.getMainHandStack().isEmpty()) {
-            super.onSlotClick(slotId, button, actionType, player);
+    public void clicked(int slotId, int button, ClickType actionType, Player player) {
+        if(player.getMainHandItem().isEmpty()) {
+            super.clicked(slotId, button, actionType, player);
             return;
         }
-        if (this.backPackType == BackPackItem.Type.POTION && slotId >= 0 && slotId < this.inventory.size()) {
+        if (this.backPackType == BackPackItem.Type.POTION && slotId >= 0 && slotId < this.inventory.getContainerSize()) {
             ItemStack itemToCheck;
-            if (actionType == SlotActionType.SWAP) {
-                itemToCheck = player.getInventory().getStack(button);
+            if (actionType == ClickType.SWAP) {
+                itemToCheck = player.getInventory().getItem(button);
             } else {
-                itemToCheck = this.getCursorStack();
+                itemToCheck = this.getCarried();
             }
             if (!itemToCheck.isEmpty() && !(itemToCheck.getItem() instanceof SplashPotionItem || itemToCheck.getItem() instanceof LingeringPotionItem)) {
                 return;
@@ -120,60 +120,60 @@ public class BackPackItemScreenHandler extends ScreenHandler {
         }
         if(slotId >= 0){
             Slot slot = this.slots.get(slotId);
-            if (actionType == SlotActionType.SWAP && button >= 0 && button < 9) {
-                ItemStack swappedItem = player.getInventory().getStack(button);
-                if (swappedItem == player.getMainHandStack()) {
+            if (actionType == ClickType.SWAP && button >= 0 && button < 9) {
+                ItemStack swappedItem = player.getInventory().getItem(button);
+                if (swappedItem == player.getMainHandItem()) {
                     return;
                 }
             }
-            if (slot.hasStack()) {
-                ItemStack stackInSlot = slot.getStack();
-                if (stackInSlot == player.getMainHandStack() || this.getCursorStack() == player.getMainHandStack()) {
-                    if (actionType == SlotActionType.THROW || actionType == SlotActionType.SWAP || actionType == SlotActionType.QUICK_MOVE ||
-                            actionType == SlotActionType.PICKUP || actionType == SlotActionType.CLONE ||
-                            actionType == SlotActionType.QUICK_CRAFT || actionType == SlotActionType.PICKUP_ALL) {
+            if (slot.hasItem()) {
+                ItemStack stackInSlot = slot.getItem();
+                if (stackInSlot == player.getMainHandItem() || this.getCarried() == player.getMainHandItem()) {
+                    if (actionType == ClickType.THROW || actionType == ClickType.SWAP || actionType == ClickType.QUICK_MOVE ||
+                            actionType == ClickType.PICKUP || actionType == ClickType.CLONE ||
+                            actionType == ClickType.QUICK_CRAFT || actionType == ClickType.PICKUP_ALL) {
                         return;
                     }
                 }
             }
         }
-        if (this.getCursorStack() != player.getMainHandStack()) {
-            super.onSlotClick(slotId, button, actionType, player);
+        if (this.getCarried() != player.getMainHandItem()) {
+            super.clicked(slotId, button, actionType, player);
         }
     }
 
     @Override
-    public ItemStack quickMove(PlayerEntity player, int index) {
+    public ItemStack quickMoveStack(Player player, int index) {
         ItemStack itemStack = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
-        if (slot.hasStack()) {
-            ItemStack itemStack2 = slot.getStack();
+        if (slot.hasItem()) {
+            ItemStack itemStack2 = slot.getItem();
             itemStack = itemStack2.copy();
             if (this.backPackType == BackPackItem.Type.POTION) {
-                if (index >= this.inventory.size() && !(itemStack2.getItem() instanceof SplashPotionItem || itemStack2.getItem() instanceof LingeringPotionItem)) {
+                if (index >= this.inventory.getContainerSize() && !(itemStack2.getItem() instanceof SplashPotionItem || itemStack2.getItem() instanceof LingeringPotionItem)) {
                     return ItemStack.EMPTY;
                 }
             }
-            if (index < this.inventory.size()) {
-                if (!this.insertItem(itemStack2, this.inventory.size(), this.slots.size(), true)) {
+            if (index < this.inventory.getContainerSize()) {
+                if (!this.moveItemStackTo(itemStack2, this.inventory.getContainerSize(), this.slots.size(), true)) {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (!this.insertItem(itemStack2, 0, this.inventory.size(), false)) {
+                if (!this.moveItemStackTo(itemStack2, 0, this.inventory.getContainerSize(), false)) {
                     return ItemStack.EMPTY;
                 }
             }
 
             if (itemStack2.isEmpty()) {
-                slot.setStack(ItemStack.EMPTY);
+                slot.setByPlayer(ItemStack.EMPTY);
             } else {
-                slot.markDirty();
+                slot.setChanged();
             }
         }
         return itemStack;
     }
 
-    private void addPlayerInventory(PlayerInventory playerInventory) {
+    private void addPlayerInventory(Inventory playerInventory) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
                 this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
@@ -181,16 +181,16 @@ public class BackPackItemScreenHandler extends ScreenHandler {
         }
     }
 
-    private void addPlayerHotbar(PlayerInventory playerInventory) {
+    private void addPlayerHotbar(Inventory playerInventory) {
         for (int i = 0; i < 9; i++) {
             this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
         }
     }
 
     @Override
-    public boolean canInsertIntoSlot(ItemStack stack, Slot slot) {
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
         if (stack == this.backpackStack)
             return false;
-        return super.canInsertIntoSlot(stack, slot);
+        return super.canTakeItemForPickAll(stack, slot);
     }
 }

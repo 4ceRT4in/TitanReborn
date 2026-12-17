@@ -1,17 +1,17 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.FlyingItemEntity;
-import net.minecraft.entity.projectile.thrown.PotionEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.ItemSupplier;
+import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Mixin(PotionEntity.class)
-public abstract class PotionEntityMixin extends ThrownItemEntity implements FlyingItemEntity {
-    public PotionEntityMixin(EntityType<? extends ThrownItemEntity> entityType, World world) {
+@Mixin(ThrownPotion.class)
+public abstract class PotionEntityMixin extends ThrowableItemProjectile implements ItemSupplier {
+    public PotionEntityMixin(EntityType<? extends ThrowableItemProjectile> entityType, Level world) {
         super(entityType, world);
     }
 

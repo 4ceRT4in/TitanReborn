@@ -2,14 +2,14 @@ package net.shirojr.titanfabric.entity.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.ProjectileEntityRenderer;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.entity.ArrowRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.Identifier;
 import net.shirojr.titanfabric.entity.TitanFabricArrowEntity;
 
 @Environment(EnvType.CLIENT)
-public class ArrowItemRenderer extends ProjectileEntityRenderer<TitanFabricArrowEntity> {
-    public ArrowItemRenderer(EntityRendererFactory.Context ctx) {
+public class ArrowItemRenderer extends ArrowRenderer<TitanFabricArrowEntity> {
+    public ArrowItemRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
     }
 

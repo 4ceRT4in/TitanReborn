@@ -1,22 +1,22 @@
 package net.shirojr.titanfabric.entity;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
-import net.minecraft.item.Item;
-import net.minecraft.particle.EntityEffectParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Pair;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.world.World;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.shirojr.titanfabric.access.StatusEffectInstanceAccessor;
 import net.shirojr.titanfabric.init.TitanFabricEntities;
 import net.shirojr.titanfabric.init.TitanFabricItems;
@@ -28,15 +28,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class CitrinStarEntity extends ThrownItemEntity {
+public class CitrinStarEntity extends ThrowableItemProjectile {
 
-    private final List<RegistryEntry<StatusEffect>> changedEffects = new ArrayList<>();
+    private final List<Holder<MobEffect>> changedEffects = new ArrayList<>();
 
-    public CitrinStarEntity(EntityType<? extends ThrownItemEntity> type, World world) {
+    public CitrinStarEntity(EntityType<? extends ThrowableItemProjectile> type, Level world) {
         super(type, world);
     }
 
-    public CitrinStarEntity(World world, LivingEntity owner) {
+    public CitrinStarEntity(Level world, LivingEntity owner) {
         super(TitanFabricEntities.CITRIN_STAR, owner, world);
     }
 
@@ -46,25 +46,25 @@ public class CitrinStarEntity extends ThrownItemEntity {
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
-        super.onCollision(hitResult);
-        if (!this.getWorld().isClient()) {
+    protected void onHit(HitResult hitResult) {
+        super.onHit(hitResult);
+        if (!this.level().isClientSide()) {
             if (!this.isRemoved()) {
                 this.discard();
             }
         }
     }
 
-    private RegistryEntry<StatusEffect> updateStatusEffects(LivingEntity livingEntity, RegistryEntry<StatusEffect> statusEffect) {
-        if (!getWorld().isClient) {
-            boolean unchanged = livingEntity.hasStatusEffect(statusEffect) && !this.changedEffects.contains(statusEffect);
+    private Holder<MobEffect> updateStatusEffects(LivingEntity livingEntity, Holder<MobEffect> statusEffect) {
+        if (!level().isClientSide) {
+            boolean unchanged = livingEntity.hasEffect(statusEffect) && !this.changedEffects.contains(statusEffect);
             if (unchanged) {
-                RegistryEntry<StatusEffect> oppositeEffect = getEffectOpposites().getOpposite(statusEffect);
+                Holder<MobEffect> oppositeEffect = getEffectOpposites().getOpposite(statusEffect);
                 if (oppositeEffect == null) return null;
 
-                StatusEffectInstance oldEffectInstance = livingEntity.getStatusEffect(statusEffect);
+                MobEffectInstance oldEffectInstance = livingEntity.getEffect(statusEffect);
                 if (!(oldEffectInstance instanceof StatusEffectInstanceAccessor accessor)) return null;
-                StatusEffectInstance previousEffect = accessor.titanfabric$getPreviousStatusEffect();
+                MobEffectInstance previousEffect = accessor.titanfabric$getPreviousStatusEffect();
                 if (previousEffect != null) {
                     return null;
                 }
@@ -72,26 +72,26 @@ public class CitrinStarEntity extends ThrownItemEntity {
                 int oldDuration = oldEffectInstance.getDuration();
                 int newDuration = Math.min(oldDuration, 200); // Use 200 ticks or the old duration if it's less
 
-                StatusEffectInstance newEffectInstance = new StatusEffectInstance(
+                MobEffectInstance newEffectInstance = new MobEffectInstance(
                         oppositeEffect,
                         newDuration,
                         oldEffectInstance.getAmplifier()
                 );
 
-                livingEntity.removeStatusEffect(statusEffect);
+                livingEntity.removeEffect(statusEffect);
 
                 // Only set the previous status effect if the old duration is 10 seconds or more
                 if (oldDuration >= 200) {
                     StatusEffectInstanceAccessor newAccessor = (StatusEffectInstanceAccessor) newEffectInstance;
                     if (newAccessor != null) {
-                        newAccessor.titanfabric$setPreviousStatusEffect(new StatusEffectInstance(oldEffectInstance));
-                        livingEntity.addStatusEffect((StatusEffectInstance) newAccessor);
+                        newAccessor.titanfabric$setPreviousStatusEffect(new MobEffectInstance(oldEffectInstance));
+                        livingEntity.addEffect((MobEffectInstance) newAccessor);
                     } else {
-                        livingEntity.addStatusEffect(newEffectInstance);
+                        livingEntity.addEffect(newEffectInstance);
                     }
                 } else {
                     // No need to set the previous status effect; it cancels out
-                    livingEntity.addStatusEffect(newEffectInstance);
+                    livingEntity.addEffect(newEffectInstance);
                 }
 
                 this.changedEffects.add(oppositeEffect);
@@ -103,37 +103,37 @@ public class CitrinStarEntity extends ThrownItemEntity {
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
-        super.onEntityHit(entityHitResult);
+    protected void onHitEntity(EntityHitResult entityHitResult) {
+        super.onHitEntity(entityHitResult);
 
         Entity entity = entityHitResult.getEntity();
-        if (!(entityHitResult.getEntity().getWorld() instanceof ServerWorld serverWorld)) return;
+        if (!(entityHitResult.getEntity().level() instanceof ServerLevel serverWorld)) return;
         if (entity instanceof LivingEntity target) {
             List<Integer> particleColors = new ArrayList<>();
             for (var entry : getEffectOpposites().getDataMap().entrySet()) {
-                RegistryEntry<StatusEffect> effect = entry.getKey();
-                RegistryEntry<StatusEffect> oppositeEffect = entry.getValue();
-                RegistryEntry<StatusEffect> appliedEffect = updateStatusEffects(target, effect);
+                Holder<MobEffect> effect = entry.getKey();
+                Holder<MobEffect> oppositeEffect = entry.getValue();
+                Holder<MobEffect> appliedEffect = updateStatusEffects(target, effect);
                 if (appliedEffect != null) {
                     particleColors.add(appliedEffect.value().getColor());
                 }
-                RegistryEntry<StatusEffect> appliedOppositeEffect = updateStatusEffects(target, oppositeEffect);
+                Holder<MobEffect> appliedOppositeEffect = updateStatusEffects(target, oppositeEffect);
                 if (appliedOppositeEffect != null) {
                     particleColors.add(appliedOppositeEffect.value().getColor());
                 }
             }
             if (target.isOnFire()) {
-                entity.extinguish();
-                target.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 200, 0));
-                particleColors.add(StatusEffects.FIRE_RESISTANCE.value().getColor());
-            } else if (target.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
-                target.removeStatusEffect(StatusEffects.FIRE_RESISTANCE);
-                target.setOnFireFor(10);
+                entity.clearFire();
+                target.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
+                particleColors.add(MobEffects.FIRE_RESISTANCE.value().getColor());
+            } else if (target.hasEffect(MobEffects.FIRE_RESISTANCE)) {
+                target.removeEffect(MobEffects.FIRE_RESISTANCE);
+                target.igniteForSeconds(10);
                 particleColors.add(WeaponEffect.FIRE.getColor());
             }
             for (int i = 0; i < 32; ++i) {
                 if (particleColors.isEmpty()) {
-                    serverWorld.spawnParticles(
+                    serverWorld.sendParticles(
                             ParticleTypes.END_ROD,
                             target.getX(),
                             this.getY(),
@@ -151,8 +151,8 @@ public class CitrinStarEntity extends ThrownItemEntity {
                 float green = (float) (color >> 8 & 255) / 255.0F;
                 float blue = (float) (color & 255) / 255.0F;
 
-                serverWorld.spawnParticles(
-                        EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, red, green, blue),
+                serverWorld.sendParticles(
+                        ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, red, green, blue),
                         target.getX(),
                         this.getY(),
                         target.getZ(),
@@ -170,19 +170,19 @@ public class CitrinStarEntity extends ThrownItemEntity {
     @Override
     public void tick() {
         Entity entity = this.getOwner();
-        if (entity instanceof PlayerEntity && !entity.isAlive()) {
+        if (entity instanceof Player && !entity.isAlive()) {
             this.discard();
         } else {
             super.tick();
         }
     }
 
-    private BiDirectionalLookup<RegistryEntry<StatusEffect>> getEffectOpposites() {
-        Set<Pair<RegistryEntry<StatusEffect>, RegistryEntry<StatusEffect>>> opposites = new HashSet<>();
-        opposites.add(new Pair<>(StatusEffects.BLINDNESS, StatusEffects.NIGHT_VISION));
-        opposites.add(new Pair<>(StatusEffects.POISON, StatusEffects.REGENERATION));
-        opposites.add(new Pair<>(StatusEffects.WEAKNESS, StatusEffects.STRENGTH));
-        opposites.add(new Pair<>(StatusEffects.SLOWNESS, StatusEffects.SPEED));
+    private BiDirectionalLookup<Holder<MobEffect>> getEffectOpposites() {
+        Set<Tuple<Holder<MobEffect>, Holder<MobEffect>>> opposites = new HashSet<>();
+        opposites.add(new Tuple<>(MobEffects.BLINDNESS, MobEffects.NIGHT_VISION));
+        opposites.add(new Tuple<>(MobEffects.POISON, MobEffects.REGENERATION));
+        opposites.add(new Tuple<>(MobEffects.WEAKNESS, MobEffects.DAMAGE_BOOST));
+        opposites.add(new Tuple<>(MobEffects.MOVEMENT_SLOWDOWN, MobEffects.MOVEMENT_SPEED));
         return new BiDirectionalLookup<>(opposites);
     }
 }

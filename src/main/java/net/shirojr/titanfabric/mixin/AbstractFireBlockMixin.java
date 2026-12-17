@@ -2,15 +2,15 @@ package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.block.AbstractFireBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.shirojr.titanfabric.access.EntityAccessor;
 import net.shirojr.titanfabric.util.items.ArmorHelper;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,17 +19,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(AbstractFireBlock.class)
+@Mixin(BaseFireBlock.class)
 public abstract class AbstractFireBlockMixin extends Block {
 
-    public AbstractFireBlockMixin(Settings settings) {
+    public AbstractFireBlockMixin(Properties settings) {
         super(settings);
     }
 
     @Inject(method = "onEntityCollision", at = @At("HEAD"))
-    private void onEntityCollisionMixin(BlockState state, World world, BlockPos pos, Entity entity, CallbackInfo ci) {
-        boolean soulFire = state.isOf(Blocks.SOUL_FIRE);
-        boolean fire = state.isOf(Blocks.FIRE);
+    private void onEntityCollisionMixin(BlockState state, Level world, BlockPos pos, Entity entity, CallbackInfo ci) {
+        boolean soulFire = state.is(Blocks.SOUL_FIRE);
+        boolean fire = state.is(Blocks.FIRE);
 
         // Predict the visual state on the client immediately. The server writes the
         // same tracked value and remains authoritative for subsequent synchronization.
@@ -49,12 +49,12 @@ public abstract class AbstractFireBlockMixin extends Block {
             int fireTicks,
             Operation<Void> original,
             BlockState state,
-            World world,
+            Level world,
             BlockPos pos,
             Entity entity
     ) {
-        if (state.isOf(Blocks.SOUL_FIRE)) {
-            if (entity instanceof PlayerEntity player && player.getAbilities().creativeMode) {
+        if (state.is(Blocks.SOUL_FIRE)) {
+            if (entity instanceof Player player && player.getAbilities().instabuild) {
                 original.call(instance, 1);
                 return;
             }
@@ -74,11 +74,11 @@ public abstract class AbstractFireBlockMixin extends Block {
             float seconds,
             Operation<Void> original,
             BlockState state,
-            World world,
+            Level world,
             BlockPos pos,
             Entity entity
     ) {
-        if (state.isOf(Blocks.SOUL_FIRE)) {
+        if (state.is(Blocks.SOUL_FIRE)) {
             original.call(instance, titanfabric$getSoulFireBaseTicks(entity) / 20.0F);
             return;
         }

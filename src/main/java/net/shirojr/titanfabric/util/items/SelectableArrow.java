@@ -1,10 +1,10 @@
 package net.shirojr.titanfabric.util.items;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.item.custom.misc.BackPackItem;
 import org.jetbrains.annotations.Nullable;
@@ -54,28 +54,28 @@ public interface SelectableArrow {
     }
 
     @Nullable
-    static ItemStack getSelectedArrowStack(ItemStack weaponStack, PlayerEntity player) {
+    static ItemStack getSelectedArrowStack(ItemStack weaponStack, Player player) {
         if (!(weaponStack.getItem() instanceof SelectableArrow arrowSelector)) return null;
         Integer selectedIndex = arrowSelector.getSelectedIndex(weaponStack);
         if (selectedIndex == null) return null;
 
         Integer selectedIndexOfBag = arrowSelector.getSelectedIndexOfBag(weaponStack);
         ItemStack bagStack = null;
-        DefaultedList<ItemStack> playerInventory = player.getInventory().main;
+        NonNullList<ItemStack> playerInventory = player.getInventory().items;
 
         if (selectedIndexOfBag == null) {
             if (selectedIndex < 0 || selectedIndex >= playerInventory.size()) return null;
             return playerInventory.get(selectedIndex);
         } else if (selectedIndexOfBag.equals(-1)) {
-            bagStack = player.getOffHandStack();
+            bagStack = player.getOffhandItem();
         } else if (selectedIndexOfBag >= 0 && selectedIndexOfBag < playerInventory.size()) {
             bagStack = playerInventory.get(selectedIndexOfBag);
         }
         if (bagStack == null || !(bagStack.getItem() instanceof BackPackItem bagItem)) return null;
         if (!bagItem.getBackpackType().equals(BackPackItem.Type.POTION)) return null;
-        Inventory bagInventory = BackPackItem.getInventoryFromComponents(bagStack, BackPackItem.Type.POTION);
-        if (selectedIndex < 0 || selectedIndex >= bagInventory.size()) return null;
-        return bagInventory.getStack(selectedIndex);
+        Container bagInventory = BackPackItem.getInventoryFromComponents(bagStack, BackPackItem.Type.POTION);
+        if (selectedIndex < 0 || selectedIndex >= bagInventory.getContainerSize()) return null;
+        return bagInventory.getItem(selectedIndex);
     }
 
     static boolean applySelectedArrowStack(ItemStack weaponStack, @Nullable Index index) {
@@ -105,21 +105,21 @@ public interface SelectableArrow {
             return indexOfBag != null && indexOfBag == -1;
         }
 
-        public static Optional<Index> get(PlayerEntity player, ItemStack searchStack) {
+        public static Optional<Index> get(Player player, ItemStack searchStack) {
             Index result = null;
 
-            ItemStack offhandStack = player.getOffHandStack();
+            ItemStack offhandStack = player.getOffhandItem();
             if (offhandStack.getItem() instanceof BackPackItem bagItem && bagItem.getBackpackType().equals(BackPackItem.Type.POTION)) {
-                Inventory bagInventory = BackPackItem.getInventoryFromComponents(offhandStack, BackPackItem.Type.POTION);
-                for (int indexInBag = 0; indexInBag < bagInventory.size(); indexInBag++) {
-                    ItemStack stackInBag = bagInventory.getStack(indexInBag);
+                Container bagInventory = BackPackItem.getInventoryFromComponents(offhandStack, BackPackItem.Type.POTION);
+                for (int indexInBag = 0; indexInBag < bagInventory.getContainerSize(); indexInBag++) {
+                    ItemStack stackInBag = bagInventory.getItem(indexInBag);
                     if (stackInBag.equals(searchStack)) {
                         return Optional.of(new Index(indexInBag, -1));
                     }
                 }
             }
 
-            DefaultedList<ItemStack> playerInventory = player.getInventory().main;
+            NonNullList<ItemStack> playerInventory = player.getInventory().items;
             for (int inventoryIndex = 0; inventoryIndex < playerInventory.size(); inventoryIndex++) {
                 ItemStack stack = playerInventory.get(inventoryIndex);
                 if (stack.equals(searchStack)) {
@@ -128,9 +128,9 @@ public interface SelectableArrow {
                 }
                 if (!(stack.getItem() instanceof BackPackItem bagItem)) continue;
                 if (!bagItem.getBackpackType().equals(BackPackItem.Type.POTION)) continue;
-                Inventory bagInventory = BackPackItem.getInventoryFromComponents(stack, BackPackItem.Type.POTION);
-                for (int indexInBag = 0; indexInBag < bagInventory.size(); indexInBag++) {
-                    ItemStack stackInBag = bagInventory.getStack(indexInBag);
+                Container bagInventory = BackPackItem.getInventoryFromComponents(stack, BackPackItem.Type.POTION);
+                for (int indexInBag = 0; indexInBag < bagInventory.getContainerSize(); indexInBag++) {
+                    ItemStack stackInBag = bagInventory.getItem(indexInBag);
                     if (stackInBag.equals(searchStack)) {
                         return Optional.of(new Index(indexInBag, inventoryIndex));
                     }

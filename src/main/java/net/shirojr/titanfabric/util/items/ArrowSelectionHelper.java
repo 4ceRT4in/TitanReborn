@@ -1,10 +1,10 @@
 package net.shirojr.titanfabric.util.items;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.item.custom.misc.BackPackItem;
 
 import java.util.ArrayList;
@@ -16,31 +16,31 @@ public class ArrowSelectionHelper {
     private ArrowSelectionHelper() {
     }
 
-    public static List<ItemStack> findAllSupportedArrowStacks(PlayerEntity player, SelectableArrow bowItem) {
+    public static List<ItemStack> findAllSupportedArrowStacks(Player player, SelectableArrow bowItem) {
         List<ItemStack> supported = new ArrayList<>();
         Predicate<ItemStack> isSupportedArrowStack = stack -> bowItem.titanFabric$supportedArrows().contains(stack.getItem());
 
-        for (ItemStack stack : player.getInventory().main) {
+        for (ItemStack stack : player.getInventory().items) {
             if (isSupportedArrowStack.test(stack)) {
                 supported.add(stack);
                 continue;
             }
             if (!(stack.getItem() instanceof BackPackItem bagItem)) continue;
             if (!bagItem.getBackpackType().equals(BackPackItem.Type.POTION)) continue;
-            Inventory bagItemInventory = BackPackItem.getInventoryFromComponents(stack, BackPackItem.Type.POTION);
-            for (int i = 0; i < bagItemInventory.size(); i++) {
-                ItemStack stackInBag = bagItemInventory.getStack(i);
+            Container bagItemInventory = BackPackItem.getInventoryFromComponents(stack, BackPackItem.Type.POTION);
+            for (int i = 0; i < bagItemInventory.getContainerSize(); i++) {
+                ItemStack stackInBag = bagItemInventory.getItem(i);
                 if (isSupportedArrowStack.test(stackInBag)) {
                     supported.add(stackInBag);
                 }
             }
         }
 
-        ItemStack offhandStack = player.getOffHandStack();
+        ItemStack offhandStack = player.getOffhandItem();
         if (offhandStack.getItem() instanceof BackPackItem bagItem && bagItem.getBackpackType().equals(BackPackItem.Type.POTION)) {
-            Inventory bagItemInventory = BackPackItem.getInventoryFromComponents(offhandStack, BackPackItem.Type.POTION);
-            for (int i = 0; i < bagItemInventory.size(); i++) {
-                ItemStack stackInBag = bagItemInventory.getStack(i);
+            Container bagItemInventory = BackPackItem.getInventoryFromComponents(offhandStack, BackPackItem.Type.POTION);
+            for (int i = 0; i < bagItemInventory.getContainerSize(); i++) {
+                ItemStack stackInBag = bagItemInventory.getItem(i);
                 if (isSupportedArrowStack.test(stackInBag)) {
                     supported.add(stackInBag);
                 }
@@ -49,14 +49,14 @@ public class ArrowSelectionHelper {
         return supported;
     }
 
-    public static void cleanUpProjectileSelection(PlayerEntity user, ItemStack weaponStack) {
+    public static void cleanUpProjectileSelection(Player user, ItemStack weaponStack) {
         if (!(weaponStack.getItem() instanceof SelectableArrow selectionHandler)) return;
         ItemStack selectedArrowStack = SelectableArrow.getSelectedArrowStack(weaponStack, user);
         if (selectedArrowStack == null || selectionHandler.titanFabric$supportedArrows().contains(selectedArrowStack.getItem())) {
             return;
         }
-        if (user instanceof ServerPlayerEntity serverPlayer) {
-            serverPlayer.sendMessage(Text.translatable("actionbar.titanfabric.not_compatible"), true);
+        if (user instanceof ServerPlayer serverPlayer) {
+            serverPlayer.displayClientMessage(Component.translatable("actionbar.titanfabric.not_compatible"), true);
         }
 
         List<ItemStack> selectableArrows = findAllSupportedArrowStacks(user, selectionHandler);

@@ -1,7 +1,7 @@
 package net.shirojr.titanfabric;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.cca.component.DiamondAbsorptionComponent;
 import net.shirojr.titanfabric.cca.component.ExtendedInventoryComponent;
 import net.shirojr.titanfabric.cca.component.FrostburnComponent;
@@ -25,20 +25,20 @@ import org.ladysnake.cca.api.v3.scoreboard.ScoreboardComponentInitializer;
  * To work with TitanFabric's extended inventories, check out {@link ExtendedInventoryComponent}<br><br>
  * To access the component you generally want to use
  * <ul>
- *     <li>{@link ExtendedInventoryComponent#getGlobal(World)} (persistent even over dimensions)</li>
+ *     <li>{@link ExtendedInventoryComponent#getGlobal(Level)} (persistent even over dimensions)</li>
  *     <li>{@link ExtendedInventoryComponent#getTeamOrEntity(LivingEntity)}</li>
  * </ul>
  * ... for most interactions.<br><br>
  * <p>
  * Extended Inventories will remember, if they should drop their content. Extended Inventories drop their items using
- * {@link net.minecraft.util.ItemScatterer ItemScatterer} appropriately if their values allow for it.
+ * {@link net.minecraft.world.Containers ItemScatterer} appropriately if their values allow for it.
  * Use Extended Inventories Getter {@link ExtendedInventoryComponent#shouldDropInventory() shouldDropInventory()} and
  * Setter {@link ExtendedInventoryComponent#setDropInventory(boolean, boolean) setDropInventory(boolean, boolean)} methods
  * to remove their contents and spawn them when the next player dies,
  * which is linked to it. The actual dropping of the inventory content is already being taken care of in
  * {@link net.shirojr.titanfabric.event.custom.DeathEvents DeathEvents} and
  * {@link net.shirojr.titanfabric.mixin.LivingEntityMixin LivingEntityMixin#dropExtendedInventories}.
- * The {@link net.minecraft.world.GameRules#KEEP_INVENTORY KEEP_INVENTORY} Gamerule is already
+ * The {@link net.minecraft.world.level.gamerules.GameRules#RULE_KEEPINVENTORY KEEP_INVENTORY} Gamerule is already
  * being considered when checking if the Extended Inventory should be dropped.<br><br>
  * For safety reasons, Global Extended Inventories can't be dropped and setting their value to be
  * droppable will result in {@link UnsupportedOperationException}

@@ -1,8 +1,8 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.slot.Slot;
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.util.effects.EffectHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
         "net.minecraft.screen.GrindstoneScreenHandler$3"
 })
 public abstract class GrindstoneInputSlotMixin extends Slot {
-    protected GrindstoneInputSlotMixin(Inventory inventory, int index, int x, int y) {
+    protected GrindstoneInputSlotMixin(Container inventory, int index, int x, int y) {
         super(inventory, index, x, y);
     }
 

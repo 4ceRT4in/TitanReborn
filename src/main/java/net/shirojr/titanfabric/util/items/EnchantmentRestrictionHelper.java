@@ -1,8 +1,8 @@
 package net.shirojr.titanfabric.util.items;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.shirojr.titanfabric.item.custom.spear.TitanFabricSpearItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 
 import java.util.Set;

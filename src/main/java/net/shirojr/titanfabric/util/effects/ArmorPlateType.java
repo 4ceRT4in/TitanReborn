@@ -2,11 +2,11 @@ package net.shirojr.titanfabric.util.effects;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.util.StringIdentifiable;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.StringRepresentable;
 
-public enum ArmorPlateType implements StringIdentifiable {
+public enum ArmorPlateType implements StringRepresentable {
     CITRIN("citrin_armor_plating"),
     DIAMOND("diamond_armor_plating"),
     EMBER("ember_armor_plating"),
@@ -24,11 +24,11 @@ public enum ArmorPlateType implements StringIdentifiable {
     }
 
     @Override
-    public String asString() {
+    public String getSerializedName() {
         return getId();
     }
 
-    public static final Codec<ArmorPlateType> CODEC = StringIdentifiable.createCodec(ArmorPlateType::values);
+    public static final Codec<ArmorPlateType> CODEC = StringRepresentable.fromEnum(ArmorPlateType::values);
 
-    public static final PacketCodec<ByteBuf, ArmorPlateType> PACKET_CODEC = PacketCodecs.codec(CODEC);
+    public static final StreamCodec<ByteBuf, ArmorPlateType> PACKET_CODEC = ByteBufCodecs.fromCodec(CODEC);
 }

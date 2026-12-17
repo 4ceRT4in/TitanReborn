@@ -1,41 +1,41 @@
 package net.shirojr.titanfabric.entity;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.TntEntity;
-import net.minecraft.entity.AreaEffectCloudEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.EntityEffectParticleEffect;
-import net.minecraft.particle.ParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
 import net.shirojr.titanfabric.init.TitanFabricEntities;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricBlocks;
 
 /** Shared fuse and non-griefing explosion implementation for both barrel variants. */
-public class BarrelBombEntity extends TntEntity {
+public class BarrelBombEntity extends PrimedTnt {
     public enum Type { CITRIN, EMBER }
     private Type type = Type.CITRIN;
 
-    public BarrelBombEntity(EntityType<? extends BarrelBombEntity> entityType, World world) { super(entityType, world); }
-    public BarrelBombEntity(World world, double x, double y, double z, LivingEntity owner, Type type) {
+    public BarrelBombEntity(EntityType<? extends BarrelBombEntity> entityType, Level world) { super(entityType, world); }
+    public BarrelBombEntity(Level world, double x, double y, double z, LivingEntity owner, Type type) {
         super(TitanFabricEntities.BARREL_BOMB, world);
-        refreshPositionAndAngles(x, y, z, 0, 0);
+        moveTo(x, y, z, 0, 0);
         setFuse(20);
         this.type = type;
         setBlockState(type == Type.CITRIN
-                ? TitanFabricBlocks.CITRIN_BARREL_BOMB.getDefaultState()
-                : TitanFabricBlocks.EMBER_BARREL_BOMB.getDefaultState());
+                ? TitanFabricBlocks.CITRIN_BARREL_BOMB.defaultBlockState()
+                : TitanFabricBlocks.EMBER_BARREL_BOMB.defaultBlockState());
     }
 
     @Override public void tick() {
-        if (getWorld().isClient) return;
-        if (getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.spawnParticles(
+        if (level().isClientSide) return;
+        if (level() instanceof ServerLevel serverWorld) {
+            serverWorld.sendParticles(
                     particle(type), getX(), getY() + 0.5, getZ(),
                     3, 0.25, 0.35, 0.25, 0.02
             );
@@ -45,42 +45,42 @@ public class BarrelBombEntity extends TntEntity {
     }
 
     private void explode() {
-        getWorld().createExplosion(this, getX(), getY(), getZ(), 4.0f, false, World.ExplosionSourceType.NONE);
-        AreaEffectCloudEntity cloud = type == Type.EMBER
-                ? new EmberBarrelCloudEntity(getWorld(), getX(), getY(), getZ())
-                : new AreaEffectCloudEntity(getWorld(), getX(), getY(), getZ());
-        cloud.setDuration(100); cloud.setRadius(3.0f); cloud.setRadiusOnUse(0); cloud.setRadiusGrowth(0);
+        level().explode(this, getX(), getY(), getZ(), 4.0f, false, Level.ExplosionInteraction.NONE);
+        AreaEffectCloud cloud = type == Type.EMBER
+                ? new EmberBarrelCloudEntity(level(), getX(), getY(), getZ())
+                : new AreaEffectCloud(level(), getX(), getY(), getZ());
+        cloud.setDuration(100); cloud.setRadius(3.0f); cloud.setRadiusOnUse(0); cloud.setRadiusPerTick(0);
         if (type == Type.CITRIN) {
-            cloud.setPotionContents(new PotionContentsComponent(net.minecraft.potion.Potions.POISON));
-            cloud.addEffect(new StatusEffectInstance(StatusEffects.POISON, 200, 0));
+            cloud.setPotionContents(new PotionContents(net.minecraft.world.item.alchemy.Potions.POISON));
+            cloud.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
         } else {
-            cloud.setParticleType(particle(type));
+            cloud.setParticle(particle(type));
         }
-        getWorld().spawnEntity(cloud);
+        level().addFreshEntity(cloud);
         discard();
     }
 
-    private static ParticleEffect particle(Type type) {
+    private static ParticleOptions particle(Type type) {
         int color = type == Type.CITRIN ? 0xFF4E9331 : 0xFFFF5A19;
-        return EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, color);
+        return ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, color);
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    protected void addAdditionalSaveData(CompoundTag nbt) {
+        super.addAdditionalSaveData(nbt);
         nbt.putString("BarrelBombType", type.name());
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    protected void readAdditionalSaveData(CompoundTag nbt) {
+        super.readAdditionalSaveData(nbt);
         try {
             type = Type.valueOf(nbt.getString("BarrelBombType"));
         } catch (IllegalArgumentException ignored) {
             type = Type.CITRIN;
         }
         setBlockState(type == Type.CITRIN
-                ? TitanFabricBlocks.CITRIN_BARREL_BOMB.getDefaultState()
-                : TitanFabricBlocks.EMBER_BARREL_BOMB.getDefaultState());
+                ? TitanFabricBlocks.CITRIN_BARREL_BOMB.defaultBlockState()
+                : TitanFabricBlocks.EMBER_BARREL_BOMB.defaultBlockState());
     }
 }

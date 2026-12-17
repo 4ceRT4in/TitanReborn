@@ -1,12 +1,12 @@
 package net.shirojr.titanfabric.util.effects;
 
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 
 public class ArmorPlatingHelper {
 
     public static boolean hasArmorPlating(ItemStack stack) {
-        return stack.contains(TitanFabricDataComponents.ARMOR_PLATING);
+        return stack.has(TitanFabricDataComponents.ARMOR_PLATING);
     }
 
     public static void removeAllArmorPlates(ItemStack stack) {

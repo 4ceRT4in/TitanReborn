@@ -3,20 +3,20 @@ package net.shirojr.titanfabric.recipe.custom;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.PotionItem;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.SpecialCraftingRecipe;
-import net.minecraft.recipe.book.CraftingRecipeCategory;
-import net.minecraft.recipe.input.CraftingRecipeInput;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.init.TitanFabricRecipeSerializers;
 import net.shirojr.titanfabric.util.IngredientModule;
@@ -29,33 +29,33 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class EffectRecipe extends SpecialCraftingRecipe {
+public class EffectRecipe extends CustomRecipe {
     public final IngredientModule base;
     public final IngredientModule modifier;
     private final Result result;
     @Nullable
     private WeaponEffectData effectData;
 
-    public static final CraftingRecipeCategory CATEGORY = CraftingRecipeCategory.MISC;
+    public static final CraftingBookCategory CATEGORY = CraftingBookCategory.MISC;
 
     public EffectRecipe(IngredientModule base, IngredientModule modifier, Result result) {
-        super(CraftingRecipeCategory.MISC);
+        super(CraftingBookCategory.MISC);
         this.base = base;
         this.modifier = modifier;
         this.result = result;
     }
 
     @Override
-    public CraftingRecipeCategory getCategory() {
+    public CraftingBookCategory category() {
         return CATEGORY;
     }
 
     @Override
-    public boolean matches(CraftingRecipeInput input, World world) {
+    public boolean matches(CraftingInput input, Level world) {
         int matchingStacks = 0;
         this.effectData = null;
-        for (int i = 0; i < input.getStacks().size(); i++) {
-            ItemStack stack = input.getStackInSlot(i);
+        for (int i = 0; i < input.items().size(); i++) {
+            ItemStack stack = input.getItem(i);
             if (base.test(stack, i)) {
                 matchingStacks++;
             } else if (modifier.test(stack, i)) {
@@ -91,17 +91,17 @@ public class EffectRecipe extends SpecialCraftingRecipe {
     }
 
     @Override
-    public boolean fits(int width, int height) {
+    public boolean canCraftInDimensions(int width, int height) {
         return base.fits(width, height) || modifier.fits(width, height);
     }
 
     @Override
-    public ItemStack craft(CraftingRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
+    public ItemStack craft(CraftingInput input, HolderLookup.Provider lookup) {
         return this.getResultStack();
     }
 
     @Override
-    public ItemStack getResult(RegistryWrapper.WrapperLookup registriesLookup) {
+    public ItemStack getResultItem(HolderLookup.Provider registriesLookup) {
         return this.getResultStack();
     }
 
@@ -110,7 +110,7 @@ public class EffectRecipe extends SpecialCraftingRecipe {
             TitanFabric.LOGGER.warn("No Effect Data available", new NullPointerException());
             return ItemStack.EMPTY;
         }
-        ItemStack stack = EffectHelper.applyEffectToStack(this.result.item.getDefaultStack().copyWithCount(this.result.count), this.effectData, false);
+        ItemStack stack = EffectHelper.applyEffectToStack(this.result.item.getDefaultInstance().copyWithCount(this.result.count), this.effectData, false);
         return Optional.of(stack).orElseThrow();
     }
 
@@ -127,7 +127,7 @@ public class EffectRecipe extends SpecialCraftingRecipe {
                 ).apply(instance, EffectRecipe::new)
         );
 
-        public static final PacketCodec<RegistryByteBuf, EffectRecipe> PACKET_CODEC = PacketCodec.tuple(
+        public static final StreamCodec<RegistryFriendlyByteBuf, EffectRecipe> PACKET_CODEC = StreamCodec.composite(
                 IngredientModule.PACKET_CODEC, effectRecipe -> effectRecipe.base,
                 IngredientModule.PACKET_CODEC, effectRecipe -> effectRecipe.modifier,
                 Result.PACKET_CODEC, effectRecipe -> effectRecipe.result,
@@ -140,20 +140,20 @@ public class EffectRecipe extends SpecialCraftingRecipe {
         }
 
         @Override
-        public PacketCodec<RegistryByteBuf, EffectRecipe> packetCodec() {
+        public StreamCodec<RegistryFriendlyByteBuf, EffectRecipe> streamCodec() {
             return PACKET_CODEC;
         }
     }
 
     public record Result(Item item, int count) {
         public static final MapCodec<Result> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Identifier.CODEC.xmap(Registries.ITEM::get, Registries.ITEM::getId).fieldOf("result").forGetter(Result::item),
+                Identifier.CODEC.xmap(BuiltInRegistries.ITEM::get, BuiltInRegistries.ITEM::getKey).fieldOf("result").forGetter(Result::item),
                 Codec.INT.fieldOf("count").forGetter(Result::count)
         ).apply(instance, Result::new));
 
-        public static final PacketCodec<RegistryByteBuf, Result> PACKET_CODEC = PacketCodec.tuple(
-                Identifier.PACKET_CODEC.xmap(Registries.ITEM::get, Registries.ITEM::getId), Result::item,
-                PacketCodecs.VAR_INT, Result::count,
+        public static final StreamCodec<RegistryFriendlyByteBuf, Result> PACKET_CODEC = StreamCodec.composite(
+                Identifier.STREAM_CODEC.map(BuiltInRegistries.ITEM::get, BuiltInRegistries.ITEM::getKey), Result::item,
+                ByteBufCodecs.VAR_INT, Result::count,
                 Result::new
         );
     }

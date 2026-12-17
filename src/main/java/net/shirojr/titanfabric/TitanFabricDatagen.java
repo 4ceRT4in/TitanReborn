@@ -2,8 +2,8 @@ package net.shirojr.titanfabric;
 
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
-import net.minecraft.registry.RegistryBuilder;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
 import net.shirojr.titanfabric.datagen.*;
 import net.shirojr.titanfabric.init.TitanFabricDamageTypes;
 import net.shirojr.titanfabric.world.feature.TitanFabricConfiguredFeatures;
@@ -22,11 +22,11 @@ public class TitanFabricDatagen implements DataGeneratorEntrypoint {
     }
 
     @Override
-    public void buildRegistry(RegistryBuilder registryBuilder) {
+    public void buildRegistry(RegistrySetBuilder registryBuilder) {
         DataGeneratorEntrypoint.super.buildRegistry(registryBuilder);
 
-        registryBuilder.addRegistry(RegistryKeys.CONFIGURED_FEATURE, TitanFabricConfiguredFeatures::bootstrap);
-        registryBuilder.addRegistry(RegistryKeys.PLACED_FEATURE, TitanFabricPlacedFeatures::bootstrap);
-        registryBuilder.addRegistry(RegistryKeys.DAMAGE_TYPE, TitanFabricDamageTypes::bootstrap);
+        registryBuilder.add(Registries.CONFIGURED_FEATURE, TitanFabricConfiguredFeatures::bootstrap);
+        registryBuilder.add(Registries.PLACED_FEATURE, TitanFabricPlacedFeatures::bootstrap);
+        registryBuilder.add(Registries.DAMAGE_TYPE, TitanFabricDamageTypes::bootstrap);
     }
 }

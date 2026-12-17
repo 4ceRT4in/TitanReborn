@@ -2,17 +2,17 @@ package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BowItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricTags;
 import net.shirojr.titanfabric.item.custom.bow.NetheriteBowItem;
 import net.shirojr.titanfabric.util.items.FireEnchantmentBanHelper;
@@ -40,7 +40,7 @@ public abstract class BowItemMixin implements SelectableArrow {
             for (Item arrow : weaponWithSelectableArrow.titanFabric$supportedArrows()) {
                 if (stack.getItem().equals(arrow)) return true;
             }
-            return BowItem.BOW_PROJECTILES.test(stack);
+            return BowItem.ARROW_ONLY.test(stack);
         };
         cir.setReturnValue(validArrowItem);
     }
@@ -52,9 +52,9 @@ public abstract class BowItemMixin implements SelectableArrow {
                     target = "Lnet/minecraft/entity/player/PlayerEntity;getProjectileType(Lnet/minecraft/item/ItemStack;)Lnet/minecraft/item/ItemStack;"
             )
     )
-    private ItemStack titanFabric$getProjectileTypeWrap(PlayerEntity instance, ItemStack stack, Operation<ItemStack> original) {
+    private ItemStack titanFabric$getProjectileTypeWrap(Player instance, ItemStack stack, Operation<ItemStack> original) {
         ItemStack originalResult = original.call(instance, stack);
-        if (originalResult.isEmpty() && instance.getAbilities().creativeMode) {
+        if (originalResult.isEmpty() && instance.getAbilities().instabuild) {
             return new ItemStack(Items.ARROW);
         }
         return originalResult;
@@ -69,9 +69,9 @@ public abstract class BowItemMixin implements SelectableArrow {
     )
     private void titanfabric$removeFlameEffect(
             BowItem instance,
-            ServerWorld world,
+            ServerLevel world,
             LivingEntity shooter,
-            Hand hand,
+            InteractionHand hand,
             ItemStack bowStack,
             List<ItemStack> projectiles,
             float speed,
@@ -87,12 +87,12 @@ public abstract class BowItemMixin implements SelectableArrow {
     }
 
     @Inject(method = "use", at = @At("HEAD"))
-    private void titanFabric$use(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<TypedActionResult<ItemStack>> cir) {
-        if (!world.isClient()) ArrowSelectionHelper.cleanUpProjectileSelection(user, user.getStackInHand(hand));
+    private void titanFabric$use(Level world, Player user, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
+        if (!world.isClientSide()) ArrowSelectionHelper.cleanUpProjectileSelection(user, user.getItemInHand(hand));
     }
 
     @Override
     public List<Item> titanFabric$supportedArrows() {
-        return Registries.ITEM.stream().filter(item -> item.getDefaultStack().isIn(TitanFabricTags.Items.DEFAULT_ARROWS)).toList();
+        return BuiltInRegistries.ITEM.stream().filter(item -> item.getDefaultInstance().is(TitanFabricTags.Items.DEFAULT_ARROWS)).toList();
     }
 }

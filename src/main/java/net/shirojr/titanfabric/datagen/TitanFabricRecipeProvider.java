@@ -2,18 +2,18 @@ package net.shirojr.titanfabric.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
-import net.minecraft.data.server.recipe.RecipeExporter;
-import net.minecraft.data.server.recipe.ShapedRecipeJsonBuilder;
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.book.RecipeCategory;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.init.TitanFabricBlocks;
 import net.shirojr.titanfabric.init.TitanFabricItems;
@@ -33,25 +33,25 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class TitanFabricRecipeProvider extends FabricRecipeProvider {
-    public TitanFabricRecipeProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
+    public TitanFabricRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
     @Override
-    public void generate(RecipeExporter exporter) {
+    public void buildRecipes(RecipeOutput exporter) {
         offerBackpack(TitanFabricItems.BACKPACK_BIG, Items.DIAMOND, exporter);
         offerBackpack(TitanFabricItems.BACKPACK_MEDIUM, Items.GOLD_INGOT, exporter);
         offerBackpack(TitanFabricItems.BACKPACK_SMALL, Items.IRON_INGOT, exporter);
 
-        offerReversibleCompactingRecipes(exporter,
+        nineBlockStorageRecipes(exporter,
                 RecipeCategory.MISC, TitanFabricItems.CITRIN_SHARD,
                 RecipeCategory.BUILDING_BLOCKS, TitanFabricBlocks.CITRIN_BLOCK
         );
-        offerReversibleCompactingRecipes(exporter,
+        nineBlockStorageRecipes(exporter,
                 RecipeCategory.MISC, TitanFabricItems.LEGEND_INGOT,
                 RecipeCategory.BUILDING_BLOCKS, TitanFabricBlocks.LEGEND_BLOCK
         );
-        offerReversibleCompactingRecipes(exporter,
+        nineBlockStorageRecipes(exporter,
                 RecipeCategory.MISC, TitanFabricItems.EMBER_INGOT,
                 RecipeCategory.BUILDING_BLOCKS, TitanFabricBlocks.EMBER_BLOCK
         );
@@ -72,7 +72,7 @@ public class TitanFabricRecipeProvider extends FabricRecipeProvider {
             offerSpecialArmor(exporter, entry, TitanFabricItems.LEGEND_INGOT, TitanFabricBlocks.LEGEND_CRYSTAL.asItem());
         }
         for (SwordItem effectSword : TitanFabricItems.EFFECT_SWORDS) {
-            Identifier id = Registries.ITEM.getId(effectSword);
+            Identifier id = BuiltInRegistries.ITEM.getKey(effectSword);
             offerEssenceUpgrade(id.getPath() + "_upgrade", effectSword, exporter);
         }
         offerEssenceUpgrade("vanilla_diamond_sword_upgrade", Items.DIAMOND_SWORD, exporter);
@@ -81,7 +81,7 @@ public class TitanFabricRecipeProvider extends FabricRecipeProvider {
         offerSwords(exporter, TitanFabricItems.EMBER_SWORD, TitanFabricItems.EMBER_GREATSWORD, TitanFabricItems.EMBER_INGOT);
         offerSwords(exporter, TitanFabricItems.LEGEND_SWORD, TitanFabricItems.LEGEND_GREATSWORD, TitanFabricItems.LEGEND_INGOT);
         offerSwords(exporter, null, TitanFabricItems.DIAMOND_GREATSWORD, Items.DIAMOND);
-        offerNetheriteUpgradeRecipe(exporter, TitanFabricItems.EMBER_GREATSWORD, RecipeCategory.COMBAT, TitanFabricItems.NETHERITE_GREATSWORD);
+        netheriteSmithing(exporter, TitanFabricItems.EMBER_GREATSWORD, RecipeCategory.COMBAT, TitanFabricItems.NETHERITE_GREATSWORD);
 
         offerEffectItems(exporter, Items.BLAZE_POWDER, List.of(4), Items.POTION, List.of(1, 3, 5, 7), TitanFabricItems.ESSENCE, 1);
         offerEffectItems(exporter, Items.ARROW, List.of(1, 3, 5, 7), Items.POTION, List.of(4), TitanFabricItems.EFFECT_ARROW, 2);
@@ -92,13 +92,13 @@ public class TitanFabricRecipeProvider extends FabricRecipeProvider {
         offerItemUpgrade(exporter, Items.BOW, TitanFabricItems.EMBER_INGOT, TitanFabricItems.MULTI_BOW_1, "multi_bow_1_upgrade");
         offerMultiBowUpgrade(exporter, TitanFabricItems.MULTI_BOW_1, TitanFabricItems.MULTI_BOW_2);
         offerMultiBowUpgrade(exporter, TitanFabricItems.MULTI_BOW_2, TitanFabricItems.MULTI_BOW_3);
-        ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, TitanFabricItems.MULTI_BOW_1)
-                .input('s', Items.STRING).input('e', TitanFabricItems.EMBER_INGOT).input('#', Items.STICK)
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TitanFabricItems.MULTI_BOW_1)
+                .define('s', Items.STRING).define('e', TitanFabricItems.EMBER_INGOT).define('#', Items.STICK)
                 .pattern(" #s")
                 .pattern("e s")
                 .pattern(" #s")
-                .criterion(hasItem(TitanFabricItems.EMBER_INGOT), conditionsFromItem(TitanFabricItems.EMBER_INGOT))
-                .offerTo(exporter);
+                .unlockedBy(getHasName(TitanFabricItems.EMBER_INGOT), has(TitanFabricItems.EMBER_INGOT))
+                .save(exporter);
 
         offerArmorPlating(exporter, TitanFabricItems.DIAMOND_ARMOR_PLATING, Items.DIAMOND);
         // offerArmorPlating(exporter, TitanFabricItems.NETHERITE_ARMOR_PLATING, Items.NETHERITE_INGOT);
@@ -107,24 +107,24 @@ public class TitanFabricRecipeProvider extends FabricRecipeProvider {
         offerArmorPlating(exporter, TitanFabricItems.LEGEND_ARMOR_PLATING, TitanFabricItems.LEGEND_INGOT);
     }
 
-    private static void offerEssenceUpgrade(String name, Item base, RecipeExporter exporter) {
-        EffectUpgradeRecipeJsonBuilder.create(Ingredient.ofItems(base), Ingredient.ofItems(TitanFabricItems.ESSENCE), RecipeCategory.COMBAT)
-                .criterion(hasItem(base), conditionsFromItem(base)).offerTo(exporter, TitanFabric.getId(name));
+    private static void offerEssenceUpgrade(String name, Item base, RecipeOutput exporter) {
+        EffectUpgradeRecipeJsonBuilder.create(Ingredient.of(base), Ingredient.of(TitanFabricItems.ESSENCE), RecipeCategory.COMBAT)
+                .criterion(getHasName(base), has(base)).offerTo(exporter, TitanFabric.getId(name));
     }
 
-    private static void offerBackpack(BackPackItem item, Item centerPiece, RecipeExporter exporter) {
-        String name = Registries.ITEM.getId(item).getPath();
-        ShapedRecipeJsonBuilder.create(RecipeCategory.MISC, item)
+    private static void offerBackpack(BackPackItem item, Item centerPiece, RecipeOutput exporter) {
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, item)
                 .pattern("sws").pattern("wcw").pattern("lwl")
-                .input('s', Items.STRING).input('w', ItemTags.WOOL).input('c', centerPiece).input('l', Items.LEATHER)
-                .criterion(hasItem(centerPiece), conditionsFromItem(centerPiece))
-                .offerTo(exporter, TitanFabric.getId(name));
+                .define('s', Items.STRING).define('w', ItemTags.WOOL).define('c', centerPiece).define('l', Items.LEATHER)
+                .unlockedBy(getHasName(centerPiece), has(centerPiece))
+                .save(exporter, TitanFabric.getId(name));
     }
 
-    private static void offerCitrinArmor(RecipeExporter exporter, ArmorItem output) {
-        String name = Registries.ITEM.getId(output).getPath();
-        ShapedRecipeJsonBuilder builder = ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, output);
-        builder = builder.input('X', TitanFabricItems.CITRIN_SHARD);
+    private static void offerCitrinArmor(RecipeOutput exporter, ArmorItem output) {
+        String name = BuiltInRegistries.ITEM.getKey(output).getPath();
+        ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, output);
+        builder = builder.define('X', TitanFabricItems.CITRIN_SHARD);
         switch (output.getType()) {
             case BOOTS -> builder = builder
                     .pattern("X X")
@@ -141,16 +141,16 @@ public class TitanFabricRecipeProvider extends FabricRecipeProvider {
                     .pattern("X X")
                     .pattern("X X");
         }
-        builder.criterion(
-                hasItem(TitanFabricItems.CITRIN_SHARD),
-                conditionsFromItem(TitanFabricItems.CITRIN_SHARD)
-        ).offerTo(exporter, name);
+        builder.unlockedBy(
+                getHasName(TitanFabricItems.CITRIN_SHARD),
+                has(TitanFabricItems.CITRIN_SHARD)
+        ).save(exporter, name);
     }
 
-    private static void offerSpecialArmor(RecipeExporter exporter, ArmorItem output, Item baseMaterial, Item extraItem) {
-        String name = Registries.ITEM.getId(output).getPath();
-        ShapedRecipeJsonBuilder builder = ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, output);
-        builder = builder.input('X', baseMaterial).input('E', extraItem);
+    private static void offerSpecialArmor(RecipeOutput exporter, ArmorItem output, Item baseMaterial, Item extraItem) {
+        String name = BuiltInRegistries.ITEM.getKey(output).getPath();
+        ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, output);
+        builder = builder.define('X', baseMaterial).define('E', extraItem);
         switch (output.getType()) {
             case BOOTS -> builder = builder
                     .pattern("X X")
@@ -167,120 +167,120 @@ public class TitanFabricRecipeProvider extends FabricRecipeProvider {
                     .pattern("XEX")
                     .pattern("X X");
         }
-        builder.criterion(
-                hasItem(baseMaterial),
-                conditionsFromItem(baseMaterial)
-        ).criterion(
-                hasItem(extraItem),
-                conditionsFromItem(extraItem)
-        ).offerTo(exporter, name);
+        builder.unlockedBy(
+                getHasName(baseMaterial),
+                has(baseMaterial)
+        ).unlockedBy(
+                getHasName(extraItem),
+                has(extraItem)
+        ).save(exporter, name);
     }
 
-    private static void offerHeatTreatment(RecipeExporter exporter, Item input, Item output) {
-        String name = Registries.ITEM.getId(output).getPath();
-        offerBlasting(exporter, List.of(input), RecipeCategory.MISC, output, 0.7f, 100, name);
-        offerSmelting(exporter, List.of(input), RecipeCategory.MISC, output, 0.7f, 200, name);
+    private static void offerHeatTreatment(RecipeOutput exporter, Item input, Item output) {
+        String name = BuiltInRegistries.ITEM.getKey(output).getPath();
+        oreBlasting(exporter, List.of(input), RecipeCategory.MISC, output, 0.7f, 100, name);
+        oreSmelting(exporter, List.of(input), RecipeCategory.MISC, output, 0.7f, 200, name);
     }
 
-    private static void offerSwords(RecipeExporter exporter, @Nullable Item outputSword, @Nullable Item outputGreatsword, Item material) {
+    private static void offerSwords(RecipeOutput exporter, @Nullable Item outputSword, @Nullable Item outputGreatsword, Item material) {
         if (outputGreatsword != null) {
-            ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, outputGreatsword)
-                    .input('X', Ingredient.ofItems(material))
-                    .input('#', Ingredient.ofItems(TitanFabricItems.SWORD_HANDLE))
+            ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, outputGreatsword)
+                    .define('X', Ingredient.of(material))
+                    .define('#', Ingredient.of(TitanFabricItems.SWORD_HANDLE))
                     .pattern(" XX")
                     .pattern("XXX")
                     .pattern("#X ")
-                    .criterion(hasItem(material), conditionsFromItem(material))
-                    .offerTo(exporter, Registries.ITEM.getId(outputGreatsword).getPath());
+                    .unlockedBy(getHasName(material), has(material))
+                    .save(exporter, BuiltInRegistries.ITEM.getKey(outputGreatsword).getPath());
         }
         if (outputSword != null) {
-            ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, outputSword)
-                    .input('#', TitanFabricItems.SWORD_HANDLE)
-                    .input('X', material)
+            ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, outputSword)
+                    .define('#', TitanFabricItems.SWORD_HANDLE)
+                    .define('X', material)
                     .pattern("X")
                     .pattern("X")
                     .pattern("#")
-                    .criterion(hasItem(material), conditionsFromItem(material))
-                    .offerTo(exporter, Registries.ITEM.getId(outputSword).getPath());
+                    .unlockedBy(getHasName(material), has(material))
+                    .save(exporter, BuiltInRegistries.ITEM.getKey(outputSword).getPath());
         }
     }
 
     @SuppressWarnings("SameParameterValue")
-    private static void offerEffectItems(RecipeExporter exporter, Item base, List<Integer> baseSlots, Item modifier, List<Integer> modifierSlots, Item result, int resultCount) {
-        IngredientModule baseModule = new IngredientModule(Ingredient.ofItems(base), baseSlots.stream().mapToInt(Integer::intValue).toArray());
-        IngredientModule modifierModule = new IngredientModule(Ingredient.ofItems(modifier), modifierSlots.stream().mapToInt(Integer::intValue).toArray());
-        String name = Registries.ITEM.getId(result).getPath();
+    private static void offerEffectItems(RecipeOutput exporter, Item base, List<Integer> baseSlots, Item modifier, List<Integer> modifierSlots, Item result, int resultCount) {
+        IngredientModule baseModule = new IngredientModule(Ingredient.of(base), baseSlots.stream().mapToInt(Integer::intValue).toArray());
+        IngredientModule modifierModule = new IngredientModule(Ingredient.of(modifier), modifierSlots.stream().mapToInt(Integer::intValue).toArray());
+        String name = BuiltInRegistries.ITEM.getKey(result).getPath();
 
         EffectRecipeJsonBuilder.create(baseModule, modifierModule, new EffectRecipe.Result(result, resultCount))
-                .criterion(hasItem(Items.BLAZE_POWDER), conditionsFromItem(Items.BLAZE_POWDER))
-                .criterion(hasItem(Items.POTION), conditionsFromItem(Items.POTION))
+                .criterion(getHasName(Items.BLAZE_POWDER), has(Items.BLAZE_POWDER))
+                .criterion(getHasName(Items.POTION), has(Items.POTION))
                 .offerTo(exporter, TitanFabric.getId(name));
     }
 
-    private static void offerMultiBowUpgrade(RecipeExporter exporter, Item base, Item result) {
-        String name = Registries.ITEM.getId(result).getPath();
-        MultiBowUpgradeRecipeJsonBuilder.create(Ingredient.ofItems(base), result.getDefaultStack())
-                .criterion(hasItem(base), conditionsFromItem(base))
+    private static void offerMultiBowUpgrade(RecipeOutput exporter, Item base, Item result) {
+        String name = BuiltInRegistries.ITEM.getKey(result).getPath();
+        MultiBowUpgradeRecipeJsonBuilder.create(Ingredient.of(base), result.getDefaultInstance())
+                .criterion(getHasName(base), has(base))
                 .offerTo(exporter, TitanFabric.getId(name + "_upgrade"));
     }
 
-    private static void offerItemUpgrade(RecipeExporter exporter, Item base, Item addition, Item result, String name) {
-        ItemUpgradeRecipeJsonBuilder.create(Ingredient.ofItems(base), Ingredient.ofItems(addition), result.getDefaultStack(), RecipeCategory.COMBAT)
-                .criterion(hasItem(base), conditionsFromItem(base))
-                .criterion(hasItem(addition), conditionsFromItem(addition))
+    private static void offerItemUpgrade(RecipeOutput exporter, Item base, Item addition, Item result, String name) {
+        ItemUpgradeRecipeJsonBuilder.create(Ingredient.of(base), Ingredient.of(addition), result.getDefaultInstance(), RecipeCategory.COMBAT)
+                .criterion(getHasName(base), has(base))
+                .criterion(getHasName(addition), has(addition))
                 .offerTo(exporter, TitanFabric.getId(name));
     }
 
-    private static void offerLegendBowCrafting(RecipeExporter exporter) {
-        ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, TitanFabricItems.LEGEND_BOW)
-                .input('#', Items.STICK)
-                .input('X', Items.STRING)
-                .input('&', TitanFabricItems.LEGEND_INGOT)
+    private static void offerLegendBowCrafting(RecipeOutput exporter) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TitanFabricItems.LEGEND_BOW)
+                .define('#', Items.STICK)
+                .define('X', Items.STRING)
+                .define('&', TitanFabricItems.LEGEND_INGOT)
                 .pattern(" #X")
                 .pattern("& X")
                 .pattern(" #X")
-                .criterion(hasItem(TitanFabricItems.LEGEND_INGOT), conditionsFromItem(TitanFabricItems.LEGEND_INGOT))
-                .offerTo(exporter, TitanFabric.getId("legend_bow_crafting"));
+                .unlockedBy(getHasName(TitanFabricItems.LEGEND_INGOT), has(TitanFabricItems.LEGEND_INGOT))
+                .save(exporter, TitanFabric.getId("legend_bow_crafting"));
     }
 
-    private static void offerLegendCrossbowCrafting(RecipeExporter exporter) {
-        ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, TitanFabricItems.TITAN_CROSSBOW)
-                .input('#', Items.STICK)
-                .input('$', Items.TRIPWIRE_HOOK)
-                .input('&', TitanFabricItems.LEGEND_INGOT)
-                .input('~', Items.STRING)
+    private static void offerLegendCrossbowCrafting(RecipeOutput exporter) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, TitanFabricItems.TITAN_CROSSBOW)
+                .define('#', Items.STICK)
+                .define('$', Items.TRIPWIRE_HOOK)
+                .define('&', TitanFabricItems.LEGEND_INGOT)
+                .define('~', Items.STRING)
                 .pattern("#&#")
                 .pattern("~$~")
                 .pattern(" # ")
-                .criterion(hasItem(TitanFabricItems.LEGEND_INGOT), conditionsFromItem(TitanFabricItems.LEGEND_INGOT))
-                .offerTo(exporter, TitanFabric.getId("legend_crossbow_crafting"));
+                .unlockedBy(getHasName(TitanFabricItems.LEGEND_INGOT), has(TitanFabricItems.LEGEND_INGOT))
+                .save(exporter, TitanFabric.getId("legend_crossbow_crafting"));
     }
 
-    private static void offerArmorPlating(RecipeExporter exporter, Item output, Item ingot) {
-        String name = Registries.ITEM.getId(output).getPath();
+    private static void offerArmorPlating(RecipeOutput exporter, Item output, Item ingot) {
+        String name = BuiltInRegistries.ITEM.getKey(output).getPath();
 
-        ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, output)
-                .input('i', ingot)
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, output)
+                .define('i', ingot)
                 .pattern(" i ").pattern("iii").pattern(" i ")
-                .criterion(hasItem(ingot), conditionsFromItem(ingot))
-                .offerTo(exporter, TitanFabric.getId(name));
+                .unlockedBy(getHasName(ingot), has(ingot))
+                .save(exporter, TitanFabric.getId(name));
 
-        ShapedRecipeJsonBuilder.create(RecipeCategory.COMBAT, output, 2)
-                .input('i', ingot).input('o', output)
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, output, 2)
+                .define('i', ingot).define('o', output)
                 .pattern(" i ").pattern("ioi").pattern(" i ")
-                .criterion(hasItem(ingot), conditionsFromItem(ingot))
-                .offerTo(exporter, TitanFabric.getId(name + "_increased"));
+                .unlockedBy(getHasName(ingot), has(ingot))
+                .save(exporter, TitanFabric.getId(name + "_increased"));
     }
 
-    private static void offerEnchantedDiamondApple(RecipeExporter exporter) {
-        ShapedRecipeJsonBuilder.create(RecipeCategory.FOOD, TitanFabricItems.ENCHANTED_DIAMOND_APPLE)
-                .input('D', Items.DIAMOND_BLOCK)
-                .input('A', TitanFabricItems.DIAMOND_APPLE)
+    private static void offerEnchantedDiamondApple(RecipeOutput exporter) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, TitanFabricItems.ENCHANTED_DIAMOND_APPLE)
+                .define('D', Items.DIAMOND_BLOCK)
+                .define('A', TitanFabricItems.DIAMOND_APPLE)
                 .pattern(" D ")
                 .pattern("DAD")
                 .pattern(" D ")
-                .criterion(hasItem(TitanFabricItems.DIAMOND_APPLE), conditionsFromItem(TitanFabricItems.DIAMOND_APPLE))
-                .criterion(hasItem(Items.DIAMOND_BLOCK), conditionsFromItem(Items.DIAMOND_BLOCK))
-                .offerTo(exporter, TitanFabric.getId("enchanted_diamond_apple"));
+                .unlockedBy(getHasName(TitanFabricItems.DIAMOND_APPLE), has(TitanFabricItems.DIAMOND_APPLE))
+                .unlockedBy(getHasName(Items.DIAMOND_BLOCK), has(Items.DIAMOND_BLOCK))
+                .save(exporter, TitanFabric.getId("enchanted_diamond_apple"));
     }
 }

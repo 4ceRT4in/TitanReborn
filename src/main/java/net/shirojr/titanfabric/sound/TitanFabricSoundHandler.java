@@ -1,14 +1,14 @@
 package net.shirojr.titanfabric.sound;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 
 public class TitanFabricSoundHandler {
     private TitanFabricSoundHandler() {
 
     }
 
-    public static void playParachuteSoundInstance(ClientPlayerEntity player) {
-        MinecraftClient.getInstance().getSoundManager().play(new ParachuteSoundInstance(player));
+    public static void playParachuteSoundInstance(LocalPlayer player) {
+        Minecraft.getInstance().getSoundManager().play(new ParachuteSoundInstance(player));
     }
 }

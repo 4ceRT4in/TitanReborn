@@ -2,30 +2,30 @@ package net.shirojr.titanfabric.network.packet;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.shirojr.titanfabric.TitanFabric;
 
-public record ArmorHudOverlayPacket(boolean enabled) implements CustomPayload {
+public record ArmorHudOverlayPacket(boolean enabled) implements CustomPacketPayload {
     private static volatile boolean clientEnabled = true;
 
-    public static final Id<ArmorHudOverlayPacket> IDENTIFIER =
-            new Id<>(TitanFabric.getId("armor_hud_overlay_sync"));
+    public static final Type<ArmorHudOverlayPacket> IDENTIFIER =
+            new Type<>(TitanFabric.getId("armor_hud_overlay_sync"));
 
-    public static final PacketCodec<RegistryByteBuf, ArmorHudOverlayPacket> CODEC = PacketCodec.tuple(
-            PacketCodecs.BOOL, ArmorHudOverlayPacket::enabled,
+    public static final StreamCodec<RegistryFriendlyByteBuf, ArmorHudOverlayPacket> CODEC = StreamCodec.composite(
+            ByteBufCodecs.BOOL, ArmorHudOverlayPacket::enabled,
             ArmorHudOverlayPacket::new
     );
 
-    public void sendPacket(ServerPlayerEntity target) {
+    public void sendPacket(ServerPlayer target) {
         ServerPlayNetworking.send(target, this);
     }
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return IDENTIFIER;
     }
 

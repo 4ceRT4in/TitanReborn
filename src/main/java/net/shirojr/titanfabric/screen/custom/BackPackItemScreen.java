@@ -1,68 +1,68 @@
 package net.shirojr.titanfabric.screen.custom;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.screen.handler.BackPackItemScreenHandler;
 
-public class BackPackItemScreen extends HandledScreen<BackPackItemScreenHandler> {
+public class BackPackItemScreen extends AbstractContainerScreen<BackPackItemScreenHandler> {
     private static final Identifier TEXTURE_SMALL = TitanFabric.getId("textures/gui/backpack_small.png");
     private static final Identifier TEXTURE_MEDIUM = TitanFabric.getId("textures/gui/backpack_medium.png");
     private static final Identifier TEXTURE_BIG = TitanFabric.getId("textures/gui/backpack_big.png");
     private static final Identifier TEXTURE_POTION = TitanFabric.getId("textures/gui/potion_bundle.png");
 
-    public BackPackItemScreen(BackPackItemScreenHandler handler, PlayerInventory inventory, Text title) {
+    public BackPackItemScreen(BackPackItemScreenHandler handler, Inventory inventory, Component title) {
         super(handler, inventory, title);
     }
 
     @Override
     protected void init() {
         super.init();
-        this.titleX = Math.max(0, (this.backgroundWidth - this.textRenderer.getWidth(this.title)) / 2);
+        this.titleLabelX = Math.max(0, (this.imageWidth - this.font.width(this.title)) / 2);
     }
 
     @Override
-    protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+    protected void renderBg(GuiGraphics context, float delta, int mouseX, int mouseY) {
         Identifier texture = TEXTURE_SMALL;
 
-        switch (handler.getBackPackItemType()) {
+        switch (menu.getBackPackItemType()) {
             case BIG -> texture = TEXTURE_BIG;
             case MEDIUM -> texture = TEXTURE_MEDIUM;
             case POTION -> {
-                renderPotionGui(context, x, y, handler.slots);
+                renderPotionGui(context, leftPos, topPos, menu.slots);
                 return;
             }
         }
-        context.drawTexture(texture, x, y, 0, 0, backgroundWidth, backgroundHeight);
+        context.blit(texture, leftPos, topPos, 0, 0, imageWidth, imageHeight);
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-        drawMouseoverTooltip(context, mouseX, mouseY);
+        renderTooltip(context, mouseX, mouseY);
     }
 
-    private void renderPotionGui(DrawContext context, int x, int y, DefaultedList<Slot> slots) {
-        context.drawTexture(TEXTURE_POTION, x, y, 0, 0, 176, 166);
+    private void renderPotionGui(GuiGraphics context, int x, int y, NonNullList<Slot> slots) {
+        context.blit(TEXTURE_POTION, x, y, 0, 0, 176, 166);
         int firstSlotX = x + 62;
         int firstSlotY = y + 17;
         int slotSize = 18;
-        long time = client != null && client.world != null ? client.world.getTime() : 0;
+        long time = minecraft != null && minecraft.level != null ? minecraft.level.getGameTime() : 0;
         boolean emptySlotSpriteSwitcher = (time / 20) % 2 != 0;
 
         for (int i = 0; i < 9; i++) {
-            ItemStack stack = slots.get(i).getStack();
+            ItemStack stack = slots.get(i).getItem();
             if (!stack.isEmpty()) continue;
 
             int slotU = emptySlotSpriteSwitcher ? 176 : 192;
             int slotV = 0;
-            context.drawTexture(
+            context.blit(
                     TEXTURE_POTION,
                     firstSlotX + (i % 3 * slotSize),
                     firstSlotY + (i / 3 * slotSize),

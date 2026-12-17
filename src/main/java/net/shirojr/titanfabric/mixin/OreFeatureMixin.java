@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.block.BlockState;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.chunk.ChunkSection;
-import net.minecraft.world.gen.feature.OreFeature;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.feature.OreFeature;
 import net.shirojr.titanfabric.init.TitanFabricBlocks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -22,22 +22,22 @@ public abstract class OreFeatureMixin {
             value = "INVOKE",
             target = "Lnet/minecraft/world/chunk/ChunkSection;setBlockState(IIILnet/minecraft/block/BlockState;Z)Lnet/minecraft/block/BlockState;"
     ))
-    private BlockState redirectSetBlockState(ChunkSection instance, int x, int y, int z, BlockState state, boolean lock, @Local(argsOnly = true) Random random) {
+    private BlockState redirectSetBlockState(LevelChunkSection instance, int x, int y, int z, BlockState state, boolean lock, @Local(argsOnly = true) RandomSource random) {
         BlockState previousState = instance.setBlockState(x, y, z, state, lock);
 
         if (state.getBlock() == TitanFabricBlocks.DEEPSLATE_LEGEND_ORE) {
             if (Math.random() <= 0.25) { // reduced to 25% again
-                int crystalCount = MathHelper.nextInt(random, 1, 3);
+                int crystalCount = Mth.nextInt(random, 1, 3);
 
                 for (int i = 0; i < crystalCount; i++) {
                     int range = 1;
-                    int nx = MathHelper.clamp(x + MathHelper.nextInt(random, -range, range), 0, 15);
-                    int ny = MathHelper.clamp(y + MathHelper.nextInt(random, -range, range), 0, 15);
-                    int nz = MathHelper.clamp(z + MathHelper.nextInt(random, -range, range), 0, 15);
+                    int nx = Mth.clamp(x + Mth.nextInt(random, -range, range), 0, 15);
+                    int ny = Mth.clamp(y + Mth.nextInt(random, -range, range), 0, 15);
+                    int nz = Mth.clamp(z + Mth.nextInt(random, -range, range), 0, 15);
 
                     if (isValidCrystalPlacement(instance, nx, ny, nz)) {
                         Direction facing = getCrystalFacing(instance, nx, ny, nz);
-                        BlockState crystalState = TitanFabricBlocks.LEGEND_CRYSTAL.getDefaultState().with(Properties.FACING, facing);
+                        BlockState crystalState = TitanFabricBlocks.LEGEND_CRYSTAL.defaultBlockState().setValue(BlockStateProperties.FACING, facing);
                         instance.setBlockState(nx, ny, nz, crystalState, lock);
                     }
                 }
@@ -52,15 +52,15 @@ public abstract class OreFeatureMixin {
     }
 
     @Unique
-    private boolean isValidCrystalPlacement(ChunkSection instance, int x, int y, int z) {
+    private boolean isValidCrystalPlacement(LevelChunkSection instance, int x, int y, int z) {
         if (!isValidChunkCoordinate(x, y, z) || !instance.getBlockState(x, y, z).isAir()) return false;
         for (Direction direction : Direction.values()) {
-            int nx = x + direction.getOffsetX();
-            int ny = y + direction.getOffsetY();
-            int nz = z + direction.getOffsetZ();
+            int nx = x + direction.getStepX();
+            int ny = y + direction.getStepY();
+            int nz = z + direction.getStepZ();
             if (isValidChunkCoordinate(nx, ny, nz)) {
                 BlockState adjacentState = instance.getBlockState(nx, ny, nz);
-                if (adjacentState.getBlock() == net.minecraft.block.Blocks.DEEPSLATE ||
+                if (adjacentState.getBlock() == net.minecraft.world.level.block.Blocks.DEEPSLATE ||
                         adjacentState.getBlock() == TitanFabricBlocks.DEEPSLATE_LEGEND_ORE) {
                     return true;
                 }
@@ -70,14 +70,14 @@ public abstract class OreFeatureMixin {
     }
 
     @Unique
-    private Direction getCrystalFacing(ChunkSection instance, int x, int y, int z) {
+    private Direction getCrystalFacing(LevelChunkSection instance, int x, int y, int z) {
         for (Direction direction : Direction.values()) {
-            int nx = x + direction.getOffsetX();
-            int ny = y + direction.getOffsetY();
-            int nz = z + direction.getOffsetZ();
+            int nx = x + direction.getStepX();
+            int ny = y + direction.getStepY();
+            int nz = z + direction.getStepZ();
             if (isValidChunkCoordinate(nx, ny, nz)) {
                 BlockState adjacentState = instance.getBlockState(nx, ny, nz);
-                if (adjacentState.getBlock() == net.minecraft.block.Blocks.DEEPSLATE ||
+                if (adjacentState.getBlock() == net.minecraft.world.level.block.Blocks.DEEPSLATE ||
                         adjacentState.getBlock() == TitanFabricBlocks.DEEPSLATE_LEGEND_ORE) {
                     return direction.getOpposite();
                 }

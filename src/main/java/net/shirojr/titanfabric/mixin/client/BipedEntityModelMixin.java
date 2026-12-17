@@ -11,17 +11,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.render.entity.model.AnimalModel;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.model.AgeableListModel;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.shirojr.titanfabric.item.custom.misc.ParachuteItem;
 
 @Environment(EnvType.CLIENT)
-@Mixin(BipedEntityModel.class)
-public abstract class BipedEntityModelMixin<T extends LivingEntity> extends AnimalModel<T> {
+@Mixin(HumanoidModel.class)
+public abstract class BipedEntityModelMixin<T extends LivingEntity> extends AgeableListModel<T> {
 
     @Shadow
     @Mutable
@@ -44,17 +44,17 @@ public abstract class BipedEntityModelMixin<T extends LivingEntity> extends Anim
 
     @Inject(method = "setAngles*", at = @At("TAIL"))
     private void setAnglesMixin(T livingEntity, float f, float g, float h, float i, float j, CallbackInfo info) {
-        if (livingEntity instanceof PlayerEntity player) {
+        if (livingEntity instanceof Player player) {
             if (ParachuteItem.isParachuteActivated(player)) {
-                this.leftLeg.pitch = 0.0f;
-                this.rightLeg.pitch = 0.0f;
+                this.leftLeg.xRot = 0.0f;
+                this.rightLeg.xRot = 0.0f;
 
                 this.waveLegs += 0.01f;
-                this.leftLeg.roll = -0.2f + MathHelper.cos(waveLegs) * 0.02f;
-                this.rightLeg.roll = 0.2f + MathHelper.cos(waveLegs) * 0.02f;
+                this.leftLeg.zRot = -0.2f + Mth.cos(waveLegs) * 0.02f;
+                this.rightLeg.zRot = 0.2f + Mth.cos(waveLegs) * 0.02f;
 
-                this.rightArm.pitch = 3.14f;
-                this.leftArm.pitch = 3.14f;
+                this.rightArm.xRot = 3.14f;
+                this.leftArm.xRot = 3.14f;
                 // If arm spreading is wanted
                 // this.rightArm.roll = -0.7f;
                 // this.leftArm.roll = 0.7f;

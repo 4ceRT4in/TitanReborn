@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.cca.implementation;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.TitanFabricComponents;
 import net.shirojr.titanfabric.cca.component.FrostburnComponent;
 import net.shirojr.titanfabric.init.TitanFabricDamageTypes;
@@ -80,7 +80,7 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
 
     @Override
     public void setFrostburn(float newAmount, boolean limitAmount, boolean shouldSync) {
-        this.frostburn = limitAmount ? MathHelper.clamp(newAmount, 0, getMaxAllowedFrostburn()) : newAmount;
+        this.frostburn = limitAmount ? Mth.clamp(newAmount, 0, getMaxAllowedFrostburn()) : newAmount;
         if (shouldSync) {
             sync();
         }
@@ -88,17 +88,17 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
 
     @Override
     public void forceFrostburn(float newFrostburnAmount, boolean shouldSync) {
-        newFrostburnAmount = MathHelper.clamp(newFrostburnAmount, 0, getMaxAllowedFrostburn());
+        newFrostburnAmount = Mth.clamp(newFrostburnAmount, 0, getMaxAllowedFrostburn());
         if (newFrostburnAmount > getFrostburn()) {
             setPhase(Phase.INCREASE);
         }
 
-        if (!provider.getWorld().isClient() && newFrostburnAmount > getFrostburn()) {
+        if (!provider.level().isClientSide() && newFrostburnAmount > getFrostburn()) {
             float maximumHealthAfterFreeze = provider.getMaxHealth() - newFrostburnAmount;
             if (provider.getHealth() > maximumHealthAfterFreeze) {
                 float damageAmount = provider.getHealth() - maximumHealthAfterFreeze;
-                provider.damage(
-                        TitanFabricDamageTypes.of(provider.getWorld(), TitanFabricDamageTypes.FROSTBURN),
+                provider.hurt(
+                        TitanFabricDamageTypes.of(provider.level(), TitanFabricDamageTypes.FROSTBURN),
                         damageAmount
                 );
                 // Damage may be rejected by invulnerability frames or another damage hook.
@@ -128,7 +128,7 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
             this.setPhase(Phase.INCREASE);
         }
 
-        this.frostburnLimit = MathHelper.clamp(
+        this.frostburnLimit = Mth.clamp(
                 limit,
                 0,
                 getMaxAllowedFrostburn()
@@ -149,7 +149,7 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
     public boolean shouldMaintainFrostburn() {
         if (this.getFrostburnTickSpeedIncrease() <= 0) return true;
 
-        if (provider.hasStatusEffect(TitanFabricStatusEffects.FROSTBURN)) return true;
+        if (provider.hasEffect(TitanFabricStatusEffects.FROSTBURN)) return true;
 
         return false;
     }
@@ -167,7 +167,7 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
             newHp = Math.max(0, newHp - oldItem.getExtraValue());
         } else return;
 
-        if (oldHp > newHp && !user.getWorld().isClient()) {
+        if (oldHp > newHp && !user.level().isClientSide()) {
             forceFrostburn(getFrostburn(), true);
             setFrostburnLimit(getFrostburn(), true);
         }
@@ -179,14 +179,14 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
     }
 
     @Override
-    public boolean shouldSyncWith(ServerPlayerEntity player) {
+    public boolean shouldSyncWith(ServerPlayer player) {
         if (player.equals(provider)) return true;
 
         MinecraftServer server = player.getServer();
         if (server == null) return false;
 
-        int viewDistance = server.getPlayerManager().getViewDistance();
-        return player.squaredDistanceTo(provider) <= viewDistance * viewDistance;
+        int viewDistance = server.getPlayerList().getViewDistance();
+        return player.distanceToSqr(provider) <= viewDistance * viewDistance;
     }
 
     @Override
@@ -239,11 +239,11 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
 
     @Override
     public void readFromNbt(
-            NbtCompound nbtCompound,
-            RegistryWrapper.WrapperLookup wrapperLookup
+            CompoundTag nbtCompound,
+            HolderLookup.Provider wrapperLookup
     ) {
         if (nbtCompound.contains("frostburn")) {
-            NbtCompound frostburnNbt = nbtCompound.getCompound("frostburn");
+            CompoundTag frostburnNbt = nbtCompound.getCompound("frostburn");
 
             this.setFrostburn(
                     frostburnNbt.getFloat("currentFrostburn"),
@@ -272,10 +272,10 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
 
     @Override
     public void writeToNbt(
-            NbtCompound nbtCompound,
-            RegistryWrapper.WrapperLookup wrapperLookup
+            CompoundTag nbtCompound,
+            HolderLookup.Provider wrapperLookup
     ) {
-        NbtCompound frostburnNbt = new NbtCompound();
+        CompoundTag frostburnNbt = new CompoundTag();
 
         frostburnNbt.putFloat(
                 "currentFrostburn",
@@ -307,14 +307,14 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
 
     @Override
     public void writeSyncPacket(
-            RegistryByteBuf buf,
-            ServerPlayerEntity recipient
+            RegistryFriendlyByteBuf buf,
+            ServerPlayer recipient
     ) {
         buf.writeFloat(this.getFrostburn());
     }
 
     @Override
-    public void applySyncPacket(RegistryByteBuf buf) {
+    public void applySyncPacket(RegistryFriendlyByteBuf buf) {
         this.setFrostburn(buf.readFloat(), false, false);
     }
 }

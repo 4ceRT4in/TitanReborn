@@ -1,12 +1,12 @@
 package net.shirojr.titanfabric.recipe.builder;
 
-import net.minecraft.advancement.Advancement;
-import net.minecraft.advancement.AdvancementCriterion;
-import net.minecraft.advancement.AdvancementRequirements;
-import net.minecraft.advancement.AdvancementRewards;
-import net.minecraft.advancement.criterion.RecipeUnlockedCriterion;
-import net.minecraft.data.server.recipe.RecipeExporter;
-import net.minecraft.util.Identifier;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementRewards;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.resources.Identifier;
 import net.shirojr.titanfabric.recipe.custom.EffectRecipe;
 import net.shirojr.titanfabric.util.IngredientModule;
 
@@ -17,7 +17,7 @@ public class EffectRecipeJsonBuilder {
     private final IngredientModule base;
     private final IngredientModule modifier;
     private final EffectRecipe.Result result;
-    private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
+    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
     protected EffectRecipeJsonBuilder(IngredientModule base, IngredientModule modifier, EffectRecipe.Result result) {
         this.base = base;
@@ -29,20 +29,20 @@ public class EffectRecipeJsonBuilder {
         return new EffectRecipeJsonBuilder(base, modifier, result);
     }
 
-    public EffectRecipeJsonBuilder criterion(String name, AdvancementCriterion<?> criterion) {
+    public EffectRecipeJsonBuilder criterion(String name, Criterion<?> criterion) {
         this.criteria.put(name, criterion);
         return this;
     }
 
-    public void offerTo(RecipeExporter exporter, Identifier recipeId) {
+    public void offerTo(RecipeOutput exporter, Identifier recipeId) {
         this.validate(recipeId);
-        Advancement.Builder builder = exporter.getAdvancementBuilder()
-                .criterion("has_the_recipe", RecipeUnlockedCriterion.create(recipeId))
+        Advancement.Builder builder = exporter.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
                 .rewards(AdvancementRewards.Builder.recipe(recipeId))
-                .criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
-        this.criteria.forEach(builder::criterion);
+                .requirements(AdvancementRequirements.Strategy.OR);
+        this.criteria.forEach(builder::addCriterion);
         EffectRecipe effectRecipe = new EffectRecipe(this.base, this.modifier, this.result);
-        exporter.accept(recipeId, effectRecipe, builder.build(recipeId.withPrefixedPath("recipes/" + EffectRecipe.CATEGORY.name().toLowerCase() + "/")));
+        exporter.accept(recipeId, effectRecipe, builder.build(recipeId.withPrefix("recipes/" + EffectRecipe.CATEGORY.name().toLowerCase() + "/")));
     }
 
     private void validate(Identifier recipeId) {

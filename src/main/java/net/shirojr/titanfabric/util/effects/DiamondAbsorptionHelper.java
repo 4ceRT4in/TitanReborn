@@ -1,12 +1,12 @@
 package net.shirojr.titanfabric.util.effects;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.AttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeMap;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.cca.component.DiamondAbsorptionComponent;
 import net.shirojr.titanfabric.init.TitanFabricDamageTypes;
@@ -35,26 +35,26 @@ public final class DiamondAbsorptionHelper {
         applyMaxAbsorptionModifier(entity.getAttributes(), getAbsorptionAmount(amplifier));
     }
 
-    public static void applyMaxAbsorptionModifier(AttributeContainer attributes, float amount) {
-        EntityAttributeInstance attributeInstance = attributes.getCustomInstance(EntityAttributes.GENERIC_MAX_ABSORPTION);
+    public static void applyMaxAbsorptionModifier(AttributeMap attributes, float amount) {
+        AttributeInstance attributeInstance = attributes.getInstance(Attributes.MAX_ABSORPTION);
         if (attributeInstance == null) return;
 
         attributeInstance.removeModifier(MAX_ABSORPTION_MODIFIER_ID);
-        attributeInstance.addTemporaryModifier(new EntityAttributeModifier(
+        attributeInstance.addTransientModifier(new AttributeModifier(
                 MAX_ABSORPTION_MODIFIER_ID,
                 amount,
-                EntityAttributeModifier.Operation.ADD_VALUE
+                AttributeModifier.Operation.ADD_VALUE
         ));
     }
 
     public static void clearMaxAbsorptionModifier(LivingEntity entity) {
-        EntityAttributeInstance attributeInstance = entity.getAttributeInstance(EntityAttributes.GENERIC_MAX_ABSORPTION);
+        AttributeInstance attributeInstance = entity.getAttribute(Attributes.MAX_ABSORPTION);
         if (attributeInstance == null) return;
         attributeInstance.removeModifier(MAX_ABSORPTION_MODIFIER_ID);
     }
 
     public static boolean isFrostburn(DamageSource source) {
-        return source != null && source.isOf(TitanFabricDamageTypes.FROSTBURN.get());
+        return source != null && source.is(TitanFabricDamageTypes.FROSTBURN.get());
     }
 
     /** Frostburn affects only regular health; other hits can use blue hearts twice. */
@@ -108,13 +108,13 @@ public final class DiamondAbsorptionHelper {
         float remainingAmount = Math.max(0.0f, remainingDiamondAbsorption);
         float remainingEffectAmount = Math.max(0.0f, remainingEffectAbsorption);
         DiamondAbsorptionComponent component = DiamondAbsorptionComponent.get(entity);
-        component.setDiamondAbsorptionAmount(remainingAmount, !entity.getWorld().isClient());
-        component.setEffectAbsorptionAmount(remainingEffectAmount, !entity.getWorld().isClient());
+        component.setDiamondAbsorptionAmount(remainingAmount, !entity.level().isClientSide());
+        component.setEffectAbsorptionAmount(remainingEffectAmount, !entity.level().isClientSide());
 
-        if (entity.getWorld().isClient() || remainingEffectAmount > 0.01f) return;
-        if (entity.hasStatusEffect(TitanFabricStatusEffects.DIAMOND_ABSORPTION)) {
+        if (entity.level().isClientSide() || remainingEffectAmount > 0.01f) return;
+        if (entity.hasEffect(TitanFabricStatusEffects.DIAMOND_ABSORPTION)) {
             component.markPreserveAbsorptionOnRemoval();
-            entity.removeStatusEffect(TitanFabricStatusEffects.DIAMOND_ABSORPTION);
+            entity.removeEffect(TitanFabricStatusEffects.DIAMOND_ABSORPTION);
         }
         if (entity.getAbsorptionAmount() > 0.01f) {
             applyMaxAbsorptionModifier(entity.getAttributes(), entity.getAbsorptionAmount());

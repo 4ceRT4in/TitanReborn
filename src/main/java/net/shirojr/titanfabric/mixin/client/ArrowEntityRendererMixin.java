@@ -1,17 +1,17 @@
 package net.shirojr.titanfabric.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.client.render.entity.ArrowEntityRenderer;
-import net.minecraft.entity.projectile.ArrowEntity;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.entity.TippableArrowRenderer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.shirojr.titanfabric.entity.TitanFabricArrowEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(ArrowEntityRenderer.class)
+@Mixin(TippableArrowRenderer.class)
 public abstract class ArrowEntityRendererMixin {
     @ModifyReturnValue(method = "getTexture(Lnet/minecraft/entity/projectile/ArrowEntity;)Lnet/minecraft/util/Identifier;", at = @At("RETURN"))
-    private Identifier titanfabric$ChangeArrowEntitySprites(Identifier original, ArrowEntity arrowEntity) {
+    private Identifier titanfabric$ChangeArrowEntitySprites(Identifier original, Arrow arrowEntity) {
         if (!(arrowEntity instanceof TitanFabricArrowEntity titanFabricArrowEntity)) {
             return original;
         }

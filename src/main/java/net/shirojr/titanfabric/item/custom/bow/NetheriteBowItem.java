@@ -1,16 +1,16 @@
 package net.shirojr.titanfabric.item.custom.bow;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
-import net.minecraft.world.World;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.data.BackPackContent;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.item.custom.TitanFabricBowItem;
@@ -22,13 +22,13 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public class NetheriteBowItem extends TitanFabricBowItem {
-    public NetheriteBowItem(Settings settings) {
+    public NetheriteBowItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public boolean canRepair(ItemStack stack, ItemStack ingredient) {
-        return ingredient.isOf(Items.NETHERITE_INGOT);
+    public boolean isValidRepairItem(ItemStack stack, ItemStack ingredient) {
+        return ingredient.is(Items.NETHERITE_INGOT);
     }
 
     @Override
@@ -37,18 +37,18 @@ public class NetheriteBowItem extends TitanFabricBowItem {
     }
 
     @Override
-    public Predicate<ItemStack> getProjectiles() {
-        return stack -> stack.isOf(Items.ARROW) || stack.isOf(Items.SPECTRAL_ARROW);
+    public Predicate<ItemStack> getAllSupportedProjectiles() {
+        return stack -> stack.is(Items.ARROW) || stack.is(Items.SPECTRAL_ARROW);
     }
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
-        if (!world.isClient() && user instanceof PlayerEntity player) {
+    public void releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
+        if (!world.isClientSide() && user instanceof Player player) {
             Integer bagSlot = getSelectedIndexOfBag(stack);
             if (bagSlot != null) {
-                ItemStack bag = bagSlot == -1 ? player.getOffHandStack()
-                        : bagSlot >= 0 && bagSlot < player.getInventory().main.size()
-                        ? player.getInventory().main.get(bagSlot) : ItemStack.EMPTY;
+                ItemStack bag = bagSlot == -1 ? player.getOffhandItem()
+                        : bagSlot >= 0 && bagSlot < player.getInventory().items.size()
+                        ? player.getInventory().items.get(bagSlot) : ItemStack.EMPTY;
                 BackPackContent contents = bag.get(TitanFabricDataComponents.BACKPACK_CONTENT);
                 if (bag.getItem() instanceof BackPackItem && contents != null) {
                     // Vanilla consumes the selected stack in place. Detach the contents first,
@@ -58,35 +58,35 @@ public class NetheriteBowItem extends TitanFabricBowItem {
                 }
             }
         }
-        super.onStoppedUsing(stack, world, user, remainingUseTicks);
+        super.releaseUsing(stack, world, user, remainingUseTicks);
     }
 
     @Override
-    protected ProjectileEntity createArrowEntity(World world, LivingEntity shooter, ItemStack weaponStack,
+    protected Projectile createProjectile(Level world, LivingEntity shooter, ItemStack weaponStack,
                                                  ItemStack projectileStack, boolean critical) {
         // Sanitize only the projectile's weapon copy; durability must affect the real bow.
-        return super.createArrowEntity(world, shooter,
+        return super.createProjectile(world, shooter,
                 FireEnchantmentBanHelper.getSanitizedCombatStackForEffects(world, weaponStack), projectileStack, critical);
     }
 
     @Override
-    protected void shoot(LivingEntity shooter, ProjectileEntity projectile, int index, float speed,
+    protected void shootProjectile(LivingEntity shooter, Projectile projectile, int index, float speed,
                          float divergence, float yaw, @Nullable LivingEntity target) {
         // BowItem supplies the vanilla charge curve and RangedWeaponItem handles enchantments,
         // consumption, critical hits and durability. Only the launch speed changes.
-        super.shoot(shooter, projectile, index, speed * 1.25F, divergence, yaw, target);
+        super.shootProjectile(shooter, projectile, index, speed * 1.25F, divergence, yaw, target);
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        super.appendTooltip(stack, context, tooltip, type);
-        tooltip.add(Text.translatable("tooltip.titanfabric.MultiBowKeybind"));
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, tooltip, type);
+        tooltip.add(Component.translatable("tooltip.titanfabric.MultiBowKeybind"));
     }
 
     public static boolean isNetheriteBowArrow(DamageSource source) {
-        if (!(source.getSource() instanceof PersistentProjectileEntity arrow)) return false;
+        if (!(source.getDirectEntity() instanceof AbstractArrow arrow)) return false;
         // Vanilla copies the firing weapon into the projectile and saves/loads it as NBT.
-        ItemStack weapon = arrow.getWeaponStack();
+        ItemStack weapon = arrow.getWeaponItem();
         return weapon != null && weapon.getItem() instanceof NetheriteBowItem;
     }
 }

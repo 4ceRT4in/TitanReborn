@@ -1,8 +1,8 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.component.type.BundleContentsComponent;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipData;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
 import org.apache.commons.lang3.math.Fraction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(BundleContentsComponent.class)
-public abstract class BundleContentsComponentMixin implements TooltipData {
+@Mixin(BundleContents.class)
+public abstract class BundleContentsComponentMixin implements TooltipComponent {
     @Unique
     private static final Fraction BIG = Fraction.getFraction(1, 18);
     @Unique

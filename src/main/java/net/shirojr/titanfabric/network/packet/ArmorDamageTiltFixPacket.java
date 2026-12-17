@@ -2,36 +2,36 @@ package net.shirojr.titanfabric.network.packet;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.util.DamageTiltAvoider;
 
 import java.util.Optional;
 
-public record ArmorDamageTiltFixPacket(Optional<ItemStack> bufferStack) implements CustomPayload {
+public record ArmorDamageTiltFixPacket(Optional<ItemStack> bufferStack) implements CustomPacketPayload {
     public ArmorDamageTiltFixPacket(ItemStack bufferStack) {
         this(Optional.ofNullable(bufferStack.isEmpty() ? null : bufferStack));
     }
 
-    public static final Id<ArmorDamageTiltFixPacket> IDENTIFIER =
-            new Id<>(TitanFabric.getId("armor_damage_tilt"));
+    public static final Type<ArmorDamageTiltFixPacket> IDENTIFIER =
+            new Type<>(TitanFabric.getId("armor_damage_tilt"));
 
-    public static final PacketCodec<RegistryByteBuf, ArmorDamageTiltFixPacket> CODEC = PacketCodec.tuple(
-            PacketCodecs.optional(ItemStack.PACKET_CODEC), ArmorDamageTiltFixPacket::bufferStack,
+    public static final StreamCodec<RegistryFriendlyByteBuf, ArmorDamageTiltFixPacket> CODEC = StreamCodec.composite(
+            ByteBufCodecs.optional(ItemStack.STREAM_CODEC), ArmorDamageTiltFixPacket::bufferStack,
             ArmorDamageTiltFixPacket::new
     );
 
-    public void sendPacket(ServerPlayerEntity target) {
+    public void sendPacket(ServerPlayer target) {
         ServerPlayNetworking.send(target, this);
     }
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return IDENTIFIER;
     }
 

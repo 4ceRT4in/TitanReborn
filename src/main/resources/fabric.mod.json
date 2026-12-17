@@ -25,9 +25,6 @@
     "client": [
       "net.shirojr.titanfabric.TitanFabricClient"
     ],
-    "emi": [
-      "net.shirojr.titanfabric.compat.emi.TitanRebornEmiPlugin"
-    ],
     "fabric-datagen": [
       "net.shirojr.titanfabric.TitanFabricDatagen"
     ],
@@ -43,13 +40,13 @@
   ],
   "accessWidener": "titanfabric.accesswidener",
   "depends": {
-    "fabricloader": ">=0.17.2",
-    "minecraft": "~1.21.1",
-    "java": ">=21",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
     "fabric-api": "*",
-    "cardinal-components-base": "^6.1.2",
-    "cardinal-components-entity": "^6.1.2",
-    "cardinal-components-scoreboard": "^6.1.2"
+    "cardinal-components-base": "^8.2.0",
+    "cardinal-components-entity": "^8.2.0",
+    "cardinal-components-scoreboard": "^8.2.0"
   },
   "custom": {
     "cardinal-components": [

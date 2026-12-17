@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.init;
 
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.util.Identifier;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.effect.DiamondAbsorptionStatusEffect;
 import net.shirojr.titanfabric.effect.FrostburnStatusEffect;
@@ -18,46 +18,46 @@ import net.shirojr.titanfabric.effect.SafeFallingStatusEffect;
 import net.shirojr.titanfabric.util.effects.RecoveryProfile;
 
 public interface TitanFabricStatusEffects {
-    RegistryEntry<StatusEffect> INDESTRUCTIBILITY = registerStatusEffect(
+    Holder<MobEffect> INDESTRUCTIBILITY = registerStatusEffect(
             "indestructibility",
-            new IndestructibileStatusEffect(StatusEffectCategory.BENEFICIAL, 0x8379E0)
+            new IndestructibileStatusEffect(MobEffectCategory.BENEFICIAL, 0x8379E0)
     );
-    RegistryEntry<StatusEffect> FROSTBURN = registerStatusEffect(
+    Holder<MobEffect> FROSTBURN = registerStatusEffect(
             "frostburn",
-            new FrostburnStatusEffect(StatusEffectCategory.HARMFUL, 0x9DBFE8)
+            new FrostburnStatusEffect(MobEffectCategory.HARMFUL, 0x9DBFE8)
     );
-    RegistryEntry<StatusEffect> IMMUNITY = registerStatusEffect(
+    Holder<MobEffect> IMMUNITY = registerStatusEffect(
             "immunity",
-            new ImmunityEffect(StatusEffectCategory.BENEFICIAL, 0xC3FF00)
+            new ImmunityEffect(MobEffectCategory.BENEFICIAL, 0xC3FF00)
     );
-    RegistryEntry<StatusEffect> SAFE_FALLING = registerStatusEffect(
+    Holder<MobEffect> SAFE_FALLING = registerStatusEffect(
             "safe_falling",
-            new SafeFallingStatusEffect(StatusEffectCategory.BENEFICIAL, 0x34ABEB)
+            new SafeFallingStatusEffect(MobEffectCategory.BENEFICIAL, 0x34ABEB)
     );
-    RegistryEntry<StatusEffect> DIAMOND_ABSORPTION = registerStatusEffect(
+    Holder<MobEffect> DIAMOND_ABSORPTION = registerStatusEffect(
             "diamond_absorption",
-            new DiamondAbsorptionStatusEffect(StatusEffectCategory.BENEFICIAL, 0x4ACBFF)
+            new DiamondAbsorptionStatusEffect(MobEffectCategory.BENEFICIAL, 0x4ACBFF)
     );
-    RegistryEntry<StatusEffect> RECOVERY = registerStatusEffect(
+    Holder<MobEffect> RECOVERY = registerStatusEffect(
             "recovery",
-            new RecoveryStatusEffect(StatusEffectCategory.BENEFICIAL, 0xDF7536, RecoveryProfile.BASE)
+            new RecoveryStatusEffect(MobEffectCategory.BENEFICIAL, 0xDF7536, RecoveryProfile.BASE)
     );
-    RegistryEntry<StatusEffect> STRONG_RECOVERY = registerStatusEffect(
+    Holder<MobEffect> STRONG_RECOVERY = registerStatusEffect(
             "strong_recovery",
-            new RecoveryStatusEffect(StatusEffectCategory.BENEFICIAL, 0x9C4130, RecoveryProfile.STRONG)
+            new RecoveryStatusEffect(MobEffectCategory.BENEFICIAL, 0x9C4130, RecoveryProfile.STRONG)
     );
-    RegistryEntry<StatusEffect> LONG_RECOVERY = registerStatusEffect(
+    Holder<MobEffect> LONG_RECOVERY = registerStatusEffect(
             "long_recovery",
-            new RecoveryStatusEffect(StatusEffectCategory.BENEFICIAL, 0xC77A5E, RecoveryProfile.LONG)
+            new RecoveryStatusEffect(MobEffectCategory.BENEFICIAL, 0xC77A5E, RecoveryProfile.LONG)
     );
-    RegistryEntry<StatusEffect> STRONG_WEAKNESS = registerStatusEffect(
+    Holder<MobEffect> STRONG_WEAKNESS = registerStatusEffect(
             "strong_weakness",
-            new StatusEffect(StatusEffectCategory.HARMFUL, 0x484D48) {}
-                    .addAttributeModifier(EntityAttributes.GENERIC_ATTACK_DAMAGE, Identifier.of("titanfabric", "effect.strong_weakness"), -6.0, EntityAttributeModifier.Operation.ADD_VALUE)
+            new MobEffect(MobEffectCategory.HARMFUL, 0x484D48) {}
+                    .addAttributeModifier(Attributes.ATTACK_DAMAGE, Identifier.fromNamespaceAndPath("titanfabric", "effect.strong_weakness"), -6.0, AttributeModifier.Operation.ADD_VALUE)
     );
 
-    private static RegistryEntry<StatusEffect> registerStatusEffect(String name, StatusEffect statusEffect) {
-        return Registry.registerReference(Registries.STATUS_EFFECT, TitanFabric.getId(name), statusEffect);
+    private static Holder<MobEffect> registerStatusEffect(String name, MobEffect statusEffect) {
+        return Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, TitanFabric.getId(name), statusEffect);
     }
 
     static void initialize() {

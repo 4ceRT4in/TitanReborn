@@ -2,7 +2,12 @@ package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.item.*;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Tiers;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -47,8 +52,8 @@ public abstract class ItemsMixin {
                     target = "net/minecraft/item/SwordItem"
             )
     )
-    private static SwordItem changeInstance(ToolMaterial toolMaterial, Item.Settings settings, Operation<SwordItem> original) {
-        if (toolMaterial.equals(ToolMaterials.NETHERITE)) {
+    private static SwordItem changeInstance(Tier toolMaterial, Item.Properties settings, Operation<SwordItem> original) {
+        if (toolMaterial.equals(Tiers.NETHERITE)) {
             return TitanFabricItems.NETHERITE_SWORD;
         }
         return original.call(toolMaterial, settings);

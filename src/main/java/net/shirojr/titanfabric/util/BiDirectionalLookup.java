@@ -1,23 +1,23 @@
 package net.shirojr.titanfabric.util;
 
-import net.minecraft.util.Pair;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Set;
+import net.minecraft.util.Tuple;
 
 @SuppressWarnings("unused")
 public class BiDirectionalLookup<T> {
     private final HashMap<T, T> data;
     private final HashMap<T, T> invertedData;
 
-    public BiDirectionalLookup(@Nullable Set<Pair<T, T>> input) {
+    public BiDirectionalLookup(@Nullable Set<Tuple<T, T>> input) {
         this.data = new HashMap<>();
         this.invertedData = new HashMap<>();
         if (input == null) return;
         for (var entry : input) {
-            data.put(entry.getLeft(), entry.getRight());
-            invertedData.put(entry.getRight(), entry.getLeft());
+            data.put(entry.getA(), entry.getB());
+            invertedData.put(entry.getB(), entry.getA());
         }
     }
 

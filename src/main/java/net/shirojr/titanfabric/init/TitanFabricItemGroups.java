@@ -3,15 +3,28 @@ package net.shirojr.titanfabric.init;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroupEntries;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentLevelEntry;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.item.*;
-import net.minecraft.potion.Potion;
-import net.minecraft.registry.*;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.Text;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.*;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ItemLike;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.item.custom.TitanFabricSwordItem;
 import net.shirojr.titanfabric.item.custom.spear.TitanFabricSpearItem;
@@ -24,44 +37,44 @@ import java.util.List;
 
 public class TitanFabricItemGroups {
 
-    public static final RegistryKey<ItemGroup> TITAN = register(
+    public static final ResourceKey<CreativeModeTab> TITAN = register(
             "titan",
             FabricItemGroup.builder()
                     .icon(() -> new ItemStack(TitanFabricBlocks.LEGEND_CRYSTAL))
-                    .displayName(Text.translatable("itemGroup.titanfabric.titan"))
+                    .title(Component.translatable("itemGroup.titanfabric.titan"))
                     .build()
     );
 
     // Fabric sorts modded creative tabs by registry ID. These prefixes keep the four tabs together
     // in the intended order without changing their visible translated names.
-    public static final RegistryKey<ItemGroup> SWORD_VARIANTS = register(
+    public static final ResourceKey<CreativeModeTab> SWORD_VARIANTS = register(
             "titan_1_sword_variants",
             FabricItemGroup.builder()
                     .icon(() -> new ItemStack(TitanFabricItems.LEGEND_SWORD))
-                    .displayName(Text.translatable("itemGroup.titanfabric.sword_variants"))
+                    .title(Component.translatable("itemGroup.titanfabric.sword_variants"))
                     .build()
     );
 
-    public static final RegistryKey<ItemGroup> GREATSWORD_VARIANTS = register(
+    public static final ResourceKey<CreativeModeTab> GREATSWORD_VARIANTS = register(
             "titan_2_greatsword_variants",
             FabricItemGroup.builder()
                     .icon(() -> new ItemStack(TitanFabricItems.LEGEND_GREATSWORD))
-                    .displayName(Text.translatable("itemGroup.titanfabric.greatsword_variants"))
+                    .title(Component.translatable("itemGroup.titanfabric.greatsword_variants"))
                     .build()
     );
 
-    public static final RegistryKey<ItemGroup> SPEAR_VARIANTS = register(
+    public static final ResourceKey<CreativeModeTab> SPEAR_VARIANTS = register(
             "titan_3_spear_variants",
             FabricItemGroup.builder()
                     .icon(() -> new ItemStack(TitanFabricItems.LEGEND_SPEAR))
-                    .displayName(Text.translatable("itemGroup.titanfabric.spear_variants"))
+                    .title(Component.translatable("itemGroup.titanfabric.spear_variants"))
                     .build()
     );
 
 
     static {
 
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries ->
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries ->
                 addPotionFamilies(
                         entries,
                         List.of(TitanFabricPotions.STRONG_FIRE_RESISTANCE),
@@ -206,8 +219,8 @@ public class TitanFabricItemGroups {
             );
 
             entries.getContext()
-                    .lookup()
-                    .getOptionalWrapper(RegistryKeys.ENCHANTMENT)
+                    .holders()
+                    .lookup(Registries.ENCHANTMENT)
                     .ifPresent(wrapper -> {
 
                         addEnchBook(
@@ -299,30 +312,30 @@ public class TitanFabricItemGroups {
 
     private static void addRaw(
             FabricItemGroupEntries entries,
-            ItemConvertible... items
+            ItemLike... items
     ) {
-        for (ItemConvertible item : items) {
-            entries.add(
-                    item.asItem().getDefaultStack()
+        for (ItemLike item : items) {
+            entries.accept(
+                    item.asItem().getDefaultInstance()
             );
         }
     }
 
     private static void addVar(
             FabricItemGroupEntries entries,
-            ItemConvertible item
+            ItemLike item
     ) {
         Item actualItem = item.asItem();
 
         if (actualItem instanceof VariationHolder holder) {
 
             for (ItemStack stack : holder.getVariations()) {
-                entries.add(stack);
+                entries.accept(stack);
             }
 
         } else {
-            entries.add(
-                    actualItem.getDefaultStack()
+            entries.accept(
+                    actualItem.getDefaultInstance()
             );
         }
     }
@@ -354,7 +367,7 @@ public class TitanFabricItemGroups {
                     );
 
             for (ItemStack stack : effectStacks) {
-                entries.add(stack);
+                entries.accept(stack);
             }
         }
     }
@@ -383,15 +396,15 @@ public class TitanFabricItemGroups {
                     );
 
             for (ItemStack stack : effectStacks) {
-                entries.add(stack);
+                entries.accept(stack);
             }
         }
     }
 
     private static int getMaterialOrder(Item item) {
 
-        String path = Registries.ITEM
-                .getId(item)
+        String path = BuiltInRegistries.ITEM
+                .getKey(item)
                 .getPath()
                 .toLowerCase();
 
@@ -420,29 +433,29 @@ public class TitanFabricItemGroups {
 
     private static void addEnchBook(
             FabricItemGroupEntries entries,
-            RegistryWrapper<Enchantment> wrapper,
-            RegistryKey<Enchantment> key,
+            HolderLookup<Enchantment> wrapper,
+            ResourceKey<Enchantment> key,
             int level
     ) {
 
-        wrapper.getOptional(key).ifPresent(entry -> {
+        wrapper.get(key).ifPresent(entry -> {
 
             ItemStack stack =
-                    EnchantedBookItem.forEnchantment(
-                            new EnchantmentLevelEntry(
+                    EnchantedBookItem.createForEnchantment(
+                            new EnchantmentInstance(
                                     entry,
                                     level
                             )
                     );
 
-            entries.add(stack);
+            entries.accept(stack);
         });
     }
 
     @SafeVarargs
     private static void addPotionFamilies(
             FabricItemGroupEntries entries,
-            List<RegistryEntry<Potion>>... potionFamilies
+            List<Holder<Potion>>... potionFamilies
     ) {
 
         addPotionType(
@@ -468,17 +481,17 @@ public class TitanFabricItemGroups {
     private static void addPotionType(
             FabricItemGroupEntries entries,
             Item potionItem,
-            List<RegistryEntry<Potion>>... potionFamilies
+            List<Holder<Potion>>... potionFamilies
     ) {
 
-        for (List<RegistryEntry<Potion>> potionFamily :
+        for (List<Holder<Potion>> potionFamily :
                 potionFamilies) {
 
-            for (RegistryEntry<Potion> potion :
+            for (Holder<Potion> potion :
                     potionFamily) {
 
-                entries.add(
-                        PotionContentsComponent.createStack(
+                entries.accept(
+                        PotionContents.createItemStack(
                                 potionItem,
                                 potion
                         )
@@ -488,19 +501,19 @@ public class TitanFabricItemGroups {
     }
 
     @SuppressWarnings("SameParameterValue")
-    private static RegistryKey<ItemGroup> register(
+    private static ResourceKey<CreativeModeTab> register(
             String name,
-            ItemGroup group
+            CreativeModeTab group
     ) {
 
         Registry.register(
-                Registries.ITEM_GROUP,
+                BuiltInRegistries.CREATIVE_MODE_TAB,
                 TitanFabric.getId(name),
                 group
         );
 
-        return RegistryKey.of(
-                Registries.ITEM_GROUP.getKey(),
+        return ResourceKey.create(
+                BuiltInRegistries.CREATIVE_MODE_TAB.key(),
                 TitanFabric.getId(name)
         );
     }

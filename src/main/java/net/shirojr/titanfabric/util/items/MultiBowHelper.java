@@ -1,14 +1,14 @@
 package net.shirojr.titanfabric.util.items;
 
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ArrowItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.init.TitanFabricTags;
 import net.shirojr.titanfabric.item.custom.TitanFabricArrowItem;
@@ -24,10 +24,10 @@ public final class MultiBowHelper {
 
 
     public static float getArrowCount(LivingEntity entity) {
-        if(!(entity instanceof PlayerEntity player)) return 0.0f;
+        if(!(entity instanceof Player player)) return 0.0f;
         if(player.isCreative()) return 3.0f;
         float count = 0;
-        for (ItemStack stack : player.getInventory().main) {
+        for (ItemStack stack : player.getInventory().items) {
             if (stack.getItem() instanceof ArrowItem && !(stack.getItem() instanceof TitanFabricArrowItem)) count += stack.getCount();
         }
         return Math.min(count, 3.0f);
@@ -82,16 +82,16 @@ public final class MultiBowHelper {
      * @param arrowStack for consuming the correct arrow item
      * @return false, if not enough arrows were found in the inventory
      */
-    public static boolean handleArrowConsumption(PlayerEntity player, ItemStack bowStack, ItemStack arrowStack) {
-        if (!(player.getWorld() instanceof ServerWorld serverWorld)) return false;
-        int ammoUseAmount = EnchantmentHelper.getAmmoUse(serverWorld, bowStack, arrowStack, 1);
+    public static boolean handleArrowConsumption(Player player, ItemStack bowStack, ItemStack arrowStack) {
+        if (!(player.level() instanceof ServerLevel serverWorld)) return false;
+        int ammoUseAmount = EnchantmentHelper.processAmmoUse(serverWorld, bowStack, arrowStack, 1);
         if (ammoUseAmount <= 0 || player.isCreative()) {
             return true;
         }
         if (!player.getInventory().contains(arrowStack) || arrowStack.getCount() < ammoUseAmount) {
             return false;
         }
-        arrowStack.decrementUnlessCreative(ammoUseAmount, player);
+        arrowStack.consume(ammoUseAmount, player);
         return true;
     }
 
@@ -101,7 +101,7 @@ public final class MultiBowHelper {
      * @param player used to get access to the inventory
      * @return returns either an Empty ItemStack or the first possible Arrow ItemStack
      */
-    public static ItemStack searchValidArrowStack(PlayerEntity player, ItemStack weaponStack) {
+    public static ItemStack searchValidArrowStack(Player player, ItemStack weaponStack) {
         if (!(weaponStack.getItem() instanceof SelectableArrow selectionHandler)) {
             throw new IllegalArgumentException("Weapon ItemStack is not allowed to choose Projectile Stacks");
         }
@@ -115,7 +115,7 @@ public final class MultiBowHelper {
             }
         }
         if (outputStack.isEmpty()) {
-            for (ItemStack stack : player.getInventory().main) {
+            for (ItemStack stack : player.getInventory().items) {
                 if (!isSelectableArrow.test(stack)) continue;
                 outputStack = stack;
                 break;
@@ -130,12 +130,12 @@ public final class MultiBowHelper {
         return outputStack;
     }
 
-    public static PersistentProjectileEntity prepareArrow(World world, PlayerEntity player, ItemStack arrowStack,
+    public static AbstractArrow prepareArrow(Level world, Player player, ItemStack arrowStack,
                                                           float pitch, float yaw, double pullProgress, ItemStack bowStack) {
         ArrowItem arrowItem = (ArrowItem) (arrowStack.getItem() instanceof ArrowItem ? arrowStack.getItem() : Items.ARROW);
-        PersistentProjectileEntity persistentProjectileEntity = arrowItem.createArrow(world, arrowStack, player, bowStack);
-        persistentProjectileEntity.setVelocity(player, pitch, yaw, 0.0f, (float) pullProgress * 3.0f, 1.0f);
-        if (pullProgress == 1.0f) persistentProjectileEntity.setCritical(true);
+        AbstractArrow persistentProjectileEntity = arrowItem.createArrow(world, arrowStack, player, bowStack);
+        persistentProjectileEntity.shootFromRotation(player, pitch, yaw, 0.0f, (float) pullProgress * 3.0f, 1.0f);
+        if (pullProgress == 1.0f) persistentProjectileEntity.setCritArrow(true);
 
         return persistentProjectileEntity;
     }

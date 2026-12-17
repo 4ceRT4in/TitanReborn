@@ -1,11 +1,11 @@
 package net.shirojr.titanfabric.effect;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.AttributeContainer;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.shirojr.titanfabric.init.TitanFabricStatusEffects;
 import net.shirojr.titanfabric.network.packet.ImmunityBlockedEffectPacket;
 import net.shirojr.titanfabric.util.LoggerUtil;
@@ -16,19 +16,19 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class ImmunityEffect extends StatusEffect {
-    private static final Map<UUID, StatusEffect> entityBlockedEffect = new ConcurrentHashMap<>();
+public class ImmunityEffect extends MobEffect {
+    private static final Map<UUID, MobEffect> entityBlockedEffect = new ConcurrentHashMap<>();
 
-    public ImmunityEffect(StatusEffectCategory category, int color) {
+    public ImmunityEffect(MobEffectCategory category, int color) {
         super(category, color);
     }
 
     @Nullable
-    public static StatusEffect getBlockedEffects(UUID uuid) {
+    public static MobEffect getBlockedEffects(UUID uuid) {
         return entityBlockedEffect.get(uuid);
     }
 
-    public static void setBlockedEffect(UUID uuid, @Nullable StatusEffect effect) {
+    public static void setBlockedEffect(UUID uuid, @Nullable MobEffect effect) {
         if (effect == null) {
             entityBlockedEffect.remove(uuid);
             return;
@@ -41,12 +41,12 @@ public class ImmunityEffect extends StatusEffect {
     }
 
     @Override
-    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
-        if (entity.getWorld().isClient()) return false;
+    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+        if (entity.level().isClientSide()) return false;
 
-        StatusEffectInstance immunityEffect = entity.getStatusEffect(TitanFabricStatusEffects.IMMUNITY);
+        MobEffectInstance immunityEffect = entity.getEffect(TitanFabricStatusEffects.IMMUNITY);
         if (immunityEffect != null && immunityEffect.getDuration() <= 1) {
-            UUID uuid = entity.getUuid();
+            UUID uuid = entity.getUUID();
             resetImmunity(entity);
             LoggerUtil.devLogger("Immunity expired for " + uuid + ". Cleared immunity effect");
         }
@@ -55,52 +55,52 @@ public class ImmunityEffect extends StatusEffect {
     }
 
     @Override
-    public boolean canApplyUpdateEffect(int duration, int amplifier) {
+    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return duration <= 1;
     }
 
 
-    public static void checkAndBlockNegativeEffect(LivingEntity entity, StatusEffectInstance newEffect) {
-        if (entity.getWorld() == null || entity.getWorld().isClient) return;
-        StatusEffectInstance immunityEffect = entity.getStatusEffect(TitanFabricStatusEffects.IMMUNITY);
+    public static void checkAndBlockNegativeEffect(LivingEntity entity, MobEffectInstance newEffect) {
+        if (entity.level() == null || entity.level().isClientSide) return;
+        MobEffectInstance immunityEffect = entity.getEffect(TitanFabricStatusEffects.IMMUNITY);
 
-        if (immunityEffect != null && newEffect.getEffectType().value().getCategory() == StatusEffectCategory.HARMFUL) {
-            UUID uuid = entity.getUuid();
-            StatusEffect blocked = entityBlockedEffect.get(uuid);
+        if (immunityEffect != null && newEffect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+            UUID uuid = entity.getUUID();
+            MobEffect blocked = entityBlockedEffect.get(uuid);
 
             if (blocked != null) {
-                if (blocked == newEffect.getEffectType().value()) {
-                    entity.removeStatusEffect(newEffect.getEffectType());
-                    LoggerUtil.devLogger("Immunity for " + uuid + " blocked known effect: " + newEffect.getEffectType().value().getTranslationKey());
+                if (blocked == newEffect.getEffect().value()) {
+                    entity.removeEffect(newEffect.getEffect());
+                    LoggerUtil.devLogger("Immunity for " + uuid + " blocked known effect: " + newEffect.getEffect().value().getDescriptionId());
                 }
             } else {
-                StatusEffect newlyBlocked = newEffect.getEffectType().value();
+                MobEffect newlyBlocked = newEffect.getEffect().value();
                 setBlockedEffect(uuid, newlyBlocked);
-                if (entity instanceof ServerPlayerEntity player) {
+                if (entity instanceof ServerPlayer player) {
                     new ImmunityBlockedEffectPacket(uuid, newlyBlocked).sendPacket(player);
                 }
-                entity.removeStatusEffect(newEffect.getEffectType());
-                LoggerUtil.devLogger("Immunity for " + uuid + " now protects against new effect: " + newEffect.getEffectType().value().getTranslationKey());
+                entity.removeEffect(newEffect.getEffect());
+                LoggerUtil.devLogger("Immunity for " + uuid + " now protects against new effect: " + newEffect.getEffect().value().getDescriptionId());
             }
         }
     }
 
     public static void resetImmunity(LivingEntity entity) {
-        UUID uuid = entity.getUuid();
+        UUID uuid = entity.getUUID();
         clearBlockedEffect(uuid);
-        if (entity instanceof ServerPlayerEntity player) {
+        if (entity instanceof ServerPlayer player) {
             new ImmunityBlockedEffectPacket(uuid, Optional.empty()).sendPacket(player);
         }
         LoggerUtil.devLogger("Immunity reset for " + uuid + ". Cleared immunity effect");
     }
 
-    public static void syncBlockedEffect(ServerPlayerEntity player) {
-        UUID uuid = player.getUuid();
+    public static void syncBlockedEffect(ServerPlayer player) {
+        UUID uuid = player.getUUID();
         new ImmunityBlockedEffectPacket(uuid, getBlockedEffects(uuid)).sendPacket(player);
     }
 
     @Override
-    public void onRemoved(AttributeContainer attributeContainer) {
-        super.onRemoved(attributeContainer);
+    public void removeAttributeModifiers(AttributeMap attributeContainer) {
+        super.removeAttributeModifiers(attributeContainer);
     }
 }

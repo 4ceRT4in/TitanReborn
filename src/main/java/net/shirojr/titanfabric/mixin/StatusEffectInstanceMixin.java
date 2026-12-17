@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.shirojr.titanfabric.access.StatusEffectInstanceAccessor;
 import net.shirojr.titanfabric.data.BufferStatusEffectInstance;
 import net.shirojr.titanfabric.init.TitanFabricStatusEffects;
@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(StatusEffectInstance.class)
+@Mixin(MobEffectInstance.class)
 public class StatusEffectInstanceMixin implements StatusEffectInstanceAccessor {
 
     @Shadow
@@ -30,23 +30,23 @@ public class StatusEffectInstanceMixin implements StatusEffectInstanceAccessor {
 
     @Shadow
     @Final
-    private RegistryEntry<StatusEffect> type;
+    private Holder<MobEffect> type;
     @Shadow
     @Nullable
-    private StatusEffectInstance hiddenEffect;
+    private MobEffectInstance hiddenEffect;
     @Unique
-    private StatusEffectInstance previousStatusEffectInstance = null;
+    private MobEffectInstance previousStatusEffectInstance = null;
 
     @Unique
     private boolean appliedPreviousStatusEffectInstance = false;
 
     @Inject(method = "<init>(Lnet/minecraft/entity/effect/StatusEffectInstance;)V", at = @At("RETURN"))
-    private void copyConstructorMixin(StatusEffectInstance instance, CallbackInfo ci) {
+    private void copyConstructorMixin(MobEffectInstance instance, CallbackInfo ci) {
         if (instance != null) {
             StatusEffectInstanceAccessor accessor = (StatusEffectInstanceAccessor) instance;
-            StatusEffectInstance previousEffect = accessor.titanfabric$getPreviousStatusEffect();
+            MobEffectInstance previousEffect = accessor.titanfabric$getPreviousStatusEffect();
             if (previousEffect != null) {
-                this.previousStatusEffectInstance = new StatusEffectInstance(previousEffect);
+                this.previousStatusEffectInstance = new MobEffectInstance(previousEffect);
                 // this.appliedPreviousStatusEffectInstance = ((StatusEffectInstanceAccessor) instance).titanfabric$getPreviousStatusEffect();
             }
         }
@@ -54,19 +54,19 @@ public class StatusEffectInstanceMixin implements StatusEffectInstanceAccessor {
 
     // Add method to preserve state during serialization
     @Inject(method = "copyFrom", at = @At("RETURN"))
-    private void copyFromMixin(StatusEffectInstance that, CallbackInfo ci) {
+    private void copyFromMixin(MobEffectInstance that, CallbackInfo ci) {
         if (that != null) {
             StatusEffectInstanceAccessor accessor = (StatusEffectInstanceAccessor) that;
-            StatusEffectInstance previousEffect = accessor.titanfabric$getPreviousStatusEffect();
+            MobEffectInstance previousEffect = accessor.titanfabric$getPreviousStatusEffect();
             if (previousEffect != null) {
-                this.previousStatusEffectInstance = new StatusEffectInstance(previousEffect);
+                this.previousStatusEffectInstance = new MobEffectInstance(previousEffect);
                 //this.appliedPreviousStatusEffectInstance = ((StatusEffectInstanceAccessor) that).titanfabric$getAppliedPreviousStatusEffect();
             }
         }
     }
 
     @Inject(method = "upgrade", at = @At("TAIL"))
-    private void titanfabric$clearDiamondAbsorptionFallback(StatusEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
+    private void titanfabric$clearDiamondAbsorptionFallback(MobEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValue()) return;
         if (!this.type.equals(TitanFabricStatusEffects.DIAMOND_ABSORPTION)) return;
         this.hiddenEffect = null;
@@ -74,17 +74,17 @@ public class StatusEffectInstanceMixin implements StatusEffectInstanceAccessor {
 
     @Redirect(method = "update", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/entity/effect/StatusEffect;canApplyUpdateEffect(II)Z"))
-    private boolean updateMixin(StatusEffect effect, int duration, int amplifier,
+    private boolean updateMixin(MobEffect effect, int duration, int amplifier,
                                 LivingEntity entity, Runnable overwriteCallback) {
         // Special case for Regeneration + Wither interaction
-        if (effect.equals(StatusEffects.REGENERATION) && entity.hasStatusEffect(StatusEffects.WITHER)) {
-            StatusEffectInstance witherEffect = entity.getStatusEffect(StatusEffects.WITHER);
+        if (effect.equals(MobEffects.REGENERATION) && entity.hasEffect(MobEffects.WITHER)) {
+            MobEffectInstance witherEffect = entity.getEffect(MobEffects.WITHER);
             if (witherEffect != null) {
                 int i = (50 + ((witherEffect.getAmplifier() + 1) * 10)) >> amplifier;
                 return i <= 0 || duration % i == 0;
             }
         }
-        return this.type.value().canApplyUpdateEffect(duration, amplifier);
+        return this.type.value().shouldApplyEffectTickThisTick(duration, amplifier);
     }
 
     @Inject(method = "update", at = @At("RETURN"))
@@ -96,22 +96,22 @@ public class StatusEffectInstanceMixin implements StatusEffectInstanceAccessor {
                 this.previousStatusEffectInstance.getDuration() > 200) {
 
             // Create a copy of the previous effect to avoid modification issues
-            StatusEffectInstance updatedPrevEffect = new StatusEffectInstance(
-                    this.previousStatusEffectInstance.getEffectType(),
+            MobEffectInstance updatedPrevEffect = new MobEffectInstance(
+                    this.previousStatusEffectInstance.getEffect(),
                     this.previousStatusEffectInstance.getDuration() - 200,
                     this.previousStatusEffectInstance.getAmplifier()
             );
 
-            entity.setStatusEffect(updatedPrevEffect, null);
+            entity.forceAddEffect(updatedPrevEffect, null);
             this.appliedPreviousStatusEffectInstance = true;
         }
     }
 
     @Inject(method = "writeNbt", at = @At("HEAD"))
-    private void writeNbtMixin(CallbackInfoReturnable<NbtElement> cir) {
+    private void writeNbtMixin(CallbackInfoReturnable<Tag> cir) {
         if (this.previousStatusEffectInstance == null) return;
         BufferStatusEffectInstance buffer = new BufferStatusEffectInstance(
-                this.previousStatusEffectInstance.getEffectType(),
+                this.previousStatusEffectInstance.getEffect(),
                 this.previousStatusEffectInstance.getDuration(),
                 this.previousStatusEffectInstance.getAmplifier()
         );
@@ -119,24 +119,24 @@ public class StatusEffectInstanceMixin implements StatusEffectInstanceAccessor {
     }
 
     @Inject(method = "fromNbt*", at = @At("RETURN"))
-    private static void fromNbtMixin(NbtCompound nbt, CallbackInfoReturnable<StatusEffectInstance> info) {
-        StatusEffectInstance result = info.getReturnValue();
+    private static void fromNbtMixin(CompoundTag nbt, CallbackInfoReturnable<MobEffectInstance> info) {
+        MobEffectInstance result = info.getReturnValue();
         BufferStatusEffectInstance.CODEC.parse(NbtOps.INSTANCE, nbt).result().ifPresent(bufferInstance -> {
             if (!(result instanceof StatusEffectInstanceAccessor resultAccessor)) return;
             resultAccessor.titanfabric$setPreviousStatusEffect(
-                    new StatusEffectInstance(bufferInstance.effect(), bufferInstance.duration(), bufferInstance.amplifier())
+                    new MobEffectInstance(bufferInstance.effect(), bufferInstance.duration(), bufferInstance.amplifier())
             );
         });
     }
 
     @Override
-    public void titanfabric$setPreviousStatusEffect(@Nullable StatusEffectInstance statusEffectInstance) {
-        this.previousStatusEffectInstance = statusEffectInstance != null ? new StatusEffectInstance(statusEffectInstance) : null;
+    public void titanfabric$setPreviousStatusEffect(@Nullable MobEffectInstance statusEffectInstance) {
+        this.previousStatusEffectInstance = statusEffectInstance != null ? new MobEffectInstance(statusEffectInstance) : null;
         this.appliedPreviousStatusEffectInstance = false;
     }
 
     @Override
-    public @Nullable StatusEffectInstance titanfabric$getPreviousStatusEffect() {
+    public @Nullable MobEffectInstance titanfabric$getPreviousStatusEffect() {
         return this.previousStatusEffectInstance;
     }
 

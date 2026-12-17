@@ -1,12 +1,12 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.PotionItem;
-import net.minecraft.item.SplashPotionItem;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.SplashPotionItem;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,14 +15,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(SplashPotionItem.class)
 public abstract class SplashPotionItemMixin extends PotionItem {
 
-    private SplashPotionItemMixin(Settings settings) {
+    private SplashPotionItemMixin(Properties settings) {
         super(settings);
     }
 
     @Inject(method = "use", at = @At("RETURN"))
-    private void onUse(World world, PlayerEntity user, Hand hand,
-                       CallbackInfoReturnable<TypedActionResult<ItemStack>> info) {
+    private void onUse(Level world, Player user, InteractionHand hand,
+                       CallbackInfoReturnable<InteractionResultHolder<ItemStack>> info) {
         // Add a cooldown to prevent splash damage/health from becoming too overpowered when stackable
-        user.getItemCooldownManager().set(this, 10);
+        user.getCooldowns().addCooldown(this, 10);
     }
 }

@@ -2,26 +2,26 @@ package net.shirojr.titanfabric.network.packet;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.item.custom.armor.LegendArmorItem;
 
-public record BowScreenPacket(ItemStack selectedStack) implements CustomPayload {
-    public static final Id<BowScreenPacket> IDENTIFIER =
-            new Id<>(TitanFabric.getId("bow_screen"));
+public record BowScreenPacket(ItemStack selectedStack) implements CustomPacketPayload {
+    public static final Type<BowScreenPacket> IDENTIFIER =
+            new Type<>(TitanFabric.getId("bow_screen"));
 
-    public static final PacketCodec<RegistryByteBuf, BowScreenPacket> CODEC = PacketCodec.tuple(
-            ItemStack.PACKET_CODEC, BowScreenPacket::selectedStack,
+    public static final StreamCodec<RegistryFriendlyByteBuf, BowScreenPacket> CODEC = StreamCodec.composite(
+            ItemStack.STREAM_CODEC, BowScreenPacket::selectedStack,
             BowScreenPacket::new
     );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return IDENTIFIER;
     }
 
@@ -30,8 +30,8 @@ public record BowScreenPacket(ItemStack selectedStack) implements CustomPayload 
     }
 
     public void handlePacket(ServerPlayNetworking.Context context) {
-        ServerPlayerEntity player = context.player();
-        player.sendMessage(Text.literal("Arrow Packet arrived on server side"), false);
-        player.sendMessage(Text.literal("Selected Arrow: " + selectedStack), false);
+        ServerPlayer player = context.player();
+        player.displayClientMessage(Component.literal("Arrow Packet arrived on server side"), false);
+        player.displayClientMessage(Component.literal("Selected Arrow: " + selectedStack), false);
     }
 }

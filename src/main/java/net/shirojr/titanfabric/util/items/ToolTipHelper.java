@@ -1,7 +1,7 @@
 package net.shirojr.titanfabric.util.items;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.util.effects.EffectHelper;
 import net.shirojr.titanfabric.util.effects.WeaponEffectData;
@@ -22,7 +22,7 @@ public class ToolTipHelper {
      * @param tooltip original tooltip of the ItemStack
      * @param stack   original ItemStack
      */
-    public static void appendSwordToolTip(List<Text> tooltip, ItemStack stack) {
+    public static void appendSwordToolTip(List<Component> tooltip, ItemStack stack) {
         HashSet<WeaponEffectData> effectData = stack.get(TitanFabricDataComponents.WEAPON_EFFECTS);
         if (effectData == null || effectData.isEmpty()) return;
         for (WeaponEffectData entry : effectData.stream()
@@ -38,7 +38,7 @@ public class ToolTipHelper {
                 case WEAK -> translation += "Weak";
                 case WITHER -> translation += "Wither";
             }
-            tooltip.add(Text.translatable(translation));
+            tooltip.add(Component.translatable(translation));
         }
     }
 }

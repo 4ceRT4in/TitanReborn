@@ -1,9 +1,9 @@
 package net.shirojr.titanfabric.util.effects;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
 import net.shirojr.titanfabric.effect.RecoveryStatusEffect;
 
 public enum RecoveryProfile {
@@ -67,9 +67,9 @@ public enum RecoveryProfile {
 
     public static ActiveRecovery getActive(LivingEntity entity) {
         ActiveRecovery selectedRecovery = null;
-        for (StatusEffectInstance instance : entity.getStatusEffects()) {
-            if (instance.getEffectType().value() instanceof RecoveryStatusEffect recoveryStatusEffect) {
-                ActiveRecovery candidate = new ActiveRecovery(recoveryStatusEffect.getProfile(), instance.getDuration(), instance.getEffectType());
+        for (MobEffectInstance instance : entity.getActiveEffects()) {
+            if (instance.getEffect().value() instanceof RecoveryStatusEffect recoveryStatusEffect) {
+                ActiveRecovery candidate = new ActiveRecovery(recoveryStatusEffect.getProfile(), instance.getDuration(), instance.getEffect());
                 if (selectedRecovery == null
                         || candidate.duration() > selectedRecovery.duration()
                         || (candidate.duration() == selectedRecovery.duration()
@@ -81,6 +81,6 @@ public enum RecoveryProfile {
         return selectedRecovery;
     }
 
-    public record ActiveRecovery(RecoveryProfile profile, int duration, RegistryEntry<StatusEffect> effectType) {
+    public record ActiveRecovery(RecoveryProfile profile, int duration, Holder<MobEffect> effectType) {
     }
 }

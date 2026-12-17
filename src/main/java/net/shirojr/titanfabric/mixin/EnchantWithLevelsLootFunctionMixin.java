@@ -3,17 +3,17 @@ package net.shirojr.titanfabric.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.condition.LootCondition;
-import net.minecraft.loot.context.LootContext;
-import net.minecraft.loot.function.ConditionalLootFunction;
-import net.minecraft.loot.function.EnchantWithLevelsLootFunction;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.shirojr.titanfabric.util.items.FireEnchantmentBanHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,10 +22,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-@Mixin(EnchantWithLevelsLootFunction.class)
-public abstract class EnchantWithLevelsLootFunctionMixin extends ConditionalLootFunction {
+@Mixin(EnchantWithLevelsFunction.class)
+public abstract class EnchantWithLevelsLootFunctionMixin extends LootItemConditionalFunction {
 
-    protected EnchantWithLevelsLootFunctionMixin(List<LootCondition> conditions) {
+    protected EnchantWithLevelsLootFunctionMixin(List<LootItemCondition> conditions) {
         super(conditions);
     }
 
@@ -38,27 +38,27 @@ public abstract class EnchantWithLevelsLootFunctionMixin extends ConditionalLoot
             )
     )
     private ItemStack titanfabric$removeFireEnchantmentsFromLoot(
-            Random random,
+            RandomSource random,
             ItemStack stack,
             int level,
-            DynamicRegistryManager registryManager,
-            Optional<RegistryEntryList<Enchantment>> options,
+            RegistryAccess registryManager,
+            Optional<HolderSet<Enchantment>> options,
             Operation<ItemStack> original,
             @Local(argsOnly = true) LootContext lootContext
     ) {
-        if (!FireEnchantmentBanHelper.shouldRestrictLootEnchantmentGeneration(lootContext.getWorld(), stack)) {
+        if (!FireEnchantmentBanHelper.shouldRestrictLootEnchantmentGeneration(lootContext.getLevel(), stack)) {
             return original.call(random, stack, level, registryManager, options);
         }
 
-        Stream<net.minecraft.registry.entry.RegistryEntry<Enchantment>> availableEnchantments = options
-                .map(RegistryEntryList::stream)
-                .orElseGet(() -> registryManager.get(RegistryKeys.ENCHANTMENT).streamEntries().map(entry -> entry));
-        ItemStack result = EnchantmentHelper.enchant(
+        Stream<net.minecraft.core.Holder<Enchantment>> availableEnchantments = options
+                .map(HolderSet::stream)
+                .orElseGet(() -> registryManager.registryOrThrow(Registries.ENCHANTMENT).holders().map(entry -> entry));
+        ItemStack result = EnchantmentHelper.enchantItem(
                 random,
                 stack,
                 level,
                 availableEnchantments.filter(entry -> !FireEnchantmentBanHelper.isFireEnchantment(entry))
         );
-        return FireEnchantmentBanHelper.getSanitizedLootStack(lootContext.getWorld(), result);
+        return FireEnchantmentBanHelper.getSanitizedLootStack(lootContext.getLevel(), result);
     }
 }

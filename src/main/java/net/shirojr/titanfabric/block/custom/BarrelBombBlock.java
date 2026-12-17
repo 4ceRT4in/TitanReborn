@@ -1,17 +1,17 @@
 package net.shirojr.titanfabric.block.custom;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ItemActionResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.shirojr.titanfabric.entity.BarrelBombEntity;
 import net.shirojr.titanfabric.init.TitanFabricGamerules;
 import net.shirojr.titanfabric.init.TitanFabricItems;
@@ -19,36 +19,36 @@ import net.shirojr.titanfabric.init.TitanFabricBlocks;
 
 public class BarrelBombBlock extends Block {
     private final BarrelBombEntity.Type type;
-    public BarrelBombBlock(Settings settings, BarrelBombEntity.Type type) { super(settings); this.type = type; }
+    public BarrelBombBlock(Properties settings, BarrelBombEntity.Type type) { super(settings); this.type = type; }
 
-    @Override public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        super.onPlaced(world, pos, state, placer, stack);
-        if (!world.isClient && placer instanceof PlayerEntity player) {
-            player.getItemCooldownManager().set(TitanFabricBlocks.CITRIN_BARREL_BOMB.asItem(), 5 * 20);
-            player.getItemCooldownManager().set(TitanFabricBlocks.EMBER_BARREL_BOMB.asItem(), 5 * 20);
+    @Override public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(world, pos, state, placer, stack);
+        if (!world.isClientSide && placer instanceof Player player) {
+            player.getCooldowns().addCooldown(TitanFabricBlocks.CITRIN_BARREL_BOMB.asItem(), 5 * 20);
+            player.getCooldowns().addCooldown(TitanFabricBlocks.EMBER_BARREL_BOMB.asItem(), 5 * 20);
         }
-        if (!world.isClient && world.getGameRules().getBoolean(TitanFabricGamerules.SELF_IGNITING_BARREL_BOMBS)) prime(world, pos, placer);
+        if (!world.isClientSide && world.getGameRules().getBoolean(TitanFabricGamerules.SELF_IGNITING_BARREL_BOMBS)) prime(world, pos, placer);
     }
 
-    @Override protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, net.minecraft.util.Hand hand, BlockHitResult hit) {
-        if (stack.isOf(Items.FLINT_AND_STEEL) || stack.isOf(Items.FIRE_CHARGE) || stack.isOf(TitanFabricItems.FLINT_AND_EMBER)) {
-            if (!world.isClient) {
+    @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE) || stack.is(TitanFabricItems.FLINT_AND_EMBER)) {
+            if (!world.isClientSide) {
                 prime(world, pos, player);
-                if (!player.getAbilities().creativeMode) {
-                    if (stack.isOf(Items.FIRE_CHARGE)) stack.decrement(1);
-                    else stack.damage(1, player, net.minecraft.entity.EquipmentSlot.MAINHAND);
+                if (!player.getAbilities().instabuild) {
+                    if (stack.is(Items.FIRE_CHARGE)) stack.shrink(1);
+                    else stack.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
                 }
             }
-            return ItemActionResult.success(world.isClient);
+            return ItemInteractionResult.sidedSuccess(world.isClientSide);
         }
-        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    private void prime(World world, BlockPos pos, LivingEntity owner) {
+    private void prime(Level world, BlockPos pos, LivingEntity owner) {
         if (!(world.getBlockState(pos).getBlock() instanceof BarrelBombBlock)) return;
         BarrelBombEntity bomb = new BarrelBombEntity(world, pos.getX() + .5, pos.getY(), pos.getZ() + .5, owner, type);
-        world.spawnEntity(bomb);
+        world.addFreshEntity(bomb);
         world.removeBlock(pos, false);
-        world.playSound(null, pos, SoundEvents.ENTITY_CREEPER_PRIMED, SoundCategory.BLOCKS, 1.0f, 1.0f);
+        world.playSound(null, pos, SoundEvents.CREEPER_PRIMED, SoundSource.BLOCKS, 1.0f, 1.0f);
     }
 }

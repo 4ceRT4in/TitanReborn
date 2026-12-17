@@ -7,19 +7,19 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.AbstractInventoryScreen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.StatusEffectSpriteManager;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.MobEffectTextureManager;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.shirojr.titanfabric.effect.ImmunityEffect;
 import net.shirojr.titanfabric.init.TitanFabricStatusEffects;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,57 +28,57 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Environment(EnvType.CLIENT)
-@Mixin(AbstractInventoryScreen.class)
-public abstract class AbstractInventoryScreenMixin<T extends ScreenHandler>
-        extends HandledScreen<T> {
+@Mixin(EffectRenderingInventoryScreen.class)
+public abstract class AbstractInventoryScreenMixin<T extends AbstractContainerMenu>
+        extends AbstractContainerScreen<T> {
 
-    private AbstractInventoryScreenMixin(T handler, PlayerInventory inventory, Text title) {
+    private AbstractInventoryScreenMixin(T handler, Inventory inventory, Component title) {
         super(handler, inventory, title);
     }
 
     @Definition(id = "getAmplifier", method = "Lnet/minecraft/entity/effect/StatusEffectInstance;getAmplifier()I")
-    @Definition(id = "statusEffect", local = @Local(type = StatusEffectInstance.class, argsOnly = true))
+    @Definition(id = "statusEffect", local = @Local(type = MobEffectInstance.class, argsOnly = true))
     @Expression("statusEffect.getAmplifier() >= 1")
     @ModifyExpressionValue(method = "getStatusEffectDescription", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private boolean preventFrostburnEffectAmplifierRendering(boolean original, @Local(argsOnly = true) StatusEffectInstance statusEffectInstance) {
-        if (client == null || client.player == null) return original;
-        if (!statusEffectInstance.getEffectType().equals(TitanFabricStatusEffects.FROSTBURN)) return original;
+    private boolean preventFrostburnEffectAmplifierRendering(boolean original, @Local(argsOnly = true) MobEffectInstance statusEffectInstance) {
+        if (minecraft == null || minecraft.player == null) return original;
+        if (!statusEffectInstance.getEffect().equals(TitanFabricStatusEffects.FROSTBURN)) return original;
         return false;
     }
 
     @ModifyReturnValue(method = "getStatusEffectDescription", at = @At("RETURN"))
-    private Text appendBlockedImmunityText(Text original, StatusEffectInstance effect) {
-        if (client == null || client.player == null) return original;
-        if (!effect.getEffectType().equals(TitanFabricStatusEffects.IMMUNITY)) {
+    private Component appendBlockedImmunityText(Component original, MobEffectInstance effect) {
+        if (minecraft == null || minecraft.player == null) return original;
+        if (!effect.getEffect().equals(TitanFabricStatusEffects.IMMUNITY)) {
             return original;
         }
-        StatusEffect blocked = ImmunityEffect.getBlockedEffects(client.player.getUuid());
+        MobEffect blocked = ImmunityEffect.getBlockedEffects(minecraft.player.getUUID());
         if (blocked == null) return original;
-        return Text.empty()
+        return Component.empty()
                 .append(original)
-                .append(Text.literal(" ("))
-                .append(blocked.getName().copy().formatted(Formatting.RED))
-                .append(Text.literal(")"));
+                .append(Component.literal(" ("))
+                .append(blocked.getDisplayName().copy().withStyle(ChatFormatting.RED))
+                .append(Component.literal(")"));
     }
 
     @Inject(method = "drawStatusEffectSprites", at = @At("TAIL"))
-    private void drawBlockedImmunityIcon(DrawContext context, int x, int height, Iterable<StatusEffectInstance> effects,
+    private void drawBlockedImmunityIcon(GuiGraphics context, int x, int height, Iterable<MobEffectInstance> effects,
                                          boolean wide, CallbackInfo ci) {
-        if (client == null || client.player == null) return;
+        if (minecraft == null || minecraft.player == null) return;
 
-        StatusEffect blocked = ImmunityEffect.getBlockedEffects(client.player.getUuid());
+        MobEffect blocked = ImmunityEffect.getBlockedEffects(minecraft.player.getUUID());
         if (blocked == null) return;
 
-        StatusEffectSpriteManager spriteManager = client.getStatusEffectSpriteManager();
-        RegistryEntry<StatusEffect> blockedEntry = Registries.STATUS_EFFECT.getEntry(blocked);
-        Sprite blockedSprite = spriteManager.getSprite(blockedEntry);
+        MobEffectTextureManager spriteManager = minecraft.getMobEffectTextures();
+        Holder<MobEffect> blockedEntry = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(blocked);
+        TextureAtlasSprite blockedSprite = spriteManager.get(blockedEntry);
 
-        int currentY = this.y;
+        int currentY = this.topPos;
         int iconX = x + (wide ? 6 : 7);
-        for (StatusEffectInstance effect : effects) {
-            if (effect.getEffectType().equals(TitanFabricStatusEffects.IMMUNITY)) {
+        for (MobEffectInstance effect : effects) {
+            if (effect.getEffect().equals(TitanFabricStatusEffects.IMMUNITY)) {
                 int iconY = currentY + 7;
-                context.drawSprite(iconX + 10, iconY + 10, 1, 10, 10, blockedSprite);
+                context.blit(iconX + 10, iconY + 10, 1, 10, 10, blockedSprite);
                 return;
             }
             currentY += height;

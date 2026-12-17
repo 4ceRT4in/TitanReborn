@@ -1,7 +1,7 @@
 package net.shirojr.titanfabric.cca.component;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.TitanFabricComponents;
 import org.ladysnake.cca.api.v3.component.Component;

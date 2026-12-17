@@ -1,17 +1,22 @@
 package net.shirojr.titanfabric.util.effects;
 
 import com.google.common.collect.Iterables;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.*;
-import net.minecraft.potion.Potions;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.*;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 import net.shirojr.titanfabric.item.custom.TitanFabricSwordItem;
@@ -50,7 +55,7 @@ public final class EffectHelper {
     }
 
     public static int getColor(WeaponEffect weaponEffect) {
-        RegistryEntry<StatusEffect> effect = weaponEffect.getOutputEffect();
+        Holder<MobEffect> effect = weaponEffect.getOutputEffect();
         if (effect == null) return -1;
         return effect.value().getColor();
     }
@@ -118,29 +123,29 @@ public final class EffectHelper {
     }
 
     public static ItemStack createStackWithoutAdditionalEffects(ItemStack itemStack) {
-        ItemStack output = itemStack.isOf(TitanFabricItems.DIAMOND_SWORD)
-                ? itemStack.copyComponentsToNewStack(Items.DIAMOND_SWORD, itemStack.getCount())
+        ItemStack output = itemStack.is(TitanFabricItems.DIAMOND_SWORD)
+                ? itemStack.transmuteCopy(Items.DIAMOND_SWORD, itemStack.getCount())
                 : itemStack.copy();
         removeAdditionalEffectsFromStack(output);
         return output;
     }
 
     public static void removeEffectsFromStack(ItemStack itemStack) {
-        if (!itemStack.contains(TitanFabricDataComponents.WEAPON_EFFECTS)) return;
+        if (!itemStack.has(TitanFabricDataComponents.WEAPON_EFFECTS)) return;
         itemStack.remove(TitanFabricDataComponents.WEAPON_EFFECTS);
     }
 
     @Nullable
     public static WeaponEffect getWeaponEffectFromPotion(ItemStack stack) {
-        PotionContentsComponent potionComponent = stack.get(DataComponentTypes.POTION_CONTENTS);
+        PotionContents potionComponent = stack.get(DataComponents.POTION_CONTENTS);
         if (potionComponent == null) return null;
-        if (Iterables.size(potionComponent.getEffects()) > 1) {
+        if (Iterables.size(potionComponent.getAllEffects()) > 1) {
             LoggerUtil.devLogger("Potion had more then one StatusEffect", true, null);
             return null;
         }
         for (var entry : WeaponEffect.values()) {
             if (entry.getIngredientEffect() == null) continue;
-            if (entry.getIngredientEffect().equals(potionComponent.getEffects().iterator().next().getEffectType())) {
+            if (entry.getIngredientEffect().equals(potionComponent.getAllEffects().iterator().next().getEffect())) {
                 return entry;
             }
         }
@@ -154,23 +159,23 @@ public final class EffectHelper {
             return ItemStack.EMPTY;
         }
 
-        if (weaponEffect.getIngredientEffect() == StatusEffects.NIGHT_VISION || weaponEffect.getIngredientEffect() == StatusEffects.BLINDNESS) {
-            return PotionContentsComponent.createStack(Items.POTION, Potions.NIGHT_VISION);
-        } else if (weaponEffect.getIngredientEffect() == StatusEffects.FIRE_RESISTANCE) {
-            return PotionContentsComponent.createStack(Items.POTION, Potions.FIRE_RESISTANCE);
-        } else if (weaponEffect.getIngredientEffect() == StatusEffects.POISON) {
-            return PotionContentsComponent.createStack(Items.POTION, Potions.POISON);
-        } else if (weaponEffect.getIngredientEffect() == StatusEffects.WEAKNESS) {
-            return PotionContentsComponent.createStack(Items.POTION, Potions.WEAKNESS);
-        } else if (weaponEffect.getIngredientEffect() == StatusEffects.INSTANT_DAMAGE || weaponEffect.getIngredientEffect() == StatusEffects.WITHER) {
-            return PotionContentsComponent.createStack(Items.POTION, Potions.HARMING);
+        if (weaponEffect.getIngredientEffect() == MobEffects.NIGHT_VISION || weaponEffect.getIngredientEffect() == MobEffects.BLINDNESS) {
+            return PotionContents.createItemStack(Items.POTION, Potions.NIGHT_VISION);
+        } else if (weaponEffect.getIngredientEffect() == MobEffects.FIRE_RESISTANCE) {
+            return PotionContents.createItemStack(Items.POTION, Potions.FIRE_RESISTANCE);
+        } else if (weaponEffect.getIngredientEffect() == MobEffects.POISON) {
+            return PotionContents.createItemStack(Items.POTION, Potions.POISON);
+        } else if (weaponEffect.getIngredientEffect() == MobEffects.WEAKNESS) {
+            return PotionContents.createItemStack(Items.POTION, Potions.WEAKNESS);
+        } else if (weaponEffect.getIngredientEffect() == MobEffects.HARM || weaponEffect.getIngredientEffect() == MobEffects.WITHER) {
+            return PotionContents.createItemStack(Items.POTION, Potions.HARMING);
         } else {
             LoggerUtil.devLogger("No matching StatusEffect for WeaponEffect: " + weaponEffect.name());
             return ItemStack.EMPTY;
         }
     }
 
-    public static boolean shouldEffectApply(Random random, int strength) {
+    public static boolean shouldEffectApply(RandomSource random, int strength) {
         return random.nextInt(100) < (25 * strength);
     }
 
@@ -180,14 +185,14 @@ public final class EffectHelper {
 
     /** Creates the creative/recipe-view variants for every weapon that accepts essence effects. */
     public static List<ItemStack> generateWeaponEffectStacks(Item item, boolean addBaseItem) {
-        if (!(item instanceof WeaponEffectCrafting weaponEffectHandler)) return List.of(item.getDefaultStack());
+        if (!(item instanceof WeaponEffectCrafting weaponEffectHandler)) return List.of(item.getDefaultInstance());
         List<ItemStack> stacks = new ArrayList<>();
         if (addBaseItem) {
-            stacks.add(item.getDefaultStack());
+            stacks.add(item.getDefaultInstance());
         }
         for (WeaponEffect weaponEffect : weaponEffectHandler.supportedEffects()) {
             for (int effectStrength = 1; effectStrength < 3; effectStrength++) {
-                ItemStack swordStack = item.getDefaultStack();
+                ItemStack swordStack = item.getDefaultInstance();
                 if (weaponEffectHandler.getBaseEffect() != null) {
                     EffectHelper.applyEffectToStack(swordStack, weaponEffectHandler.getBaseEffect(), false);
                 }
@@ -201,9 +206,9 @@ public final class EffectHelper {
 
     public static <T extends ArrowItem> List<ItemStack> generateArrowStacks(T arrowItem, boolean addBaseItem) {
         if (!(arrowItem instanceof WeaponEffectCrafting weaponEffectHandler)) {
-            return List.of(arrowItem.getDefaultStack());
+            return List.of(arrowItem.getDefaultInstance());
         }
-        ItemStack defaultStack = arrowItem.getDefaultStack();
+        ItemStack defaultStack = arrowItem.getDefaultInstance();
         List<ItemStack> stacks = new ArrayList<>();
         if (addBaseItem) {
             stacks.add(defaultStack);
@@ -211,7 +216,7 @@ public final class EffectHelper {
 
         for (WeaponEffect weaponEffect : weaponEffectHandler.supportedEffects()) {
             WeaponEffectData additionalEffectData = new WeaponEffectData(WeaponEffectType.INNATE_EFFECT, weaponEffect, 2);
-            ItemStack effectItemStack = EffectHelper.applyEffectToStack(arrowItem.getDefaultStack(), additionalEffectData, false);
+            ItemStack effectItemStack = EffectHelper.applyEffectToStack(arrowItem.getDefaultInstance(), additionalEffectData, false);
             stacks.add(effectItemStack);
         }
         return stacks;
@@ -219,9 +224,9 @@ public final class EffectHelper {
 
     public static <T extends Item> List<ItemStack> generateEssenceStacks(T essenceStack, boolean addBaseItem) {
         if (!(essenceStack instanceof WeaponEffectCrafting weaponEffectHandler)) {
-            return List.of(essenceStack.getDefaultStack());
+            return List.of(essenceStack.getDefaultInstance());
         }
-        ItemStack defaultStack = essenceStack.getDefaultStack();
+        ItemStack defaultStack = essenceStack.getDefaultInstance();
         List<ItemStack> stacks = new ArrayList<>();
         if (addBaseItem) {
             stacks.add(defaultStack);
@@ -229,13 +234,13 @@ public final class EffectHelper {
 
         for (WeaponEffect weaponEffect : weaponEffectHandler.supportedEffects()) {
             WeaponEffectData additionalEffectData = new WeaponEffectData(WeaponEffectType.INNATE_EFFECT, weaponEffect, 1);
-            ItemStack effectItemStack = EffectHelper.applyEffectToStack(essenceStack.getDefaultStack(), additionalEffectData, false);
+            ItemStack effectItemStack = EffectHelper.applyEffectToStack(essenceStack.getDefaultInstance(), additionalEffectData, false);
             stacks.add(effectItemStack);
         }
         return stacks;
     }
 
-    public static void applyWeaponEffectsOnTarget(World world, ItemStack itemStack, LivingEntity target) {
+    public static void applyWeaponEffectsOnTarget(Level world, ItemStack itemStack, LivingEntity target) {
         var weaponEffects = itemStack.get(TitanFabricDataComponents.WEAPON_EFFECTS);
         if (weaponEffects == null) return;
         Map<WeaponEffect, Integer> combinedStrengths = new EnumMap<>(WeaponEffect.class);
@@ -252,8 +257,8 @@ public final class EffectHelper {
         }
     }
 
-    private static void applyWeaponEffectOnTarget(WeaponEffectData data, World world, LivingEntity target, boolean ignoreChance, boolean isFromArrow) {
-        if (world.isClient() || data == null) return;
+    private static void applyWeaponEffectOnTarget(WeaponEffectData data, Level world, LivingEntity target, boolean ignoreChance, boolean isFromArrow) {
+        if (world.isClientSide() || data == null) return;
         WeaponEffect effect = data.weaponEffect();
         int effectStrength = data.strength();
         if (!ignoreChance) {
@@ -263,30 +268,30 @@ public final class EffectHelper {
         final int potionEffectStrength = isFromArrow ? 1 : 0;
         switch (effect) {
             case BLIND -> {
-                if (target.hasStatusEffect(StatusEffects.BLINDNESS)) return;
-                target.addStatusEffect(new StatusEffectInstance(
+                if (target.hasEffect(MobEffects.BLINDNESS)) return;
+                target.addEffect(new MobEffectInstance(
                         effect.getOutputEffect(), 100, potionEffectStrength)
                 );
             }
             case FIRE -> {
                 if (target.isOnFire()) return;
-                target.setOnFireFor(5);
+                target.igniteForSeconds(5);
             }
             case POISON -> {
-                if (target.hasStatusEffect(StatusEffects.POISON)) return;
-                target.addStatusEffect(new StatusEffectInstance(
+                if (target.hasEffect(MobEffects.POISON)) return;
+                target.addEffect(new MobEffectInstance(
                         effect.getOutputEffect(), 100, potionEffectStrength)
                 );
             }
             case WEAK -> {
-                if (target.hasStatusEffect(StatusEffects.WEAKNESS)) return;
-                target.addStatusEffect(new StatusEffectInstance(
+                if (target.hasEffect(MobEffects.WEAKNESS)) return;
+                target.addEffect(new MobEffectInstance(
                         effect.getOutputEffect(), 100, potionEffectStrength)
                 );
             }
             case WITHER -> {
-                if (target.hasStatusEffect(StatusEffects.WITHER)) return;
-                target.addStatusEffect(new StatusEffectInstance(
+                if (target.hasEffect(MobEffects.WITHER)) return;
+                target.addEffect(new MobEffectInstance(
                         effect.getOutputEffect(), 100, potionEffectStrength)
                 );
             }

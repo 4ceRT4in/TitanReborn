@@ -1,21 +1,21 @@
 package net.shirojr.titanfabric.item.custom.bow;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.BowItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.color.TitanFabricDyeProviders;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.init.TitanFabricItems;
@@ -32,7 +32,7 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
     private final int coolDownTicks;
     private float pullProgress;
 
-    public MultiBowItem(Item.Settings settings, int maxArrowCount, int tickCooldown) {
+    public MultiBowItem(Item.Properties settings, int maxArrowCount, int tickCooldown) {
         super(settings.component(TitanFabricDataComponents.MULTI_BOW_MAX_ARROWS_COUNT, maxArrowCount)
                 .component(TitanFabricDataComponents.MULTI_BOW_ARROWS_COUNT, 0)
         );
@@ -41,13 +41,13 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
     }
 
     @Override
-    public boolean canRepair(ItemStack stack, ItemStack ingredient) {
-        return ingredient.isOf(TitanFabricItems.EMBER_INGOT);
+    public boolean isValidRepairItem(ItemStack stack, ItemStack ingredient) {
+        return ingredient.is(TitanFabricItems.EMBER_INGOT);
     }
 
     @Override
-    public ItemStack getDefaultStack() {
-        ItemStack defaultStack = super.getDefaultStack();
+    public ItemStack getDefaultInstance() {
+        ItemStack defaultStack = super.getDefaultInstance();
         defaultStack.set(TitanFabricDataComponents.MULTI_BOW_MAX_ARROWS_COUNT, this.maxArrowCount);
         defaultStack.set(TitanFabricDataComponents.MULTI_BOW_ARROWS_COUNT, 0);
         return defaultStack;
@@ -59,15 +59,15 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
     }
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
-        if (!(user instanceof PlayerEntity player) || world.isClient()) return;
+    public void releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
+        if (!(user instanceof Player player) || world.isClientSide()) return;
 
-        int maxUseTime = this.getMaxUseTime(stack, user);
-        int useTimeLeft = player.getItemUseTimeLeft();
-        this.pullProgress = BowItem.getPullProgress(maxUseTime - useTimeLeft);
+        int maxUseTime = this.getUseDuration(stack, user);
+        int useTimeLeft = player.getUseItemRemainingTicks();
+        this.pullProgress = BowItem.getPowerForTime(maxUseTime - useTimeLeft);
         if (pullProgress < 0.2f) return;
 
-        player.getItemCooldownManager().set(stack.getItem(), this.coolDownTicks);
+        player.getCooldowns().addCooldown(stack.getItem(), this.coolDownTicks);
         int possibleArrowCount = Math.min(MultiBowHelper.searchValidArrowStack(player, stack).getCount(), MultiBowHelper.getFullArrowCount(stack));
         if (player.isCreative()) {
             possibleArrowCount = MultiBowHelper.getFullArrowCount(stack);
@@ -79,11 +79,11 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
         super.inventoryTick(stack, world, entity, slot, selected);
-        if (world.isClient() || !(entity instanceof PlayerEntity player)) return;
-        boolean isInHand = player.getStackInHand(Hand.MAIN_HAND).getItem() instanceof MultiBowItem ||
-                player.getStackInHand(Hand.OFF_HAND).getItem() instanceof MultiBowItem;
+        if (world.isClientSide() || !(entity instanceof Player player)) return;
+        boolean isInHand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof MultiBowItem ||
+                player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof MultiBowItem;
         if (!isInHand) {
             ((ArrowShootingHandler) player).titanfabric$shootsArrows(false);
             return;
@@ -98,15 +98,15 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        if (!world.isClient()) {
-            ArrowSelectionHelper.cleanUpProjectileSelection(user, user.getStackInHand(hand));
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        if (!world.isClientSide()) {
+            ArrowSelectionHelper.cleanUpProjectileSelection(user, user.getItemInHand(hand));
 
-            ItemStack stack = user.getStackInHand(hand);
+            ItemStack stack = user.getItemInHand(hand);
             var comp = stack.get(TitanFabricDataComponents.MULTI_BOW_ARROWS_COUNT);
             if(comp == null) return super.use(world, user, hand);
 
-            if(comp.doubleValue() > 0) return TypedActionResult.fail(stack);
+            if(comp.doubleValue() > 0) return InteractionResultHolder.fail(stack);
         }
         return super.use(world, user, hand);
     }
@@ -115,7 +115,7 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
         return tick % 10 == 0;
     }
 
-    private static void handleAfterShotValues(ItemStack bowStack, PlayerEntity player) {
+    private static void handleAfterShotValues(ItemStack bowStack, Player player) {
         if (MultiBowHelper.hasArrowsLeft(bowStack)) {
             int newArrowCount = MultiBowHelper.getArrowsLeft(bowStack) - 1;
             MultiBowHelper.setArrowsLeft(bowStack, newArrowCount);
@@ -124,14 +124,14 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
                 ArrowSelectionHelper.cleanUpProjectileSelection(player, bowStack);
             }
         }
-        if (player instanceof ServerPlayerEntity serverPlayer) {
-            bowStack.damage(1, serverPlayer.getServerWorld(), serverPlayer, item -> {
+        if (player instanceof ServerPlayer serverPlayer) {
+            bowStack.hurtAndBreak(1, serverPlayer.serverLevel(), serverPlayer, item -> {
             });
         }
     }
 
-    private static void handleArrowShots(PlayerEntity player, ItemStack weaponStack, ItemStack arrowStack, double pullProgress) {
-        World world = player.getWorld();
+    private static void handleArrowShots(Player player, ItemStack weaponStack, ItemStack arrowStack, double pullProgress) {
+        Level world = player.level();
         ItemStack stackForProjectile = arrowStack.copy();
         if (!MultiBowHelper.handleArrowConsumption(player, weaponStack, arrowStack)) {
             MultiBowHelper.setArrowsLeft(weaponStack, 0);
@@ -140,19 +140,19 @@ public class MultiBowItem extends TitanFabricBowItem implements SelectableArrow 
         }
 
         world.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.ENTITY_ARROW_SHOOT, SoundCategory.PLAYERS,
+                SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS,
                 1.0f, 1.0f / (world.getRandom().nextFloat() * 0.4f + 1.2f) + (float) pullProgress * 0.5f);
-        PersistentProjectileEntity projectile = MultiBowHelper.prepareArrow(world, player, stackForProjectile,
-                player.getPitch(), player.getYaw(), pullProgress, weaponStack);
-        if (player.getAbilities().creativeMode) {
-            projectile.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY;
+        AbstractArrow projectile = MultiBowHelper.prepareArrow(world, player, stackForProjectile,
+                player.getXRot(), player.getYRot(), pullProgress, weaponStack);
+        if (player.getAbilities().instabuild) {
+            projectile.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
         }
-        world.spawnEntity(projectile);
+        world.addFreshEntity(projectile);
     }
 
         @Override
-        public void appendTooltip(ItemStack stack, TooltipContext context, List< Text > tooltip, TooltipType type) {
-            super.appendTooltip(stack, context, tooltip, type);
+        public void appendHoverText(ItemStack stack, TooltipContext context, List< Component > tooltip, TooltipFlag type) {
+            super.appendHoverText(stack, context, tooltip, type);
             TitanFabricDyeProviders.applyExtendedTooltip(tooltip, "tooltip.titanfabric.MultiBowKeybind");
         }
     }

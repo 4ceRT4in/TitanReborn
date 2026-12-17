@@ -2,16 +2,16 @@ package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 
-@Mixin(StatusEffects.class)
+@Mixin(MobEffects.class)
 public abstract class StatusEffectsMixin {
 
     @ModifyConstant(method = "<clinit>", constant = @Constant(doubleValue = -4.0))
@@ -31,10 +31,10 @@ public abstract class StatusEffectsMixin {
                     ordinal = 0
             )
     )
-    private static StatusEffect adjustBlindnessAttributes(StatusEffectCategory category, int color, Operation<StatusEffect> original) {
-        StatusEffect originalEffect = original.call(category, color);
+    private static MobEffect adjustBlindnessAttributes(MobEffectCategory category, int color, Operation<MobEffect> original) {
+        MobEffect originalEffect = original.call(category, color);
         return originalEffect.addAttributeModifier(
-                EntityAttributes.GENERIC_MOVEMENT_SPEED, Identifier.ofVanilla("effect.slowness"), -0.10F, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+                Attributes.MOVEMENT_SPEED, Identifier.withDefaultNamespace("effect.slowness"), -0.10F, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
         );
     }
 }

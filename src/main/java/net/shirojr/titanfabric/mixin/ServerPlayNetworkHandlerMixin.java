@@ -1,21 +1,20 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.network.ClientConnection;
-import net.minecraft.network.listener.ServerPlayPacketListener;
-import net.minecraft.network.listener.TickablePacketListener;
-import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
-import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
-import net.minecraft.network.packet.s2c.play.InventoryS2CPacket;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.network.Connection;
+import net.minecraft.network.TickablePacketListener;
+import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
+import net.minecraft.network.protocol.game.ServerGamePacketListener;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ConnectedClientData;
-import net.minecraft.server.network.PlayerAssociatedNetworkHandler;
-import net.minecraft.server.network.ServerCommonNetworkHandler;
-import net.minecraft.server.network.ServerPlayNetworkHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.network.ServerPlayerConnection;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.util.items.FireEnchantmentBanHelper;
 import net.shirojr.titanfabric.item.custom.spear.TitanFabricSpearItem;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,33 +24,33 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ServerPlayNetworkHandler.class)
+@Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerPlayNetworkHandlerMixin
-        extends ServerCommonNetworkHandler
-        implements ServerPlayPacketListener,
-        PlayerAssociatedNetworkHandler,
+        extends ServerCommonPacketListenerImpl
+        implements ServerGamePacketListener,
+        ServerPlayerConnection,
         TickablePacketListener {
 
     @Shadow
-    public ServerPlayerEntity player;
+    public ServerPlayer player;
 
-    public ServerPlayNetworkHandlerMixin(MinecraftServer server, ClientConnection connection, ConnectedClientData clientData) {
+    public ServerPlayNetworkHandlerMixin(MinecraftServer server, Connection connection, CommonListenerCookie clientData) {
         super(server, connection, clientData);
     }
 
     @Inject(method = "onClickSlot", at = @At("HEAD"), cancellable = true)
-    public void onClickSlot(ClickSlotC2SPacket packet, CallbackInfo ci) {
+    public void onClickSlot(ServerboundContainerClickPacket packet, CallbackInfo ci) {
         if (titanfabric$triesToRemoveLockedSpear(packet)) {
             markInventoryDirty(player);
             ci.cancel();
             return;
         }
-        if (!FireEnchantmentBanHelper.isFireEnchantmentBanEnabled(player.getWorld())) return;
+        if (!FireEnchantmentBanHelper.isFireEnchantmentBanEnabled(player.level())) return;
 
-        int slot = packet.getSlot();
-        if (slot < 0 || slot >= player.getInventory().size()) return;
+        int slot = packet.getSlotNum();
+        if (slot < 0 || slot >= player.getInventory().getContainerSize()) return;
 
-        ItemStack stack = player.getInventory().getStack(slot);
+        ItemStack stack = player.getInventory().getItem(slot);
         if (stack.isEmpty()) return;
 
         if (FireEnchantmentBanHelper.stripFireEnchantments(stack)) {
@@ -60,41 +59,41 @@ public abstract class ServerPlayNetworkHandlerMixin
     }
 
     @Inject(method = "onPlayerAction", at = @At("HEAD"), cancellable = true)
-    private void titanfabric$preventThrowingLockedSpear(PlayerActionC2SPacket packet, CallbackInfo ci) {
-        boolean dropAttempt = packet.getAction() == PlayerActionC2SPacket.Action.DROP_ITEM
-                || packet.getAction() == PlayerActionC2SPacket.Action.DROP_ALL_ITEMS;
+    private void titanfabric$preventThrowingLockedSpear(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
+        boolean dropAttempt = packet.getAction() == ServerboundPlayerActionPacket.Action.DROP_ITEM
+                || packet.getAction() == ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS;
         if (!dropAttempt) return;
 
-        boolean lockedMainHand = TitanFabricSpearItem.isThrowLocked(player, player.getMainHandStack());
+        boolean lockedMainHand = TitanFabricSpearItem.isThrowLocked(player, player.getMainHandItem());
         if (!lockedMainHand) return;
         markInventoryDirty(player);
         ci.cancel();
     }
 
     @Inject(method = "onCreativeInventoryAction", at = @At("HEAD"), cancellable = true)
-    private void titanfabric$preventCreativeRemovalOfLockedSpear(CreativeInventoryActionC2SPacket packet, CallbackInfo ci) {
-        int slot = packet.slot();
+    private void titanfabric$preventCreativeRemovalOfLockedSpear(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
+        int slot = packet.slotNum();
         boolean replacesLockedSlot = slot >= 1 && slot <= 45
-                && TitanFabricSpearItem.isThrowLocked(player, player.playerScreenHandler.getSlot(slot).getStack());
-        boolean dropsLockedSpear = slot < 0 && TitanFabricSpearItem.isThrowLocked(player, packet.stack());
+                && TitanFabricSpearItem.isThrowLocked(player, player.inventoryMenu.getSlot(slot).getItem());
+        boolean dropsLockedSpear = slot < 0 && TitanFabricSpearItem.isThrowLocked(player, packet.itemStack());
         if (!replacesLockedSlot && !dropsLockedSpear) return;
         markInventoryDirty(player);
         ci.cancel();
     }
 
     @Unique
-    private boolean titanfabric$triesToRemoveLockedSpear(ClickSlotC2SPacket packet) {
-        Slot targetSlot = titanfabric$getClickedSlot(packet.getSlot());
-        boolean targetIsPlayerInventory = targetSlot != null && targetSlot.inventory == player.getInventory();
-        boolean lockedCursor = TitanFabricSpearItem.isThrowLocked(player, player.currentScreenHandler.getCursorStack());
+    private boolean titanfabric$triesToRemoveLockedSpear(ServerboundContainerClickPacket packet) {
+        Slot targetSlot = titanfabric$getClickedSlot(packet.getSlotNum());
+        boolean targetIsPlayerInventory = targetSlot != null && targetSlot.container == player.getInventory();
+        boolean lockedCursor = TitanFabricSpearItem.isThrowLocked(player, player.containerMenu.getCarried());
         boolean lockedTarget = targetSlot != null
-                && TitanFabricSpearItem.isThrowLocked(player, targetSlot.getStack());
+                && TitanFabricSpearItem.isThrowLocked(player, targetSlot.getItem());
         boolean lockedTargetInPlayerInventory = lockedTarget && targetIsPlayerInventory;
 
-        return switch (packet.getActionType()) {
+        return switch (packet.getClickType()) {
             case PICKUP, QUICK_CRAFT -> lockedCursor && !targetIsPlayerInventory;
             case QUICK_MOVE -> lockedTargetInPlayerInventory
-                    && player.currentScreenHandler != player.playerScreenHandler;
+                    && player.containerMenu != player.inventoryMenu;
             case SWAP -> titanfabric$triesToSwapLockedSpear(packet, targetIsPlayerInventory);
             case THROW, CLONE -> lockedCursor || lockedTargetInPlayerInventory;
             case PICKUP_ALL -> false;
@@ -103,28 +102,28 @@ public abstract class ServerPlayNetworkHandlerMixin
 
     @Unique
     private Slot titanfabric$getClickedSlot(int slot) {
-        if (slot < 0 || slot >= player.currentScreenHandler.slots.size()) return null;
-        return player.currentScreenHandler.getSlot(slot);
+        if (slot < 0 || slot >= player.containerMenu.slots.size()) return null;
+        return player.containerMenu.getSlot(slot);
     }
 
     @Unique
-    private boolean titanfabric$triesToSwapLockedSpear(ClickSlotC2SPacket packet, boolean targetIsPlayerInventory) {
-        int swapSlot = packet.getButton();
+    private boolean titanfabric$triesToSwapLockedSpear(ServerboundContainerClickPacket packet, boolean targetIsPlayerInventory) {
+        int swapSlot = packet.getButtonNum();
         ItemStack swappedStack = swapSlot >= 0 && swapSlot < 9
-                ? player.getInventory().getStack(swapSlot)
-                : swapSlot == 40 ? player.getOffHandStack() : ItemStack.EMPTY;
+                ? player.getInventory().getItem(swapSlot)
+                : swapSlot == 40 ? player.getOffhandItem() : ItemStack.EMPTY;
         boolean lockedSwappedStack = TitanFabricSpearItem.isThrowLocked(player, swappedStack);
         return lockedSwappedStack && !targetIsPlayerInventory;
     }
 
     @Unique
-    private void markInventoryDirty(ServerPlayerEntity player) {
-        player.getInventory().markDirty();
-        player.networkHandler.sendPacket(new InventoryS2CPacket(
-                player.currentScreenHandler.syncId,
+    private void markInventoryDirty(ServerPlayer player) {
+        player.getInventory().setChanged();
+        player.connection.send(new ClientboundContainerSetContentPacket(
+                player.containerMenu.containerId,
                 0,
-                player.currentScreenHandler.getStacks(),
-                player.currentScreenHandler.getCursorStack()
+                player.containerMenu.getItems(),
+                player.containerMenu.getCarried()
         ));
     }
 }

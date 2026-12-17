@@ -2,15 +2,15 @@ package net.shirojr.titanfabric.recipe.custom;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.SmithingRecipe;
-import net.minecraft.recipe.input.SmithingRecipeInput;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.world.World;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricRecipeSerializers;
 
 import java.util.stream.Stream;
@@ -27,22 +27,22 @@ public class ItemUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public boolean matches(SmithingRecipeInput input, World world) {
-        return input.template().isEmpty() && testBase(input.base()) && testAddition(input.addition());
+    public boolean matches(SmithingRecipeInput input, Level world) {
+        return input.template().isEmpty() && isBaseIngredient(input.base()) && isAdditionIngredient(input.addition());
     }
 
     @Override
-    public ItemStack craft(SmithingRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
-        if (!input.template().isEmpty() || !testBase(input.base()) || !testAddition(input.addition())) {
+    public ItemStack craft(SmithingRecipeInput input, HolderLookup.Provider lookup) {
+        if (!input.template().isEmpty() || !isBaseIngredient(input.base()) || !isAdditionIngredient(input.addition())) {
             return ItemStack.EMPTY;
         }
-        ItemStack output = input.base().copyComponentsToNewStack(this.result.getItem(), this.result.getCount());
-        output.applyUnvalidatedChanges(this.result.getComponentChanges());
+        ItemStack output = input.base().transmuteCopy(this.result.getItem(), this.result.getCount());
+        output.applyComponents(this.result.getComponentsPatch());
         return output;
     }
 
     @Override
-    public ItemStack getResult(RegistryWrapper.WrapperLookup registriesLookup) {
+    public ItemStack getResultItem(HolderLookup.Provider registriesLookup) {
         return this.result;
     }
 
@@ -52,35 +52,35 @@ public class ItemUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public boolean testTemplate(ItemStack stack) {
+    public boolean isTemplateIngredient(ItemStack stack) {
         return stack.isEmpty();
     }
 
     @Override
-    public boolean testBase(ItemStack stack) {
+    public boolean isBaseIngredient(ItemStack stack) {
         return this.base.test(stack);
     }
 
     @Override
-    public boolean testAddition(ItemStack stack) {
+    public boolean isAdditionIngredient(ItemStack stack) {
         return this.addition.test(stack);
     }
 
     @Override
-    public boolean isEmpty() {
+    public boolean isIncomplete() {
         return Stream.of(this.base, this.addition).anyMatch(Ingredient::isEmpty);
     }
 
     public static class Serializer implements RecipeSerializer<ItemUpgradeRecipe> {
         private static final MapCodec<ItemUpgradeRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                                Ingredient.ALLOW_EMPTY_CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
-                                Ingredient.ALLOW_EMPTY_CODEC.fieldOf("addition").forGetter(recipe -> recipe.addition),
-                                ItemStack.VALIDATED_CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
+                                Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
+                                Ingredient.CODEC.fieldOf("addition").forGetter(recipe -> recipe.addition),
+                                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
                         )
                         .apply(instance, ItemUpgradeRecipe::new)
         );
-        public static final PacketCodec<RegistryByteBuf, ItemUpgradeRecipe> PACKET_CODEC = PacketCodec.ofStatic(
+        public static final StreamCodec<RegistryFriendlyByteBuf, ItemUpgradeRecipe> PACKET_CODEC = StreamCodec.of(
                 ItemUpgradeRecipe.Serializer::write, ItemUpgradeRecipe.Serializer::read
         );
 
@@ -90,21 +90,21 @@ public class ItemUpgradeRecipe implements SmithingRecipe {
         }
 
         @Override
-        public PacketCodec<RegistryByteBuf, ItemUpgradeRecipe> packetCodec() {
+        public StreamCodec<RegistryFriendlyByteBuf, ItemUpgradeRecipe> streamCodec() {
             return PACKET_CODEC;
         }
 
-        private static ItemUpgradeRecipe read(RegistryByteBuf buf) {
-            Ingredient base = Ingredient.PACKET_CODEC.decode(buf);
-            Ingredient addition = Ingredient.PACKET_CODEC.decode(buf);
-            ItemStack result = ItemStack.PACKET_CODEC.decode(buf);
+        private static ItemUpgradeRecipe read(RegistryFriendlyByteBuf buf) {
+            Ingredient base = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
+            Ingredient addition = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
+            ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
             return new ItemUpgradeRecipe(base, addition, result);
         }
 
-        private static void write(RegistryByteBuf buf, ItemUpgradeRecipe recipe) {
-            Ingredient.PACKET_CODEC.encode(buf, recipe.base);
-            Ingredient.PACKET_CODEC.encode(buf, recipe.addition);
-            ItemStack.PACKET_CODEC.encode(buf, recipe.result);
+        private static void write(RegistryFriendlyByteBuf buf, ItemUpgradeRecipe recipe) {
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.base);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.addition);
+            ItemStack.STREAM_CODEC.encode(buf, recipe.result);
         }
     }
 }

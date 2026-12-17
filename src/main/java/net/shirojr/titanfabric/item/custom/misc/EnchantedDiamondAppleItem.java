@@ -1,62 +1,61 @@
 package net.shirojr.titanfabric.item.custom.misc;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
-
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 
 public class EnchantedDiamondAppleItem extends DiamondAppleItem {
     private static final int REGENERATION_DURATION = 200;
 
-    public EnchantedDiamondAppleItem(Settings settings) {
+    public EnchantedDiamondAppleItem(Properties settings) {
         super(settings, 0, 1800);
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
+    public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
         consumeFood(world, user, stack);
 
-        int useIndex = Math.min(2, stack.getDamage());
-        if (!world.isClient()) {
+        int useIndex = Math.min(2, stack.getDamageValue());
+        if (!world.isClientSide()) {
             applyDiamondAbsorption(user, getAmplifierForUse(useIndex), getDurationForUse(useIndex));
-            user.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, REGENERATION_DURATION, 2));
+            user.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REGENERATION_DURATION, 2));
         }
 
-        if (user instanceof PlayerEntity player && player.getAbilities().creativeMode) {
+        if (user instanceof Player player && player.getAbilities().instabuild) {
             return stack;
         }
 
-        int newDamage = stack.getDamage() + 1;
+        int newDamage = stack.getDamageValue() + 1;
         if (newDamage >= stack.getMaxDamage()) {
             return ItemStack.EMPTY;
         }
 
-        stack.setDamage(newDamage);
+        stack.setDamageValue(newDamage);
         return stack;
     }
 
     @Override
-    public boolean hasGlint(ItemStack stack) {
+    public boolean isFoil(ItemStack stack) {
         return true;
     }
 
     @Override
-    public int getItemBarColor(ItemStack stack) {
+    public int getBarColor(ItemStack stack) {
         return 0x4ACBFF;
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        super.appendTooltip(stack, context, tooltip, type);
-        int remainingUses = Math.max(0, stack.getMaxDamage() - stack.getDamage());
-        tooltip.add(Text.translatable("tooltip.titanfabric.enchanted_diamond_apple.uses", remainingUses).formatted(Formatting.GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, tooltip, type);
+        int remainingUses = Math.max(0, stack.getMaxDamage() - stack.getDamageValue());
+        tooltip.add(Component.translatable("tooltip.titanfabric.enchanted_diamond_apple.uses", remainingUses).withStyle(ChatFormatting.GRAY));
     }
 
     private static int getAmplifierForUse(int useIndex) {

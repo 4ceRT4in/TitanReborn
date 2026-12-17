@@ -7,17 +7,17 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.shirojr.titanfabric.cca.component.ExtendedInventoryComponent;
 import net.shirojr.titanfabric.network.packet.ExtendedInventoryOpenPacket;
 import net.shirojr.titanfabric.screen.handler.ExtendedInventoryScreenHandler;
@@ -25,51 +25,51 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-import static net.minecraft.server.command.CommandManager.argument;
-import static net.minecraft.server.command.CommandManager.literal;
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
 
 public class ExtendedInventoryCommands implements CommandRegistrationCallback {
     private static final SimpleCommandExceptionType NOT_ELIGIBLE =
-            new SimpleCommandExceptionType(Text.literal("Target doesn't hold Extended Inventories"));
+            new SimpleCommandExceptionType(Component.literal("Target doesn't hold Extended Inventories"));
     private static final SimpleCommandExceptionType NOT_A_VIEWER =
-            new SimpleCommandExceptionType(Text.literal("Command User can't view Screens"));
+            new SimpleCommandExceptionType(Component.literal("Command User can't view Screens"));
 
     @Override
-    public void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess, CommandManager.RegistrationEnvironment registrationEnvironment) {
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandRegistryAccess, Commands.CommandSelection registrationEnvironment) {
         dispatcher.register(literal("saveinventory")
                 .executes(ExtendedInventoryCommands::viewSelf)
                 .then(literal("target")
-                        .requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(2))
-                        .then(argument("entity", EntityArgumentType.entity())
+                        .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
+                        .then(argument("entity", EntityArgument.entity())
                                 .executes(ExtendedInventoryCommands::viewOther)
                         )
                 )
                 .then(literal("global")
-                        .requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(2))
+                        .requires(serverCommandSource -> serverCommandSource.hasPermission(2))
                         .executes(ExtendedInventoryCommands::viewGlobal)
                 )
         );
     }
 
-    private static int viewGlobal(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-        ServerPlayerEntity player = context.getSource().getPlayer();
+    private static int viewGlobal(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayer();
         if (player == null) {
             throw NOT_A_VIEWER.create();
         }
         return view(player, null);
     }
 
-    private static int viewSelf(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-        ServerPlayerEntity player = context.getSource().getPlayer();
+    private static int viewSelf(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayer();
         if (player == null) {
             throw NOT_ELIGIBLE.create();
         }
         return view(player, player);
     }
 
-    private static int viewOther(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
-        ServerPlayerEntity player = context.getSource().getPlayer();
-        Entity entity = EntityArgumentType.getEntity(context, "entity");
+    private static int viewOther(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayer();
+        Entity entity = EntityArgument.getEntity(context, "entity");
 
         if (player == null) {
             throw NOT_A_VIEWER.create();
@@ -80,27 +80,27 @@ public class ExtendedInventoryCommands implements CommandRegistrationCallback {
         return view(player, target);
     }
 
-    private static int view(ServerPlayerEntity opener, @Nullable LivingEntity target) {
+    private static int view(ServerPlayer opener, @Nullable LivingEntity target) {
         ExtendedInventoryComponent inventoryComponent;
         if (target == null) {
-            inventoryComponent = ExtendedInventoryComponent.getGlobal(opener.getServerWorld());
+            inventoryComponent = ExtendedInventoryComponent.getGlobal(opener.serverLevel());
         } else {
             inventoryComponent = ExtendedInventoryComponent.getTeamOrEntity(target);
         }
 
-        opener.openHandledScreen(new ExtendedScreenHandlerFactory<ExtendedInventoryOpenPacket>() {
+        opener.openMenu(new ExtendedScreenHandlerFactory<ExtendedInventoryOpenPacket>() {
             @Override
-            public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+            public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
                 return new ExtendedInventoryScreenHandler(syncId, playerInventory, inventoryComponent);
             }
 
             @Override
-            public Text getDisplayName() {
+            public Component getDisplayName() {
                 return inventoryComponent.getHeaderText();
             }
 
             @Override
-            public ExtendedInventoryOpenPacket getScreenOpeningData(ServerPlayerEntity serverPlayerEntity) {
+            public ExtendedInventoryOpenPacket getScreenOpeningData(ServerPlayer serverPlayerEntity) {
                 return new ExtendedInventoryOpenPacket(opener.getId(), Optional.ofNullable(target).map(Entity::getId));
             }
         });

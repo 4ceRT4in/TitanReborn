@@ -2,15 +2,15 @@ package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.random.Random;
 import net.shirojr.titanfabric.util.items.FireEnchantmentBanHelper;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.shirojr.titanfabric.util.effects.OverpoweredEnchantmentsHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,7 +27,7 @@ public abstract class EnchantmentHelperMixin {
             at = @At("RETURN")
     )
     private static void titanfabric$capGeneratedEnchantments(
-            Random random, ItemStack stack, int level, Stream<RegistryEntry<Enchantment>> possibleEnchantments,
+            RandomSource random, ItemStack stack, int level, Stream<Holder<Enchantment>> possibleEnchantments,
             CallbackInfoReturnable<ItemStack> cir
     ) {
         OverpoweredEnchantmentsHelper.capGeneratedLevels(cir.getReturnValue());
@@ -41,7 +41,7 @@ public abstract class EnchantmentHelperMixin {
             )
     )
     private static void titanfabric$removeFireEnchantmentDamageEffects(
-            ServerWorld world,
+            ServerLevel world,
             Entity target,
             DamageSource source,
             ItemStack stack,

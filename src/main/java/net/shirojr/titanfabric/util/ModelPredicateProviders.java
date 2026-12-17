@@ -2,14 +2,20 @@ package net.shirojr.titanfabric.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.item.ModelPredicateProviderRegistry;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.*;
-import net.minecraft.util.DyeColor;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.*;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.LingeringPotionItem;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.SplashPotionItem;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 import net.shirojr.titanfabric.init.TitanFabricStatusEffects;
@@ -84,19 +90,19 @@ public class ModelPredicateProviders {
     }
 
     private static void registerWeaponEffects(Item item) {
-        registerEffectProvider(item, Identifier.ofVanilla("effect"));
-        registerStrengthProvider(item, Identifier.ofVanilla("strength"));
+        registerEffectProvider(item, Identifier.withDefaultNamespace("effect"));
+        registerStrengthProvider(item, Identifier.withDefaultNamespace("strength"));
     }
 
     private static void registerThrowingProvider(Item item) {
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("throwing"),
+        ItemProperties.register(item, Identifier.withDefaultNamespace("throwing"),
                 (stack, world, entity, seed) -> entity != null
                         && entity.isUsingItem()
-                        && entity.getActiveItem() == stack ? 1.0f : 0.0f);
+                        && entity.getUseItem() == stack ? 1.0f : 0.0f);
     }
 
     private static void registerBasicInnateItemsProvider(Item item) {
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("effect"),
+        ItemProperties.register(item, Identifier.withDefaultNamespace("effect"),
                 (itemStack, clientWorld, livingEntity, seed) -> {
                     Optional<WeaponEffectData> effectData = WeaponEffectData.get(itemStack, INNATE_EFFECT);
                     if (effectData.isEmpty()) return 0;
@@ -116,19 +122,19 @@ public class ModelPredicateProviders {
     }
 
     private static void registerBowProviders(Item item) {
-        registerBowPull(item, Identifier.ofVanilla("pull"));
-        registerBowPulling(item, Identifier.ofVanilla("pulling"));
+        registerBowPull(item, Identifier.withDefaultNamespace("pull"));
+        registerBowPulling(item, Identifier.withDefaultNamespace("pulling"));
     }
 
     private static void registerLegendBowProviders() {
         registerBowProviders(TitanFabricItems.LEGEND_BOW);
-        registerLegendBowVersionProvider(Identifier.ofVanilla("handle"));
+        registerLegendBowVersionProvider(Identifier.withDefaultNamespace("handle"));
     }
 
     private static void registerLegendBowVersionProvider(Identifier identifier) {
-        ModelPredicateProviderRegistry.register(TitanFabricItems.LEGEND_BOW, identifier,
+        ItemProperties.register(TitanFabricItems.LEGEND_BOW, identifier,
                 (itemStack, clientWorld, livingEntity, seed) -> {
-                    if (!(livingEntity instanceof PlayerEntity player)) return 0.0f;
+                    if (!(livingEntity instanceof Player player)) return 0.0f;
                     if (!(itemStack.getItem() instanceof SelectableArrow)) return 0.0f;
                     ItemStack selectedArrowStack = SelectableArrow.getSelectedArrowStack(itemStack, player);
                     if (selectedArrowStack == null) return 0.0f;
@@ -152,7 +158,7 @@ public class ModelPredicateProviders {
     }
 
     private static void registerPotionBundle(Item item) {
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("filled"),
+        ItemProperties.register(item, Identifier.withDefaultNamespace("filled"),
                 (stack, world, entity, seed) -> {
                     if (stack.getItem() instanceof BackPackItem) {
                         var nbt = stack.get(TitanFabricDataComponents.BACKPACK_CONTENT);
@@ -169,13 +175,13 @@ public class ModelPredicateProviders {
     }
 
     private static void registerCrossBowCharge() {
-        ModelPredicateProviderRegistry.register(TitanFabricItems.TITAN_CROSSBOW, Identifier.ofVanilla("charged"),
+        ItemProperties.register(TitanFabricItems.TITAN_CROSSBOW, Identifier.withDefaultNamespace("charged"),
                 (itemStack, clientWorld, livingEntity, seed) -> {
                     if (!(itemStack.getItem() instanceof TitanCrossBowItem)) return 0.0f;
                     List<ItemStack> loadedProjectiles = TitanCrossBowItem.getLoadedProjectiles(itemStack);
                     if (loadedProjectiles.isEmpty()) return 0;
                     ItemStack firstProjectileStack = loadedProjectiles.get(0);
-                    if (firstProjectileStack.isOf(Items.SPECTRAL_ARROW)) return 0.1f;
+                    if (firstProjectileStack.is(Items.SPECTRAL_ARROW)) return 0.1f;
                     if (firstProjectileStack.getItem() instanceof PotionItem) return 0.2f;
                     return 1.0f;
                 });
@@ -183,7 +189,7 @@ public class ModelPredicateProviders {
 
     private static void registerEffectProvider(Item item, Identifier identifier) {
         if (item == null) return;
-        ModelPredicateProviderRegistry.register(item, identifier, (itemStack, clientWorld, livingEntity, seed) -> {
+        ItemProperties.register(item, identifier, (itemStack, clientWorld, livingEntity, seed) -> {
             Optional<WeaponEffectData> effectData = WeaponEffectData.get(itemStack, ADDITIONAL_EFFECT);
             if (effectData.isEmpty()) return 0.0f;
             if (effectData.get().weaponEffect() == null) return 0.0f;
@@ -200,21 +206,21 @@ public class ModelPredicateProviders {
     private static void registerColorItemProvider(Item item) {
         if (item == null) return;
         for (DyeColor colors : DyeColor.values()) {
-            ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla(colors.getName()),
+            ItemProperties.register(item, Identifier.withDefaultNamespace(colors.getName()),
                     (stack, world, entity, seed) ->
-                            stack.get(DataComponentTypes.BASE_COLOR) != null && Objects.requireNonNull(stack.get(DataComponentTypes.BASE_COLOR)).getName().equals(colors.getName()) ? 1.0F : 0.0F);
+                            stack.get(DataComponents.BASE_COLOR) != null && Objects.requireNonNull(stack.get(DataComponents.BASE_COLOR)).getName().equals(colors.getName()) ? 1.0F : 0.0F);
         }
     }
 
     private static void registerCustomPotionPredicate(Item item) {
         if (item == null) return;
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("frostburn"),
+        ItemProperties.register(item, Identifier.withDefaultNamespace("frostburn"),
                 (stack, world, entity, seed) -> {
                     if (stack.getItem() instanceof PotionItem || stack.getItem() instanceof SplashPotionItem || stack.getItem() instanceof LingeringPotionItem) {
-                        PotionContentsComponent contents = stack.get(DataComponentTypes.POTION_CONTENTS);
+                        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
                         if (contents != null) {
-                            for (StatusEffectInstance effect : contents.getEffects()) {
-                                if (effect.getEffectType() == TitanFabricStatusEffects.FROSTBURN) {
+                            for (MobEffectInstance effect : contents.getAllEffects()) {
+                                if (effect.getEffect() == TitanFabricStatusEffects.FROSTBURN) {
                                     return 1.0f;
                                 }
                             }
@@ -222,13 +228,13 @@ public class ModelPredicateProviders {
                     }
                     return 0.0f;
                 });
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("immunity"),
+        ItemProperties.register(item, Identifier.withDefaultNamespace("immunity"),
                 (stack, world, entity, seed) -> {
                     if (stack.getItem() instanceof PotionItem || stack.getItem() instanceof SplashPotionItem || stack.getItem() instanceof LingeringPotionItem) {
-                        PotionContentsComponent contents = stack.get(DataComponentTypes.POTION_CONTENTS);
+                        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
                         if (contents != null) {
-                            for (StatusEffectInstance effect : contents.getEffects()) {
-                                if (effect.getEffectType() == TitanFabricStatusEffects.IMMUNITY) {
+                            for (MobEffectInstance effect : contents.getAllEffects()) {
+                                if (effect.getEffect() == TitanFabricStatusEffects.IMMUNITY) {
                                     return 1.0f;
                                 }
                             }
@@ -236,13 +242,13 @@ public class ModelPredicateProviders {
                     }
                     return 0.0f;
                 });
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("indestructible"),
+        ItemProperties.register(item, Identifier.withDefaultNamespace("indestructible"),
                 (stack, world, entity, seed) -> {
                     if (stack.getItem() instanceof PotionItem || stack.getItem() instanceof SplashPotionItem || stack.getItem() instanceof LingeringPotionItem) {
-                        PotionContentsComponent contents = stack.get(DataComponentTypes.POTION_CONTENTS);
+                        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
                         if (contents != null) {
-                            for (StatusEffectInstance effect : contents.getEffects()) {
-                                if (effect.getEffectType() == TitanFabricStatusEffects.INDESTRUCTIBILITY) {
+                            for (MobEffectInstance effect : contents.getAllEffects()) {
+                                if (effect.getEffect() == TitanFabricStatusEffects.INDESTRUCTIBILITY) {
                                     return 1.0f;
                                 }
                             }
@@ -250,13 +256,13 @@ public class ModelPredicateProviders {
                     }
                     return 0.0f;
                 });
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("recovery"),
+        ItemProperties.register(item, Identifier.withDefaultNamespace("recovery"),
                 (stack, world, entity, seed) -> {
                     if (stack.getItem() instanceof PotionItem || stack.getItem() instanceof SplashPotionItem || stack.getItem() instanceof LingeringPotionItem) {
-                        PotionContentsComponent contents = stack.get(DataComponentTypes.POTION_CONTENTS);
+                        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
                         if (contents != null) {
-                            for (StatusEffectInstance effect : contents.getEffects()) {
-                                if (effect.getEffectType().value() instanceof RecoveryStatusEffect) {
+                            for (MobEffectInstance effect : contents.getAllEffects()) {
+                                if (effect.getEffect().value() instanceof RecoveryStatusEffect) {
                                     return 1.0f;
                                 }
                             }
@@ -267,7 +273,7 @@ public class ModelPredicateProviders {
     }
 
     private static void registerOverpoweredEnchantedBookPredicate(Item item) {
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("overpowered"),
+        ItemProperties.register(item, Identifier.withDefaultNamespace("overpowered"),
                 (stack, world, entity, seed) -> {
                     if (OverpoweredEnchantmentsHelper.isOverpoweredEnchantmentBook(stack)) {
                         return 1.0f;
@@ -278,17 +284,17 @@ public class ModelPredicateProviders {
 
     private static void registerStrengthProvider(Item item, Identifier identifier) {
         if (item == null) return;
-        ModelPredicateProviderRegistry.register(item, identifier,
+        ItemProperties.register(item, identifier,
                 (itemStack, clientWorld, livingEntity, seed) ->
                         EffectHelper.getEffectStrength(itemStack, ADDITIONAL_EFFECT) * 0.1f);
     }
 
     private static void registerBowPull(Item item, Identifier identifier) {
         if (item == null) return;
-        ModelPredicateProviderRegistry.register(item, identifier, (stack, world, entity, seed) -> {
-            if (stack == null || entity == null || entity.getActiveItem() != stack) return 0.0f;
-            float maxUseTime = stack.getMaxUseTime(entity);
-            float leftUseTime = entity.getItemUseTimeLeft();
+        ItemProperties.register(item, identifier, (stack, world, entity, seed) -> {
+            if (stack == null || entity == null || entity.getUseItem() != stack) return 0.0f;
+            float maxUseTime = stack.getUseDuration(entity);
+            float leftUseTime = entity.getUseItemRemainingTicks();
             return (maxUseTime - leftUseTime) / 20.0f;
             //return 0.65f;
         });
@@ -296,17 +302,17 @@ public class ModelPredicateProviders {
 
     private static void registerBowPulling(Item item, Identifier identifier) {
         if (item == null) return;
-        ModelPredicateProviderRegistry.register(item, identifier, (stack, world, entity, seed) -> {
+        ItemProperties.register(item, identifier, (stack, world, entity, seed) -> {
             if (stack == null || entity == null) return 0.0f;
             if (!entity.isUsingItem()) return 0.0f;
-            if (entity.getActiveItem() != stack) return 0.0f;
+            if (entity.getUseItem() != stack) return 0.0f;
             return 1.0f;
         });
     }
 
     private static void registerBowArrowCount(Item item) {
         if (item == null) return;
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("arrows"), (stack, world, entity, seed) -> {
+        ItemProperties.register(item, Identifier.withDefaultNamespace("arrows"), (stack, world, entity, seed) -> {
             if (stack == null || entity == null) return 0.0f;
             return MultiBowHelper.getArrowCount(entity) * 0.1f;
         });
@@ -314,9 +320,9 @@ public class ModelPredicateProviders {
 
     private static void registerShieldBlockingProvider(Item item) {
         if(item == null) return;
-        ModelPredicateProviderRegistry.register(item, Identifier.ofVanilla("blocking"), (stack, world, entity, seed) -> {
+        ItemProperties.register(item, Identifier.withDefaultNamespace("blocking"), (stack, world, entity, seed) -> {
             if (stack == null || entity == null) return 0.0f;
-            return entity.isUsingItem() && entity.getActiveItem() == stack ? 1.0f : 0.0f;
+            return entity.isUsingItem() && entity.getUseItem() == stack ? 1.0f : 0.0f;
         });
     }
 }

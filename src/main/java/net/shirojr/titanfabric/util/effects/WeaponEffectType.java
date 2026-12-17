@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.util.effects;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 public enum WeaponEffectType {
     INNATE_EFFECT("innate_effect_type"),
@@ -28,8 +28,8 @@ public enum WeaponEffectType {
     }
 
     public static final Codec<WeaponEffectType> CODEC = Codec.STRING.xmap(WeaponEffectType::getType, WeaponEffectType::getNbtKey);
-    public static final PacketCodec<RegistryByteBuf, WeaponEffectType> PACKET_CODEC = PacketCodec.tuple(
-            PacketCodecs.STRING, WeaponEffectType::getNbtKey,
+    public static final StreamCodec<RegistryFriendlyByteBuf, WeaponEffectType> PACKET_CODEC = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, WeaponEffectType::getNbtKey,
             WeaponEffectType::getType
     );
 

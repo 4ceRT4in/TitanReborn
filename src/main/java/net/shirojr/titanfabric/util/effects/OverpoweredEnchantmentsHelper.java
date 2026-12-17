@@ -1,35 +1,34 @@
 package net.shirojr.titanfabric.util.effects;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.ItemEnchantmentsComponent;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.item.EnchantedBookItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.entry.RegistryEntry;
-
 import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public class OverpoweredEnchantmentsHelper {
 
-    public static int getSupportedOverpoweredLevel(RegistryEntry<Enchantment> enchantment) {
+    public static int getSupportedOverpoweredLevel(Holder<Enchantment> enchantment) {
         int normalMaximum = getNormalMaximum(enchantment);
         return normalMaximum == Integer.MAX_VALUE ? -1 : normalMaximum + 1;
     }
 
-    public static boolean isSupportedOverpoweredCombination(RegistryEntry<Enchantment> enchantment, int inputLevel, int resultLevel) {
+    public static boolean isSupportedOverpoweredCombination(Holder<Enchantment> enchantment, int inputLevel, int resultLevel) {
         int supportedLevel = getSupportedOverpoweredLevel(enchantment);
         return supportedLevel == resultLevel && inputLevel == resultLevel - 1;
     }
 
-    public static int getNormalMaximum(RegistryEntry<Enchantment> enchantment) {
-        if (enchantment.matchesKey(Enchantments.SHARPNESS)
-                || enchantment.matchesKey(Enchantments.POWER)) {
+    public static int getNormalMaximum(Holder<Enchantment> enchantment) {
+        if (enchantment.is(Enchantments.SHARPNESS)
+                || enchantment.is(Enchantments.POWER)) {
             return 5;
         }
-        if (enchantment.matchesKey(Enchantments.PROTECTION)) {
+        if (enchantment.is(Enchantments.PROTECTION)) {
             return 4;
         }
         return Integer.MAX_VALUE;
@@ -37,19 +36,19 @@ public class OverpoweredEnchantmentsHelper {
 
     /** Caps every non-anvil generation path to the ordinary vanilla maximum. */
     public static ItemStack capGeneratedLevels(ItemStack stack) {
-        ItemEnchantmentsComponent enchantments = EnchantmentHelper.getEnchantments(stack);
+        ItemEnchantments enchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack);
         if (enchantments.isEmpty()) return stack;
 
-        ItemEnchantmentsComponent.Builder builder = new ItemEnchantmentsComponent.Builder(enchantments);
+        ItemEnchantments.Mutable builder = new ItemEnchantments.Mutable(enchantments);
         boolean changed = false;
-        for (RegistryEntry<Enchantment> entry : enchantments.getEnchantments()) {
+        for (Holder<Enchantment> entry : enchantments.keySet()) {
             int level = enchantments.getLevel(entry);
             int maximum = getNormalMaximum(entry);
             if (level <= maximum) continue;
             builder.set(entry, maximum);
             changed = true;
         }
-        if (changed) EnchantmentHelper.set(stack, builder.build());
+        if (changed) EnchantmentHelper.setEnchantments(stack, builder.toImmutable());
         return stack;
     }
 
@@ -59,11 +58,11 @@ public class OverpoweredEnchantmentsHelper {
      * still be renamed or repaired without losing the enchantment.
      */
     public static boolean isValidNetheriteAnvilCombination(ItemStack base, ItemStack sacrifice, ItemStack result) {
-        ItemEnchantmentsComponent resultEnchantments = getEffectiveEnchantments(result);
-        ItemEnchantmentsComponent baseEnchantments = getEffectiveEnchantments(base);
-        ItemEnchantmentsComponent sacrificeEnchantments = getEffectiveEnchantments(sacrifice);
+        ItemEnchantments resultEnchantments = getEffectiveEnchantments(result);
+        ItemEnchantments baseEnchantments = getEffectiveEnchantments(base);
+        ItemEnchantments sacrificeEnchantments = getEffectiveEnchantments(sacrifice);
 
-        for (RegistryEntry<Enchantment> entry : resultEnchantments.getEnchantments()) {
+        for (Holder<Enchantment> entry : resultEnchantments.keySet()) {
             int normalMaximum = getNormalMaximum(entry);
             int resultLevel = resultEnchantments.getLevel(entry);
             if (normalMaximum == Integer.MAX_VALUE || resultLevel <= normalMaximum) continue;
@@ -82,22 +81,22 @@ public class OverpoweredEnchantmentsHelper {
         return true;
     }
 
-    private static ItemEnchantmentsComponent getEffectiveEnchantments(ItemStack stack) {
+    private static ItemEnchantments getEffectiveEnchantments(ItemStack stack) {
         if (stack.getItem() instanceof EnchantedBookItem) {
-            ItemEnchantmentsComponent storedEnchantments = stack.get(DataComponentTypes.STORED_ENCHANTMENTS);
-            return storedEnchantments == null ? ItemEnchantmentsComponent.DEFAULT : storedEnchantments;
+            ItemEnchantments storedEnchantments = stack.get(DataComponents.STORED_ENCHANTMENTS);
+            return storedEnchantments == null ? ItemEnchantments.EMPTY : storedEnchantments;
         }
-        return EnchantmentHelper.getEnchantments(stack);
+        return EnchantmentHelper.getEnchantmentsForCrafting(stack);
     }
 
     public static boolean isOverpowered(ItemStack stack) {
-        if (stack.hasEnchantments()) {
-            ItemEnchantmentsComponent enchantments = stack.getEnchantments();
-            for (RegistryEntry<Enchantment> enchantmentEntry : enchantments.getEnchantments()) {
-                Optional<RegistryKey<Enchantment>> keyOptional = enchantmentEntry.getKey();
+        if (stack.isEnchanted()) {
+            ItemEnchantments enchantments = stack.getEnchantments();
+            for (Holder<Enchantment> enchantmentEntry : enchantments.keySet()) {
+                Optional<ResourceKey<Enchantment>> keyOptional = enchantmentEntry.unwrapKey();
                 if (keyOptional.isEmpty()) continue;
 
-                RegistryKey<Enchantment> key = keyOptional.get();
+                ResourceKey<Enchantment> key = keyOptional.get();
                 int level = enchantments.getLevel(enchantmentEntry);
 
                 if ((key.equals(Enchantments.SHARPNESS) && level >= 6)
@@ -112,13 +111,13 @@ public class OverpoweredEnchantmentsHelper {
 
     public static boolean isOverpoweredEnchantmentBook(ItemStack stack) {
         if (stack.getItem() instanceof EnchantedBookItem) {
-            ItemEnchantmentsComponent storedEnchantments = stack.get(DataComponentTypes.STORED_ENCHANTMENTS);
+            ItemEnchantments storedEnchantments = stack.get(DataComponents.STORED_ENCHANTMENTS);
             if (storedEnchantments != null) {
-                for (RegistryEntry<Enchantment> enchantmentEntry : storedEnchantments.getEnchantments()) {
-                    Optional<RegistryKey<Enchantment>> keyOptional = enchantmentEntry.getKey();
+                for (Holder<Enchantment> enchantmentEntry : storedEnchantments.keySet()) {
+                    Optional<ResourceKey<Enchantment>> keyOptional = enchantmentEntry.unwrapKey();
                     if (keyOptional.isEmpty()) continue;
 
-                    RegistryKey<Enchantment> key = keyOptional.get();
+                    ResourceKey<Enchantment> key = keyOptional.get();
                     int level = storedEnchantments.getLevel(enchantmentEntry);
 
                     if ((key.equals(Enchantments.SHARPNESS) && level >= 6)

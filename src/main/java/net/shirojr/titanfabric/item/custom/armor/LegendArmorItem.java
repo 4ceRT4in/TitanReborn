@@ -1,18 +1,18 @@
 package net.shirojr.titanfabric.item.custom.armor;
 
 import com.google.common.base.Suppliers;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.AttributeModifierSlot;
-import net.minecraft.component.type.AttributeModifiersComponent;
-import net.minecraft.component.type.UnbreakableComponent;
-import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Unbreakable;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.init.TitanFabricArmorMaterials;
 import net.shirojr.titanfabric.util.items.Anvilable;
@@ -22,23 +22,23 @@ import java.util.function.Supplier;
 
 public class LegendArmorItem extends ArmorItem implements Anvilable {
     private final float extraHealth;
-    private final Supplier<AttributeModifiersComponent> attributeModifiers;
+    private final Supplier<ItemAttributeModifiers> attributeModifiers;
 
-    public LegendArmorItem(Type type, Settings settings, float extraHealth) {
+    public LegendArmorItem(Type type, Properties settings, float extraHealth) {
         super(TitanFabricArmorMaterials.LEGEND.getRegistryEntry(), type,
-                settings.maxDamage(TitanFabricArmorMaterials.LEGEND.getDurability(type))
-                        .component(DataComponentTypes.UNBREAKABLE, new UnbreakableComponent(true))
+                settings.durability(TitanFabricArmorMaterials.LEGEND.getDurability(type))
+                        .component(DataComponents.UNBREAKABLE, new Unbreakable(true))
         );
         this.extraHealth = extraHealth;
 
         this.attributeModifiers = Suppliers.memoize(() -> {
-            Identifier identifier = TitanFabric.getId("armor." + getSlotType().getName());
-            AttributeModifiersComponent.Builder builder = AttributeModifiersComponent.builder();
-            AttributeModifierSlot slot = AttributeModifierSlot.forEquipmentSlot(this.getSlotType());
+            Identifier identifier = TitanFabric.getId("armor." + getEquipmentSlot().getName());
+            ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
+            EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(this.getEquipmentSlot());
 
-            builder.add(EntityAttributes.GENERIC_MAX_HEALTH, new EntityAttributeModifier(identifier, this.getExtraValue(), EntityAttributeModifier.Operation.ADD_VALUE), slot);
-            builder.add(EntityAttributes.GENERIC_ARMOR, new EntityAttributeModifier(identifier, this.getProtection(), EntityAttributeModifier.Operation.ADD_VALUE), slot);
-            builder.add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, new EntityAttributeModifier(identifier, this.getToughness(), EntityAttributeModifier.Operation.ADD_VALUE), slot);
+            builder.add(Attributes.MAX_HEALTH, new AttributeModifier(identifier, this.getExtraValue(), AttributeModifier.Operation.ADD_VALUE), slot);
+            builder.add(Attributes.ARMOR, new AttributeModifier(identifier, this.getDefense(), AttributeModifier.Operation.ADD_VALUE), slot);
+            builder.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(identifier, this.getToughness(), AttributeModifier.Operation.ADD_VALUE), slot);
             return builder.build();
         });
     }
@@ -53,13 +53,13 @@ public class LegendArmorItem extends ArmorItem implements Anvilable {
     }
 
     @Override
-    public AttributeModifiersComponent getAttributeModifiers() {
+    public ItemAttributeModifiers getDefaultAttributeModifiers() {
         return this.attributeModifiers.get();
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        tooltip.add(Text.translatable("tooltip.titanfabric.legendArmorHealth", this.getExtraValue()).formatted(Formatting.DARK_PURPLE));
-        super.appendTooltip(stack, context, tooltip, type);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+        tooltip.add(Component.translatable("tooltip.titanfabric.legendArmorHealth", this.getExtraValue()).withStyle(ChatFormatting.DARK_PURPLE));
+        super.appendHoverText(stack, context, tooltip, type);
     }
 }

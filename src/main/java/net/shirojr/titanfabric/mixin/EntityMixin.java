@@ -1,16 +1,16 @@
 package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.Fluids;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.world.World;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.shirojr.titanfabric.access.EntityAccessor;
 import net.shirojr.titanfabric.util.items.ArmorHelper;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,8 +25,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class EntityMixin implements EntityAccessor {
 
     @Unique
-    private static final TrackedData<Boolean> TITANFABRIC_SOUL_BURNING =
-            DataTracker.registerData(Entity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> TITANFABRIC_SOUL_BURNING =
+            SynchedEntityData.defineId(Entity.class, EntityDataSerializers.BOOLEAN);
 
     @ModifyArg(
             method = "<init>",
@@ -36,19 +36,19 @@ public class EntityMixin implements EntityAccessor {
             ),
             index = 0
     )
-    private DataTracker.Builder titanfabric$trackSoulBurning(DataTracker.Builder builder) {
-        builder.add(TITANFABRIC_SOUL_BURNING, false);
+    private SynchedEntityData.Builder titanfabric$trackSoulBurning(SynchedEntityData.Builder builder) {
+        builder.define(TITANFABRIC_SOUL_BURNING, false);
         return builder;
     }
 
     @Override
     public boolean titanfabric$isSoulBurning() {
-        return ((Entity) (Object) this).getDataTracker().get(TITANFABRIC_SOUL_BURNING);
+        return ((Entity) (Object) this).getEntityData().get(TITANFABRIC_SOUL_BURNING);
     }
 
     @Override
     public void titanfabric$setSoulBurning(boolean value) {
-        ((Entity) (Object) this).getDataTracker().set(TITANFABRIC_SOUL_BURNING, value);
+        ((Entity) (Object) this).getEntityData().set(TITANFABRIC_SOUL_BURNING, value);
     }
 
     @ModifyArg(
@@ -66,9 +66,9 @@ public class EntityMixin implements EntityAccessor {
     @Inject(method = "baseTick", at = @At("HEAD"))
     private void baseTick(CallbackInfo ci) {
         Entity self = (Entity) (Object) this;
-        if (self.getWorld().isClient()) return;
+        if (self.level().isClientSide()) return;
 
-        boolean touchingSoulFire = self.getWorld().getBlockState(self.getBlockPos()).isOf(Blocks.SOUL_FIRE);
+        boolean touchingSoulFire = self.level().getBlockState(self.blockPosition()).is(Blocks.SOUL_FIRE);
         if (touchingSoulFire) {
             titanfabric$setSoulBurning(true);
         } else if (!self.isOnFire()) {
@@ -87,9 +87,9 @@ public class EntityMixin implements EntityAccessor {
     @Inject(method = "updateMovementInFluid", at = @At("HEAD"))
     private void updateMovementInFluid(TagKey<Fluid> tag, double speed, CallbackInfoReturnable<Boolean> cir) {
         Entity entity = (Entity)(Object)this;
-        World world = entity.getWorld();
-        if (world.isClient()) return;
-        if (!(world.getFluidState(entity.getBlockPos()).getFluid() == Fluids.LAVA || world.getFluidState(entity.getBlockPos()).getFluid() == Fluids.FLOWING_LAVA)) return;
+        Level world = entity.level();
+        if (world.isClientSide()) return;
+        if (!(world.getFluidState(entity.blockPosition()).getType() == Fluids.LAVA || world.getFluidState(entity.blockPosition()).getType() == Fluids.FLOWING_LAVA)) return;
         titanfabric$setSoulBurning(false);
     }
 }

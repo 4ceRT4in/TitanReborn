@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.event.custom;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.cca.component.FrostburnComponent;
 import net.shirojr.titanfabric.item.custom.armor.LegendArmorItem;
 import net.shirojr.titanfabric.network.packet.ArmorDamageTiltFixPacket;
@@ -22,18 +22,18 @@ public class TitanFabricServerEntityEvents {
         }
 
         private void handleNetheriteArmor(LivingEntity user) {
-            if(!(user instanceof ServerPlayerEntity player)) return;
+            if(!(user instanceof ServerPlayer player)) return;
 
             int count = ArmorHelper.getNetheriteArmorCount(player);
             boolean full = (count == 4);
 
             if (full) {
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, -1, 0, false, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, -1, 0, false, false, true));
             } else {
-                StatusEffectInstance statusEffectInstance = player.getStatusEffect(StatusEffects.RESISTANCE);
+                MobEffectInstance statusEffectInstance = player.getEffect(MobEffects.DAMAGE_RESISTANCE);
                 if(statusEffectInstance == null) return;
                 if(statusEffectInstance.getDuration() <= -1) {
-                    player.removeStatusEffect(statusEffectInstance.getEffectType());
+                    player.removeEffect(statusEffectInstance.getEffect());
                 }
             }
         }
@@ -58,7 +58,7 @@ public class TitanFabricServerEntityEvents {
             if (currentHealth > (maxHealth - oldLegendArmorItem.getExtraValue())) {
                 user.setHealth(maxHealth - oldLegendArmorItem.getExtraValue());
             }
-            if (user instanceof ServerPlayerEntity player) {
+            if (user instanceof ServerPlayer player) {
                 new ArmorDamageTiltFixPacket(oldStack).sendPacket(player);
             }
         }

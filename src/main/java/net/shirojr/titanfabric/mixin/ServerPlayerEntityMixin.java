@@ -1,10 +1,10 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.effect.ImmunityEffect;
 import net.shirojr.titanfabric.item.custom.spear.TitanFabricSpearItem;
 import net.shirojr.titanfabric.item.custom.misc.ParachuteItem;
@@ -14,41 +14,41 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(ServerPlayerEntity.class)
+@Mixin(ServerPlayer.class)
 public abstract class ServerPlayerEntityMixin {
 
     @Inject(method = "dropSelectedItem", at = @At("HEAD"), cancellable = true)
     private void titanfabric$preventDroppingThrownSpear(boolean entireStack, CallbackInfoReturnable<Boolean> cir) {
-        ServerPlayerEntity player = (ServerPlayerEntity) (Object) this;
-        if (TitanFabricSpearItem.isThrowLocked(player, player.getMainHandStack())) {
+        ServerPlayer player = (ServerPlayer) (Object) this;
+        if (TitanFabricSpearItem.isThrowLocked(player, player.getMainHandItem())) {
             cir.setReturnValue(false);
         }
     }
 
     @Inject(method = "onHandledScreenClosed", at = @At("HEAD"))
     private void titanfabric$returnLockedSpearFromCursor(CallbackInfo ci) {
-        ServerPlayerEntity player = (ServerPlayerEntity) (Object) this;
-        ItemStack cursor = player.currentScreenHandler.getCursorStack();
+        ServerPlayer player = (ServerPlayer) (Object) this;
+        ItemStack cursor = player.containerMenu.getCarried();
         if (!TitanFabricSpearItem.isThrowLocked(player, cursor)) return;
 
-        int emptySlot = player.getInventory().getEmptySlot();
+        int emptySlot = player.getInventory().getFreeSlot();
         if (emptySlot == -1) return;
-        player.getInventory().setStack(emptySlot, cursor);
-        player.currentScreenHandler.setCursorStack(ItemStack.EMPTY);
+        player.getInventory().setItem(emptySlot, cursor);
+        player.containerMenu.setCarried(ItemStack.EMPTY);
     }
 
     @Inject(method = "onDeath", at = @At("HEAD"))
     private void titanfabric$onDeath(DamageSource source, CallbackInfo ci) {
-        ServerPlayerEntity player = (ServerPlayerEntity) (Object) this;
+        ServerPlayer player = (ServerPlayer) (Object) this;
         ImmunityEffect.resetImmunity(player);
     }
 
 
     @Inject(method = "damage", at = @At("HEAD"), cancellable = true)
     public void damage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        ServerPlayerEntity player = (ServerPlayerEntity) (Object) this;
+        ServerPlayer player = (ServerPlayer) (Object) this;
         if(ParachuteItem.isParachuteActivated(player)) {
-            if (source.isIn(DamageTypeTags.IS_FALL) || source.isOf(DamageTypes.FALL)) {
+            if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.FALL)) {
                 cir.setReturnValue(false);
             }
         }

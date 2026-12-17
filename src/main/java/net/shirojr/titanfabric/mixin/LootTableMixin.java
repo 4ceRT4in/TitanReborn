@@ -1,8 +1,8 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootTable;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.shirojr.titanfabric.util.items.FireEnchantmentBanHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,7 +16,7 @@ public abstract class LootTableMixin {
 
     @Inject(method = "processStacks", at = @At("RETURN"), cancellable = true)
     private static void titanfabric$sanitizeLootStacks(
-            ServerWorld world,
+            ServerLevel world,
             Consumer<ItemStack> consumer,
             CallbackInfoReturnable<Consumer<ItemStack>> cir
     ) {

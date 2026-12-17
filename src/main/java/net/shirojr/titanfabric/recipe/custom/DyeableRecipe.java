@@ -7,39 +7,38 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.DyedColorComponent;
-import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.item.DyeItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.recipe.*;
-import net.minecraft.recipe.book.CraftingRecipeCategory;
-import net.minecraft.recipe.input.CraftingRecipeInput;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.DyeColor;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.JsonHelper;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.world.World;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.init.TitanFabricRecipeSerializers;
 
 public class DyeableRecipe extends ShapelessRecipe {
-    public DyeableRecipe(String group, CraftingRecipeCategory category, ItemStack result, DefaultedList<Ingredient> ingredients) {
+    public DyeableRecipe(String group, CraftingBookCategory category, ItemStack result, NonNullList<Ingredient> ingredients) {
         super(group, category, result, ingredients);
     }
 
     @Override
-    public boolean matches(CraftingRecipeInput input, World world) {
+    public boolean matches(CraftingInput input, Level world) {
         ItemStack itemToDye = ItemStack.EMPTY;
         ItemStack dye = ItemStack.EMPTY;
 
-        for (int i = 0; i < input.getSize(); i++) {
-            ItemStack stack = input.getStackInSlot(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack stack = input.getItem(i);
             if (!stack.isEmpty()) {
                 if (stack.getItem() instanceof DyeItem) {
                     if (!dye.isEmpty()) return false;
@@ -53,16 +52,16 @@ public class DyeableRecipe extends ShapelessRecipe {
 
         if (itemToDye.isEmpty() || dye.isEmpty()) return false;
 
-        return itemToDye.getItem() == this.getResult(null).getItem();
+        return itemToDye.getItem() == this.getResultItem(null).getItem();
     }
 
     @Override
-    public ItemStack craft(CraftingRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider lookup) {
         ItemStack inputItem = ItemStack.EMPTY;
         ItemStack dye = ItemStack.EMPTY;
 
-        for (int i = 0; i < input.getSize(); i++) {
-            ItemStack stack = input.getStackInSlot(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack stack = input.getItem(i);
             if (!stack.isEmpty()) {
                 if (stack.getItem() instanceof DyeItem) {
                     dye = stack;
@@ -76,15 +75,15 @@ public class DyeableRecipe extends ShapelessRecipe {
             return ItemStack.EMPTY;
         }
 
-        ItemStack result = this.getResult(lookup).copy();
+        ItemStack result = this.getResultItem(lookup).copy();
         if(inputItem.get(TitanFabricDataComponents.BACKPACK_CONTENT) != null) {
             result.set(TitanFabricDataComponents.BACKPACK_CONTENT, inputItem.get(TitanFabricDataComponents.BACKPACK_CONTENT));
         }
 
-        result.set(DataComponentTypes.BASE_COLOR, inputItem.get(DataComponentTypes.BASE_COLOR));
+        result.set(DataComponents.BASE_COLOR, inputItem.get(DataComponents.BASE_COLOR));
 
-        DyeColor color = ((DyeItem) dye.getItem()).getColor();
-        result.set(DataComponentTypes.BASE_COLOR, color);
+        DyeColor color = ((DyeItem) dye.getItem()).getDyeColor();
+        result.set(DataComponents.BASE_COLOR, color);
 
         return result;
     }
@@ -95,24 +94,24 @@ public class DyeableRecipe extends ShapelessRecipe {
     }
 
     public static class Serializer implements RecipeSerializer<DyeableRecipe> {
-        public static final Serializer INSTANCE = new Serializer();
+        public static final net.shirojr.titanfabric.recipe.custom.DyeableRecipe.Serializer INSTANCE = new net.shirojr.titanfabric.recipe.custom.DyeableRecipe.Serializer();
 
         private static final MapCodec<DyeableRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
                         Codec.STRING.optionalFieldOf("group", "").forGetter(DyeableRecipe::getGroup),
-                        CraftingRecipeCategory.CODEC.fieldOf("category").orElse(CraftingRecipeCategory.MISC).forGetter(DyeableRecipe::getCategory),
-                        ItemStack.VALIDATED_CODEC.fieldOf("result").forGetter(r -> r.getResult(null)),
-                        Ingredient.DISALLOW_EMPTY_CODEC.listOf().fieldOf("ingredients").flatXmap(ingredients -> {
+                        CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(DyeableRecipe::category),
+                        ItemStack.STRICT_CODEC.fieldOf("result").forGetter(r -> r.getResultItem(null)),
+                        Ingredient.CODEC_NONEMPTY.listOf().fieldOf("ingredients").flatXmap(ingredients -> {
                             Ingredient[] filtered = ingredients.stream().filter(i -> !i.isEmpty()).toArray(Ingredient[]::new);
                             if (filtered.length != 2) {
                                 return DataResult.error(() -> "DyeableRecipe requires exactly 2 ingredients");
                             }
-                            return DataResult.success(DefaultedList.copyOf(Ingredient.EMPTY, filtered));
+                            return DataResult.success(NonNullList.of(Ingredient.EMPTY, filtered));
                         }, DataResult::success).forGetter(CraftingRecipe::getIngredients)
                 ).apply(instance, DyeableRecipe::new)
         );
 
-        public static final PacketCodec<RegistryByteBuf, DyeableRecipe> PACKET_CODEC = PacketCodec.ofStatic(Serializer::write, Serializer::read);
+        public static final StreamCodec<RegistryFriendlyByteBuf, DyeableRecipe> PACKET_CODEC = StreamCodec.of(net.shirojr.titanfabric.recipe.custom.DyeableRecipe.Serializer::write, net.shirojr.titanfabric.recipe.custom.DyeableRecipe.Serializer::read);
 
         @Override
         public MapCodec<DyeableRecipe> codec() {
@@ -120,30 +119,30 @@ public class DyeableRecipe extends ShapelessRecipe {
         }
 
         @Override
-        public PacketCodec<RegistryByteBuf, DyeableRecipe> packetCodec() {
+        public StreamCodec<RegistryFriendlyByteBuf, DyeableRecipe> streamCodec() {
             return PACKET_CODEC;
         }
 
-        private static DyeableRecipe read(RegistryByteBuf buf) {
-            String group = buf.readString();
-            CraftingRecipeCategory category = buf.readEnumConstant(CraftingRecipeCategory.class);
+        private static DyeableRecipe read(RegistryFriendlyByteBuf buf) {
+            String group = buf.readUtf();
+            CraftingBookCategory category = buf.readEnum(CraftingBookCategory.class);
             int size = buf.readVarInt();
-            DefaultedList<Ingredient> ingredients = DefaultedList.ofSize(size, Ingredient.EMPTY);
+            NonNullList<Ingredient> ingredients = NonNullList.withSize(size, Ingredient.EMPTY);
             for (int i = 0; i < size; i++) {
-                ingredients.set(i, Ingredient.PACKET_CODEC.decode(buf));
+                ingredients.set(i, Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
             }
-            ItemStack result = ItemStack.PACKET_CODEC.decode(buf);
+            ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
             return new DyeableRecipe(group, category, result, ingredients);
         }
 
-        private static void write(RegistryByteBuf buf, DyeableRecipe recipe) {
-            buf.writeString(recipe.getGroup());
-            buf.writeEnumConstant(recipe.getCategory());
+        private static void write(RegistryFriendlyByteBuf buf, DyeableRecipe recipe) {
+            buf.writeUtf(recipe.getGroup());
+            buf.writeEnum(recipe.category());
             buf.writeVarInt(recipe.getIngredients().size());
             for (Ingredient ingredient : recipe.getIngredients()) {
-                Ingredient.PACKET_CODEC.encode(buf, ingredient);
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ingredient);
             }
-            ItemStack.PACKET_CODEC.encode(buf, recipe.getResult(null));
+            ItemStack.STREAM_CODEC.encode(buf, recipe.getResultItem(null));
         }
     }
 

@@ -1,23 +1,23 @@
 package net.shirojr.titanfabric.item.custom.misc;
 
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.block.Blocks;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipData;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Rarity;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.shirojr.titanfabric.color.TitanFabricDyeProviders;
 import net.shirojr.titanfabric.data.BackPackPreviewData;
 import net.shirojr.titanfabric.data.BackPackContent;
@@ -32,7 +32,7 @@ import java.util.Optional;
 public class BackPackItem extends Item {
     private final BackPackItem.Type backpackType;
 
-    public BackPackItem(Settings settings, Type backPackType) {
+    public BackPackItem(Properties settings, Type backPackType) {
         super(settings);
         this.backpackType = backPackType;
     }
@@ -42,35 +42,35 @@ public class BackPackItem extends Item {
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        if (hand.equals(Hand.MAIN_HAND)) {
-            openScreen(user, user.getStackInHand(hand));
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        if (hand.equals(InteractionHand.MAIN_HAND)) {
+            openScreen(user, user.getItemInHand(hand));
         }
         return super.use(world, user, hand);
     }
 
-    public static void openScreen(PlayerEntity user, ItemStack backpackItemStack) {
-        World world = user.getWorld();
+    public static void openScreen(Player user, ItemStack backpackItemStack) {
+        Level world = user.level();
         if (!(backpackItemStack.getItem() instanceof BackPackItem backPackItem))
             return;
-        if (!world.isClient()) {
-            user.openHandledScreen(new ExtendedScreenHandlerFactory<>() {
+        if (!world.isClientSide()) {
+            user.openMenu(new ExtendedScreenHandlerFactory<>() {
 
                 @Override
-                public Object getScreenOpeningData(ServerPlayerEntity player) {
+                public Object getScreenOpeningData(ServerPlayer player) {
                     return backpackItemStack;
                 }
 
                 @Override
-                public Text getDisplayName() {
-                    if(backPackItem.getBackpackType() == Type.POTION) return Text.translatable("item.titanfabric.potion_bundle_screen");
-                    return Text.translatable(backpackItemStack.getItem().getTranslationKey());
+                public Component getDisplayName() {
+                    if(backPackItem.getBackpackType() == Type.POTION) return Component.translatable("item.titanfabric.potion_bundle_screen");
+                    return Component.translatable(backpackItemStack.getItem().getDescriptionId());
                 }
 
                 @Override
-                public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+                public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
                     Type backPackType = backPackItem.getBackpackType();
-                    Inventory inventory = getInventoryFromComponents(backpackItemStack, backPackType);
+                    Container inventory = getInventoryFromComponents(backpackItemStack, backPackType);
 
                     return new BackPackItemScreenHandler(syncId, playerInventory, inventory, backPackType, backpackItemStack);
                 }
@@ -78,26 +78,26 @@ public class BackPackItem extends Item {
         }
     }
 
-    public static Inventory getInventoryFromComponents(ItemStack itemStack, Type type) {
+    public static Container getInventoryFromComponents(ItemStack itemStack, Type type) {
         BackPackContent content = itemStack.get(TitanFabricDataComponents.BACKPACK_CONTENT);
 
-        Inventory inventory = new SimpleInventory(type.getSize());
+        Container inventory = new SimpleContainer(type.getSize());
 
         if (content == null) return inventory;
         for (int i = 0; i < Math.min(content.getItems().size(), type.getSize()); i++) {
             if(content.getItems().get(i).getItem() != TitanFabricItems.BACKPACK_BIG && content.getItems().get(i) != ItemStack.EMPTY && !content.getItems().get(i).getItem().equals(Blocks.AIR.asItem())) {
-                inventory.setStack(i, content.getItems().get(i));
+                inventory.setItem(i, content.getItems().get(i));
             }
         }
 
         return inventory;
     }
 
-    public static void writeComponentsFromInventory(ItemStack itemStack, Inventory inventory) {
+    public static void writeComponentsFromInventory(ItemStack itemStack, Container inventory) {
         List<ItemStack> items = new ArrayList<>();
         if(itemStack == null || itemStack.isEmpty() || itemStack.getItem() == Blocks.AIR.asItem()) return;
-        for (int i = 0; i < inventory.size(); i++) {
-            ItemStack stack = inventory.getStack(i);
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
             if (!stack.isEmpty() && stack != ItemStack.EMPTY && stack.getItem() != Blocks.AIR.asItem()) {
                 items.add(stack);
             } else {
@@ -110,13 +110,13 @@ public class BackPackItem extends Item {
 
 
     @Override
-    public boolean allowComponentsUpdateAnimation(PlayerEntity player, Hand hand, ItemStack oldStack, ItemStack newStack) {
+    public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
         return false;
     }
 
     @Override
-    public Optional<TooltipData> getTooltipData(ItemStack stack) {
-        if (stack.contains(DataComponentTypes.HIDE_TOOLTIP) || stack.contains(DataComponentTypes.HIDE_ADDITIONAL_TOOLTIP)) return Optional.empty();
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        if (stack.has(DataComponents.HIDE_TOOLTIP) || stack.has(DataComponents.HIDE_ADDITIONAL_TOOLTIP)) return Optional.empty();
         BackPackContent content = stack.get(TitanFabricDataComponents.BACKPACK_CONTENT);
         if (content == null || content.getItems().isEmpty()) return Optional.empty();
         List<ItemStack> previewStacks = new ArrayList<>();
@@ -135,8 +135,8 @@ public class BackPackItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
-        super.appendTooltip(stack, context, tooltip, type);
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, tooltip, type);
         TitanFabricDyeProviders.applyColorTooltip(tooltip, stack);
     }
 

@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.item.custom;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.ArrowItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.text.Text;
-import net.minecraft.world.World;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.entity.TitanFabricArrowEntity;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.util.LoggerUtil;
@@ -25,7 +25,7 @@ import java.util.List;
 
 public class TitanFabricArrowItem extends ArrowItem implements WeaponEffectCrafting, VariationHolder {
 
-    public TitanFabricArrowItem(Item.Settings settings) {
+    public TitanFabricArrowItem(Item.Properties settings) {
         super(settings);
     }
 
@@ -35,7 +35,7 @@ public class TitanFabricArrowItem extends ArrowItem implements WeaponEffectCraft
     }
 
     @Override
-    public Text getName(ItemStack stack) {
+    public Component getName(ItemStack stack) {
         var data = stack.get(TitanFabricDataComponents.WEAPON_EFFECTS);
         if (data == null) return super.getName(stack);
         WeaponEffect weaponEffect = null;
@@ -46,23 +46,23 @@ public class TitanFabricArrowItem extends ArrowItem implements WeaponEffectCraft
         }
         if (weaponEffect == null) return super.getName(stack);
         return switch (weaponEffect) {
-            case BLIND -> Text.translatable("item.titanfabric.blindness_arrow");
-            case FIRE -> Text.translatable("item.titanfabric.fire_arrow");
-            case POISON -> Text.translatable("item.titanfabric.poison_arrow");
-            case WEAK -> Text.translatable("item.titanfabric.weakness_arrow");
-            case WITHER -> Text.translatable("item.titanfabric.wither_arrow");
+            case BLIND -> Component.translatable("item.titanfabric.blindness_arrow");
+            case FIRE -> Component.translatable("item.titanfabric.fire_arrow");
+            case POISON -> Component.translatable("item.titanfabric.poison_arrow");
+            case WEAK -> Component.translatable("item.titanfabric.weakness_arrow");
+            case WITHER -> Component.translatable("item.titanfabric.wither_arrow");
             default -> {
                 LoggerUtil.devLogger("couldn't find weapon effect for arrow", true, null);
-                yield Text.translatable("item.titanfabric.arrow");
+                yield Component.translatable("item.titanfabric.arrow");
             }
         };
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
         HashSet<WeaponEffectData> data = stack.get(TitanFabricDataComponents.WEAPON_EFFECTS);
         if (data == null) {
-            super.appendTooltip(stack, context, tooltip, type);
+            super.appendHoverText(stack, context, tooltip, type);
             return;
         }
         WeaponEffect weaponEffect = null;
@@ -72,7 +72,7 @@ public class TitanFabricArrowItem extends ArrowItem implements WeaponEffectCraft
             break;
         }
         if (weaponEffect == null) {
-            super.appendTooltip(stack, context, tooltip, type);
+            super.appendHoverText(stack, context, tooltip, type);
             return;
         }
         String tooltipPrefix = "tooltip.titanfabric.";
@@ -83,12 +83,12 @@ public class TitanFabricArrowItem extends ArrowItem implements WeaponEffectCraft
             case WEAK -> tooltipPrefix = tooltipPrefix + "weaknessArrowEffect";
             case WITHER -> tooltipPrefix = tooltipPrefix + "witherArrowEffect";
         }
-        tooltip.add(Text.translatable(tooltipPrefix));
-        super.appendTooltip(stack, context, tooltip, type);
+        tooltip.add(Component.translatable(tooltipPrefix));
+        super.appendHoverText(stack, context, tooltip, type);
     }
 
     @Override
-    public PersistentProjectileEntity createArrow(World world, ItemStack stack, LivingEntity shooter, @Nullable ItemStack shotFrom) {
+    public AbstractArrow createArrow(Level world, ItemStack stack, LivingEntity shooter, @Nullable ItemStack shotFrom) {
         var comp = stack.get(TitanFabricDataComponents.WEAPON_EFFECTS);
         if(comp == null) return super.createArrow(world, stack, shooter, shotFrom);
         WeaponEffect weaponEffect = null;

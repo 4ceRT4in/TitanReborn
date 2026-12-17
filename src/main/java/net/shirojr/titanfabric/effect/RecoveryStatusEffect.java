@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.effect;
 
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectCategory;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.shirojr.titanfabric.util.effects.RecoveryProfile;
 
-public class RecoveryStatusEffect extends StatusEffect {
+public class RecoveryStatusEffect extends MobEffect {
     private final RecoveryProfile profile;
 
-    public RecoveryStatusEffect(StatusEffectCategory category, int color, RecoveryProfile profile) {
+    public RecoveryStatusEffect(MobEffectCategory category, int color, RecoveryProfile profile) {
         super(category, color);
         this.profile = profile;
     }

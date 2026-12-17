@@ -3,13 +3,12 @@ package net.shirojr.titanfabric.cca.component;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
-import net.minecraft.block.BlockState;
-import net.minecraft.command.argument.EnumArgumentType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.StringIdentifiable;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringRepresentableArgument;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.TitanFabricComponents;
 import net.shirojr.titanfabric.init.TitanFabricTags;
@@ -94,17 +93,17 @@ public interface FrostburnComponent extends Component, ServerTickingComponent {
 
     void sync();
 
-    enum Phase implements StringIdentifiable {
+    enum Phase implements StringRepresentable {
         INCREASE, DECREASE;
 
-        public static final Codec<Phase> CODEC = StringIdentifiable.createCodec(Phase::values);
+        public static final Codec<Phase> CODEC = StringRepresentable.fromEnum(Phase::values);
 
         @Override
-        public String asString() {
+        public String getSerializedName() {
             return this.name();
         }
 
-        public static class PhaseArgumentType extends EnumArgumentType<Phase> implements ArgumentType<Phase> {
+        public static class PhaseArgumentType extends StringRepresentableArgument<Phase> implements ArgumentType<Phase> {
             private PhaseArgumentType() {
                 super(Phase.CODEC, Phase::values);
             }
@@ -113,7 +112,7 @@ public interface FrostburnComponent extends Component, ServerTickingComponent {
                 return new PhaseArgumentType();
             }
 
-            public static Phase getPhase(CommandContext<ServerCommandSource> context, String id) {
+            public static Phase getPhase(CommandContext<CommandSourceStack> context, String id) {
                 return context.getArgument(id, Phase.class);
             }
         }

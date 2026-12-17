@@ -2,11 +2,10 @@ package net.shirojr.titanfabric.util.effects;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 
@@ -23,10 +22,10 @@ public record WeaponEffectData(WeaponEffectType type, WeaponEffect weaponEffect,
             Codec.INT.fieldOf("strength").forGetter(WeaponEffectData::strength)
     ).apply(instance, WeaponEffectData::new));
 
-    public static final PacketCodec<RegistryByteBuf, WeaponEffectData> PACKET_CODEC = PacketCodec.tuple(
+    public static final StreamCodec<RegistryFriendlyByteBuf, WeaponEffectData> PACKET_CODEC = StreamCodec.composite(
             WeaponEffectType.PACKET_CODEC, WeaponEffectData::type,
             WeaponEffect.PACKET_CODEC, WeaponEffectData::weaponEffect,
-            PacketCodecs.INTEGER, WeaponEffectData::strength,
+            ByteBufCodecs.INT, WeaponEffectData::strength,
             WeaponEffectData::new
     );
 
@@ -35,7 +34,7 @@ public record WeaponEffectData(WeaponEffectType type, WeaponEffect weaponEffect,
     public static final String EFFECTS_STRENGTH_NBT_KEY = "EffectStrength";
 
     public static Optional<WeaponEffectData> get(ItemStack stack, WeaponEffectType type) {
-        HashSet<WeaponEffectData> data = stack.contains(TitanFabricDataComponents.WEAPON_EFFECTS) ? stack.get(TitanFabricDataComponents.WEAPON_EFFECTS) : null;
+        HashSet<WeaponEffectData> data = stack.has(TitanFabricDataComponents.WEAPON_EFFECTS) ? stack.get(TitanFabricDataComponents.WEAPON_EFFECTS) : null;
         return get(data, type);
     }
 

@@ -1,9 +1,9 @@
 package net.shirojr.titanfabric.cca.implementation;
 
-import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.scores.Scoreboard;
 import net.shirojr.titanfabric.TitanFabricComponents;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,8 +21,8 @@ public class GlobalExtendedInventoryImpl extends AbstractExtendedInventoryCompon
     }
 
     @Override
-    public Text getHeaderText() {
-        return Text.literal("Global Inventory");
+    public Component getHeaderText() {
+        return Component.literal("Global Inventory");
     }
 
     @Override
@@ -48,7 +48,7 @@ public class GlobalExtendedInventoryImpl extends AbstractExtendedInventoryCompon
     }
 
     @Override
-    public boolean shouldSyncWith(ServerPlayerEntity player) {
+    public boolean shouldSyncWith(ServerPlayer player) {
         return super.shouldSyncWith(player);
     }
 }

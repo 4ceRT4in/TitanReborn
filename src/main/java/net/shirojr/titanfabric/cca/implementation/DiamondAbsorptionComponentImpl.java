@@ -1,11 +1,11 @@
 package net.shirojr.titanfabric.cca.implementation;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
 import net.shirojr.titanfabric.TitanFabricComponents;
 import net.shirojr.titanfabric.cca.component.DiamondAbsorptionComponent;
 import net.shirojr.titanfabric.init.TitanFabricStatusEffects;
@@ -80,7 +80,7 @@ public class DiamondAbsorptionComponentImpl implements DiamondAbsorptionComponen
 
     @Override
     public void serverTick() {
-        StatusEffectInstance effectInstance = provider.getStatusEffect(TitanFabricStatusEffects.DIAMOND_ABSORPTION);
+        MobEffectInstance effectInstance = provider.getEffect(TitanFabricStatusEffects.DIAMOND_ABSORPTION);
         float currentAbsorption = provider.getAbsorptionAmount();
 
         if (effectInstance != null) {
@@ -135,10 +135,10 @@ public class DiamondAbsorptionComponentImpl implements DiamondAbsorptionComponen
     }
 
     @Override
-    public void readFromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup wrapperLookup) {
+    public void readFromNbt(CompoundTag nbt, HolderLookup.Provider wrapperLookup) {
         if (!nbt.contains("diamond_absorption")) return;
 
-        NbtCompound data = nbt.getCompound("diamond_absorption");
+        CompoundTag data = nbt.getCompound("diamond_absorption");
         this.diamondAbsorptionAmount = data.getFloat("amount");
         this.effectAbsorptionAmount = data.getFloat("effect_amount");
         this.retainedAbsorptionCap = data.getFloat("retained_cap");
@@ -148,8 +148,8 @@ public class DiamondAbsorptionComponentImpl implements DiamondAbsorptionComponen
     }
 
     @Override
-    public void writeToNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup wrapperLookup) {
-        NbtCompound data = new NbtCompound();
+    public void writeToNbt(CompoundTag nbt, HolderLookup.Provider wrapperLookup) {
+        CompoundTag data = new CompoundTag();
         data.putFloat("amount", this.diamondAbsorptionAmount);
         data.putFloat("effect_amount", this.effectAbsorptionAmount);
         data.putFloat("retained_cap", this.retainedAbsorptionCap);
@@ -160,19 +160,19 @@ public class DiamondAbsorptionComponentImpl implements DiamondAbsorptionComponen
     }
 
     @Override
-    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
+    public void writeSyncPacket(RegistryFriendlyByteBuf buf, ServerPlayer recipient) {
         buf.writeFloat(this.diamondAbsorptionAmount);
         buf.writeFloat(this.effectAbsorptionAmount);
     }
 
     @Override
-    public void applySyncPacket(RegistryByteBuf buf) {
+    public void applySyncPacket(RegistryFriendlyByteBuf buf) {
         this.diamondAbsorptionAmount = buf.readFloat();
         this.effectAbsorptionAmount = buf.readFloat();
     }
 
     @Override
-    public boolean shouldSyncWith(ServerPlayerEntity player) {
+    public boolean shouldSyncWith(ServerPlayer player) {
         return player.equals(provider);
     }
 }

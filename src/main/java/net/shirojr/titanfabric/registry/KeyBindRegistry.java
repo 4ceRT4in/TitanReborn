@@ -1,13 +1,12 @@
 package net.shirojr.titanfabric.registry;
 
-import net.minecraft.client.option.KeyBinding;
-
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.KeyMapping;
 
 public class KeyBindRegistry {
     private static KeyBindRegistry instance;
-    private final Map<KeyBinding, Boolean> registry = new HashMap<>();
+    private final Map<KeyMapping, Boolean> registry = new HashMap<>();
 
     private KeyBindRegistry() {
     }
@@ -17,19 +16,19 @@ public class KeyBindRegistry {
         return instance;
     }
 
-    public void register(KeyBinding keyBind) {
+    public void register(KeyMapping keyBind) {
         registry.put(keyBind, false);
     }
 
-    public boolean isRegistered(KeyBinding keyBinding) {
+    public boolean isRegistered(KeyMapping keyBinding) {
         return registry.containsKey(keyBinding);
     }
 
-    public boolean wasPressed(KeyBinding keyBinding) {
+    public boolean wasPressed(KeyMapping keyBinding) {
         return isRegistered(keyBinding) && registry.get(keyBinding);
     }
 
-    public void setPressed(KeyBinding keyBind, boolean wasPressed) {
+    public void setPressed(KeyMapping keyBind, boolean wasPressed) {
         if (!isRegistered(keyBind)) return;
         registry.put(keyBind, wasPressed);
     }

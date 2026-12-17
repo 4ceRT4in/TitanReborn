@@ -1,11 +1,10 @@
 package net.shirojr.titanfabric;
 
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 import net.shirojr.titanfabric.block.stats.TitanFabricStats;
 import net.shirojr.titanfabric.config.TitanConfig;
 import net.shirojr.titanfabric.event.TitanFabricEvents;
-import net.shirojr.titanfabric.init.TitanFabricGamerules;
 import net.shirojr.titanfabric.init.*;
 import net.shirojr.titanfabric.network.TitanFabricC2SNetworking;
 import net.shirojr.titanfabric.util.LoggerUtil;
@@ -47,6 +46,6 @@ public class TitanFabric implements ModInitializer {
     }
 
     public static Identifier getId(String path) {
-        return Identifier.of(MOD_ID, path);
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 }

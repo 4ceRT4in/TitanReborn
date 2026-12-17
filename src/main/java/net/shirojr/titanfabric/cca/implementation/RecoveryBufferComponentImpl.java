@@ -1,14 +1,14 @@
 package net.shirojr.titanfabric.cca.implementation;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.particle.EntityEffectParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
 import net.shirojr.titanfabric.TitanFabricComponents;
 import net.shirojr.titanfabric.cca.component.RecoveryBufferComponent;
 import net.shirojr.titanfabric.util.effects.RecoveryProfile;
@@ -93,10 +93,10 @@ public class RecoveryBufferComponentImpl implements RecoveryBufferComponent, Aut
     }
 
     private void pruneSecondaryRecoveryEffects(RecoveryProfile.ActiveRecovery activeRecovery) {
-        for (StatusEffectInstance effectInstance : new ArrayList<>(provider.getStatusEffects())) {
-            if (!(effectInstance.getEffectType().value() instanceof net.shirojr.titanfabric.effect.RecoveryStatusEffect)) continue;
-            if (effectInstance.getEffectType().equals(activeRecovery.effectType())) continue;
-            provider.removeStatusEffect(effectInstance.getEffectType());
+        for (MobEffectInstance effectInstance : new ArrayList<>(provider.getActiveEffects())) {
+            if (!(effectInstance.getEffect().value() instanceof net.shirojr.titanfabric.effect.RecoveryStatusEffect)) continue;
+            if (effectInstance.getEffect().equals(activeRecovery.effectType())) continue;
+            provider.removeEffect(effectInstance.getEffect());
         }
     }
 
@@ -185,18 +185,18 @@ public class RecoveryBufferComponentImpl implements RecoveryBufferComponent, Aut
     }
 
     private void spawnHealParticles() {
-        if (!(provider.getWorld() instanceof ServerWorld serverWorld) || this.activeProfile == null) return;
+        if (!(provider.level() instanceof ServerLevel serverWorld) || this.activeProfile == null) return;
 
         double x = provider.getX();
-        double y = provider.getBodyY(0.6);
+        double y = provider.getY(0.6);
         double z = provider.getZ();
         for (int color : getParticleGradient(this.activeProfile)) {
             float red = ((color >> 16) & 0xFF) / 255.0f;
             float green = ((color >> 8) & 0xFF) / 255.0f;
             float blue = (color & 0xFF) / 255.0f;
 
-            serverWorld.spawnParticles(
-                    EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, red, green, blue),
+            serverWorld.sendParticles(
+                    ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, red, green, blue),
                     x,
                     y,
                     z,
@@ -217,10 +217,10 @@ public class RecoveryBufferComponentImpl implements RecoveryBufferComponent, Aut
     }
 
     @Override
-    public void readFromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup wrapperLookup) {
+    public void readFromNbt(CompoundTag nbt, HolderLookup.Provider wrapperLookup) {
         if (!nbt.contains("recovery_buffer")) return;
 
-        NbtCompound data = nbt.getCompound("recovery_buffer");
+        CompoundTag data = nbt.getCompound("recovery_buffer");
         this.activeProfile = data.contains("profile") ? RecoveryProfile.byId(data.getString("profile")) : null;
         this.lastObservedProfile = data.contains("last_profile") ? RecoveryProfile.byId(data.getString("last_profile")) : null;
         this.bufferAmount = data.getFloat("buffer");
@@ -231,8 +231,8 @@ public class RecoveryBufferComponentImpl implements RecoveryBufferComponent, Aut
     }
 
     @Override
-    public void writeToNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup wrapperLookup) {
-        NbtCompound data = new NbtCompound();
+    public void writeToNbt(CompoundTag nbt, HolderLookup.Provider wrapperLookup) {
+        CompoundTag data = new CompoundTag();
         if (this.activeProfile != null) {
             data.putString("profile", this.activeProfile.getId());
         }
@@ -248,14 +248,14 @@ public class RecoveryBufferComponentImpl implements RecoveryBufferComponent, Aut
     }
 
     @Override
-    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
+    public void writeSyncPacket(RegistryFriendlyByteBuf buf, ServerPlayer recipient) {
         buf.writeInt(this.activeProfile == null ? -1 : this.activeProfile.ordinal());
         buf.writeFloat(this.bufferAmount);
         buf.writeBoolean(this.healingActive);
     }
 
     @Override
-    public void applySyncPacket(RegistryByteBuf buf) {
+    public void applySyncPacket(RegistryFriendlyByteBuf buf) {
         int profileOrdinal = buf.readInt();
         this.activeProfile = profileOrdinal < 0 ? null : RecoveryProfile.values()[profileOrdinal];
         this.bufferAmount = buf.readFloat();
@@ -263,7 +263,7 @@ public class RecoveryBufferComponentImpl implements RecoveryBufferComponent, Aut
     }
 
     @Override
-    public boolean shouldSyncWith(ServerPlayerEntity player) {
+    public boolean shouldSyncWith(ServerPlayer player) {
         return player.equals(provider);
     }
 }

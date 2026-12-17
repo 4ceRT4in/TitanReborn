@@ -1,14 +1,14 @@
 package net.shirojr.titanfabric.mixin.client;
 
-import net.minecraft.client.gui.screen.ingame.AbstractInventoryScreen;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.gui.screen.recipebook.RecipeBookProvider;
-import net.minecraft.client.gui.screen.recipebook.RecipeBookWidget;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.screen.PlayerScreenHandler;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.shirojr.titanfabric.network.packet.ExtendedInventoryOpenPacket;
 import net.shirojr.titanfabric.screen.custom.ExtendedInventoryScreen;
 import org.spongepowered.asm.mixin.Final;
@@ -23,31 +23,31 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 @Mixin(InventoryScreen.class)
-public abstract class InventoryScreenMixin extends AbstractInventoryScreen<PlayerScreenHandler> implements RecipeBookProvider {
+public abstract class InventoryScreenMixin extends EffectRenderingInventoryScreen<InventoryMenu> implements RecipeUpdateListener {
     @Shadow
     @Final
-    private RecipeBookWidget recipeBook;
+    private RecipeBookComponent recipeBook;
 
     @Unique
-    private static final ButtonWidget.NarrationSupplier DEFAULT_NARRATION_SUPPLIER = Supplier::get;
+    private static final Button.CreateNarration DEFAULT_NARRATION_SUPPLIER = Supplier::get;
 
 
-    public InventoryScreenMixin(PlayerScreenHandler screenHandler, PlayerInventory playerInventory, Text text) {
+    public InventoryScreenMixin(InventoryMenu screenHandler, Inventory playerInventory, Component text) {
         super(screenHandler, playerInventory, text);
     }
 
     @Inject(method = "init", at = @At("TAIL"))
     private void titanfabric$addInventoryScreenElements(CallbackInfo ci) {
-        if (this.client == null || this.client.player == null) return;
-        int buttonX = (this.width - this.backgroundWidth) / 2;
-        var builder = ButtonWidget.builder(Text.translatable("screen.titanfabric.save_inventory_arrow1"), button -> {
-            ExtendedInventoryScreen.rememberCursorPosition(this.client);
-            ClientPlayerEntity player = this.client.player;
+        if (this.minecraft == null || this.minecraft.player == null) return;
+        int buttonX = (this.width - this.imageWidth) / 2;
+        var builder = Button.builder(Component.translatable("screen.titanfabric.save_inventory_arrow1"), button -> {
+            ExtendedInventoryScreen.rememberCursorPosition(this.minecraft);
+            LocalPlayer player = this.minecraft.player;
             new ExtendedInventoryOpenPacket(player.getId(), Optional.of(player.getId())).sendPacket();
         });
-        builder.dimensions(buttonX + 2, this.height / 2 - 106, 20, 20);
-        builder.narrationSupplier(DEFAULT_NARRATION_SUPPLIER);
-        ButtonWidget buttonWidget = builder.build();
-        this.addDrawableChild(buttonWidget);
+        builder.bounds(buttonX + 2, this.height / 2 - 106, 20, 20);
+        builder.createNarration(DEFAULT_NARRATION_SUPPLIER);
+        Button buttonWidget = builder.build();
+        this.addRenderableWidget(buttonWidget);
     }
 }

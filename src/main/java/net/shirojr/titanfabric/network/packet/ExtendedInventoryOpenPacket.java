@@ -3,18 +3,18 @@ package net.shirojr.titanfabric.network.packet;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.world.World;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.cca.component.ExtendedInventoryComponent;
 import net.shirojr.titanfabric.screen.handler.ExtendedInventoryScreenHandler;
@@ -29,18 +29,18 @@ import java.util.Optional;
  *                       If {@link Optional#empty()}, this will open the Global Extended Inventory instead.
  */
 public record ExtendedInventoryOpenPacket(int playerEntityId,
-                                          Optional<Integer> targetEntityId) implements CustomPayload {
-    public static final Id<ExtendedInventoryOpenPacket> IDENTIFIER =
-            new Id<>(TitanFabric.getId("extended_inventory_open"));
+                                          Optional<Integer> targetEntityId) implements CustomPacketPayload {
+    public static final Type<ExtendedInventoryOpenPacket> IDENTIFIER =
+            new Type<>(TitanFabric.getId("extended_inventory_open"));
 
-    public static final PacketCodec<RegistryByteBuf, ExtendedInventoryOpenPacket> CODEC = PacketCodec.tuple(
-            PacketCodecs.VAR_INT, ExtendedInventoryOpenPacket::playerEntityId,
-            PacketCodecs.optional(PacketCodecs.VAR_INT), ExtendedInventoryOpenPacket::targetEntityId,
+    public static final StreamCodec<RegistryFriendlyByteBuf, ExtendedInventoryOpenPacket> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, ExtendedInventoryOpenPacket::playerEntityId,
+            ByteBufCodecs.optional(ByteBufCodecs.VAR_INT), ExtendedInventoryOpenPacket::targetEntityId,
             ExtendedInventoryOpenPacket::new
     );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return IDENTIFIER;
     }
 
@@ -49,22 +49,22 @@ public record ExtendedInventoryOpenPacket(int playerEntityId,
     }
 
     @Nullable
-    public ExtendedInventoryComponent getExtendedInventory(World world) {
+    public ExtendedInventoryComponent getExtendedInventory(Level world) {
         if (this.targetEntityId.isEmpty()) {
             return ExtendedInventoryComponent.getGlobal(world);
         }
-        if (!(world.getEntityById(this.targetEntityId.get()) instanceof LivingEntity livingEntity)) return null;
+        if (!(world.getEntity(this.targetEntityId.get()) instanceof LivingEntity livingEntity)) return null;
         return ExtendedInventoryComponent.getTeamOrEntity(livingEntity);
     }
 
     public void handlePacket(ServerPlayNetworking.Context context) {
-        ServerWorld world = context.player().getServerWorld();
-        if (!(world.getEntityById(this.playerEntityId) instanceof ServerPlayerEntity player)) return;
-        ExtendedInventoryComponent extendedInventory = ExtendedInventoryOpenPacket.this.getExtendedInventory(player.getServerWorld());
+        ServerLevel world = context.player().serverLevel();
+        if (!(world.getEntity(this.playerEntityId) instanceof ServerPlayer player)) return;
+        ExtendedInventoryComponent extendedInventory = ExtendedInventoryOpenPacket.this.getExtendedInventory(player.serverLevel());
 
-        player.openHandledScreen(new ExtendedScreenHandlerFactory<ExtendedInventoryOpenPacket>() {
+        player.openMenu(new ExtendedScreenHandlerFactory<ExtendedInventoryOpenPacket>() {
             @Override
-            public ExtendedInventoryOpenPacket getScreenOpeningData(ServerPlayerEntity player) {
+            public ExtendedInventoryOpenPacket getScreenOpeningData(ServerPlayer player) {
                 return new ExtendedInventoryOpenPacket(
                         ExtendedInventoryOpenPacket.this.playerEntityId,
                         ExtendedInventoryOpenPacket.this.targetEntityId
@@ -72,13 +72,13 @@ public record ExtendedInventoryOpenPacket(int playerEntityId,
             }
 
             @Override
-            public Text getDisplayName() {
-                if (extendedInventory == null) return Text.empty();
+            public Component getDisplayName() {
+                if (extendedInventory == null) return Component.empty();
                 return extendedInventory.getHeaderText();
             }
 
             @Override
-            public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+            public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
                 ExtendedInventoryComponent extendedInventory = ExtendedInventoryOpenPacket.this.getExtendedInventory(world);
                 return new ExtendedInventoryScreenHandler(syncId, playerInventory, extendedInventory);
             }

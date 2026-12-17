@@ -2,24 +2,24 @@ package net.shirojr.titanfabric.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.sound.MovingSoundInstance;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.shirojr.titanfabric.item.custom.misc.ParachuteItem;
 
 @Environment(EnvType.CLIENT)
-public class ParachuteSoundInstance extends MovingSoundInstance {
-    private final ClientPlayerEntity player;
+public class ParachuteSoundInstance extends AbstractTickableSoundInstance {
+    private final LocalPlayer player;
     private int tickCount;
 
-    public ParachuteSoundInstance(ClientPlayerEntity player) {
-        super(SoundEvents.ITEM_ELYTRA_FLYING, SoundCategory.PLAYERS, SoundInstance.createRandom());
+    public ParachuteSoundInstance(LocalPlayer player) {
+        super(SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
         this.player = player;
-        this.repeat = true;
-        this.repeatDelay = 0;
+        this.looping = true;
+        this.delay = 0;
         this.volume = 0.1f;
     }
 
@@ -27,14 +27,14 @@ public class ParachuteSoundInstance extends MovingSoundInstance {
     public void tick() {
         ++this.tickCount;
         if (this.player.isRemoved() || this.tickCount > 20 && !ParachuteItem.isParachuteActivated(player)) {
-            this.setDone();
+            this.stop();
             return;
         }
         this.x = (float) this.player.getX();
         this.y = (float) this.player.getY();
         this.z = (float) this.player.getZ();
-        float f = (float) this.player.getVelocity().lengthSquared();
-        this.volume = (double) f >= 1.0E-7 ? MathHelper.clamp(f / 4.0f, 0.0f, 1.0f) : 0.0f;
+        float f = (float) this.player.getDeltaMovement().lengthSqr();
+        this.volume = (double) f >= 1.0E-7 ? Mth.clamp(f / 4.0f, 0.0f, 1.0f) : 0.0f;
         if (this.tickCount < 20) {
             this.volume = 0.0f;
         } else if (this.tickCount < 40) {

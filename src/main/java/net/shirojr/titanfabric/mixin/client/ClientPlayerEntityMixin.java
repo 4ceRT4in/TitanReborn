@@ -4,11 +4,11 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.authlib.GameProfile;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Hand;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.item.custom.armor.LegendArmorItem;
 import net.shirojr.titanfabric.item.custom.bow.MultiBowItem;
 import net.shirojr.titanfabric.network.packet.DisableSwimmingPacket;
@@ -25,14 +25,14 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(ClientPlayerEntity.class)
-public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity implements DamageTiltAvoider {
-    private ClientPlayerEntityMixin(ClientWorld world, GameProfile profile) {
+@Mixin(LocalPlayer.class)
+public abstract class ClientPlayerEntityMixin extends AbstractClientPlayer implements DamageTiltAvoider {
+    private ClientPlayerEntityMixin(ClientLevel world, GameProfile profile) {
         super(world, profile);
     }
 
     @Shadow
-    public abstract void setCurrentHand(Hand hand);
+    public abstract void startUsingItem(InteractionHand hand);
 
     @Unique
     ItemStack armorStackBuffer;
@@ -71,17 +71,17 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
         if (this.isSwimming()) {
             this.setSwimming(false);
         }
-        if ((this.isTouchingWater() || this.isSubmergedInWater()) && this.isSprinting()) {
+        if ((this.isInWater() || this.isUnderWater()) && this.isSprinting()) {
             this.setSprinting(false);
         }
     }
 
     @WrapOperation(method = "tickMovement", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;isUsingItem()Z"))
-    private boolean addMultiBowUsageSlowness(ClientPlayerEntity player, Operation<Boolean> original) {
+    private boolean addMultiBowUsageSlowness(LocalPlayer player, Operation<Boolean> original) {
         boolean originalEvaluation = original.call(player);
 
-        ItemStack multiBowStack = player.getMainHandStack();
-        if (!(multiBowStack.getItem() instanceof MultiBowItem)) multiBowStack = player.getOffHandStack();
+        ItemStack multiBowStack = player.getMainHandItem();
+        if (!(multiBowStack.getItem() instanceof MultiBowItem)) multiBowStack = player.getOffhandItem();
         if (!(multiBowStack.getItem() instanceof MultiBowItem)) return originalEvaluation;
         //TODO: nbt is not available on client side
 
@@ -102,7 +102,7 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayerEntity
     @Inject(method = "canStartSprinting", at = @At("RETURN"), cancellable = true)
     private void titanfabric$disableWaterSprint(CallbackInfoReturnable<Boolean> cir) {
         if (!DisableSwimmingPacket.isClientEnabled()) return;
-        if (this.isTouchingWater() || this.isSubmergedInWater()) {
+        if (this.isInWater() || this.isUnderWater()) {
             cir.setReturnValue(false);
         }
     }

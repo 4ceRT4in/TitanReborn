@@ -1,9 +1,9 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.SmithingTransformRecipe;
-import net.minecraft.recipe.input.SmithingRecipeInput;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 import net.shirojr.titanfabric.util.effects.EffectHelper;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,11 +17,11 @@ public class SmithingTransformRecipeMixin {
     @Inject(method = "craft", at = @At("RETURN"))
     private void titanfabric$clearNetheriteSpearEffects(
             SmithingRecipeInput input,
-            RegistryWrapper.WrapperLookup lookup,
+            HolderLookup.Provider lookup,
             CallbackInfoReturnable<ItemStack> cir
     ) {
         ItemStack result = cir.getReturnValue();
-        if (result.isOf(TitanFabricItems.NETHERITE_SPEAR)) {
+        if (result.is(TitanFabricItems.NETHERITE_SPEAR)) {
             EffectHelper.removeEffectsFromStack(result);
         }
     }

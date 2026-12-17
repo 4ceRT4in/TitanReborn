@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.item.custom;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BowItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.util.items.ArrowSelectionHelper;
 import net.shirojr.titanfabric.util.items.SelectableArrow;
 
@@ -15,25 +15,25 @@ import java.util.function.Predicate;
 
 public abstract class TitanFabricBowItem extends BowItem implements SelectableArrow {
 
-    public TitanFabricBowItem(Settings settings) {
+    public TitanFabricBowItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public Predicate<ItemStack> getProjectiles() {
+    public Predicate<ItemStack> getAllSupportedProjectiles() {
         return stack -> {
             for (Item supportedArrowItem : this.titanFabric$supportedArrows()) {
                 if (stack.getItem().equals(supportedArrowItem)) {
                     return true;
                 }
             }
-            return stack.isIn(ItemTags.ARROWS);
+            return stack.is(ItemTags.ARROWS);
         };
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        if (!world.isClient()) ArrowSelectionHelper.cleanUpProjectileSelection(user, user.getStackInHand(hand));
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        if (!world.isClientSide()) ArrowSelectionHelper.cleanUpProjectileSelection(user, user.getItemInHand(hand));
         return super.use(world, user, hand);
     }
 }

@@ -2,17 +2,17 @@ package net.shirojr.titanfabric.recipe.custom;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.component.ComponentType;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.SmithingRecipe;
-import net.minecraft.recipe.input.SmithingRecipeInput;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.world.World;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 import net.shirojr.titanfabric.init.TitanFabricRecipeSerializers;
@@ -37,10 +37,10 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public boolean matches(SmithingRecipeInput input, World world) {
+    public boolean matches(SmithingRecipeInput input, Level world) {
         boolean matches = input.template().isEmpty()
-                && testBase(input.base())
-                && testAddition(input.addition());
+                && isBaseIngredient(input.base())
+                && isAdditionIngredient(input.addition());
 
         if (!matches) {
             this.result = ItemStack.EMPTY;
@@ -55,8 +55,8 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack craft(SmithingRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
-        if (!testBase(input.base()) || !testAddition(input.addition())) {
+    public ItemStack craft(SmithingRecipeInput input, HolderLookup.Provider lookup) {
+        if (!isBaseIngredient(input.base()) || !isAdditionIngredient(input.addition())) {
             this.result = ItemStack.EMPTY;
             return ItemStack.EMPTY;
         }
@@ -148,13 +148,13 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
      * minecraft:diamond_sword -> titanfabric:diamond_sword
      */
     private static ItemStack convertBaseItem(ItemStack baseStack) {
-        if (!baseStack.isOf(Items.DIAMOND_SWORD)) {
+        if (!baseStack.is(Items.DIAMOND_SWORD)) {
             return baseStack.copy();
         }
 
         ItemStack stack = new ItemStack(TitanFabricItems.DIAMOND_SWORD);
 
-        for (ComponentType<?> type : baseStack.getComponents().getTypes()) {
+        for (DataComponentType<?> type : baseStack.getComponents().keySet()) {
             copyComponent(stack, baseStack, type);
         }
 
@@ -164,7 +164,7 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
     private static <T> void copyComponent(
             ItemStack target,
             ItemStack source,
-            ComponentType<T> type
+            DataComponentType<T> type
     ) {
         T value = source.get(type);
 
@@ -198,7 +198,7 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack getResult(RegistryWrapper.WrapperLookup registriesLookup) {
+    public ItemStack getResultItem(HolderLookup.Provider registriesLookup) {
         return this.result;
     }
 
@@ -208,22 +208,22 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public boolean testTemplate(ItemStack stack) {
+    public boolean isTemplateIngredient(ItemStack stack) {
         return stack.isEmpty();
     }
 
     @Override
-    public boolean testBase(ItemStack stack) {
+    public boolean isBaseIngredient(ItemStack stack) {
         return this.base.test(stack);
     }
 
     @Override
-    public boolean testAddition(ItemStack stack) {
+    public boolean isAdditionIngredient(ItemStack stack) {
         return this.modifier.test(stack);
     }
 
     @Override
-    public boolean isEmpty() {
+    public boolean isIncomplete() {
         return Stream.of(this.base, this.modifier)
                 .anyMatch(Ingredient::isEmpty);
     }
@@ -233,19 +233,19 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
         private static final MapCodec<EffectUpgradeRecipe> CODEC =
                 RecordCodecBuilder.mapCodec(
                         instance -> instance.group(
-                                        Ingredient.ALLOW_EMPTY_CODEC
+                                        Ingredient.CODEC
                                                 .fieldOf("base")
                                                 .forGetter(recipe -> recipe.base),
 
-                                        Ingredient.ALLOW_EMPTY_CODEC
+                                        Ingredient.CODEC
                                                 .fieldOf("addition")
                                                 .forGetter(recipe -> recipe.modifier)
                                 )
                                 .apply(instance, EffectUpgradeRecipe::new)
                 );
 
-        public static final PacketCodec<RegistryByteBuf, EffectUpgradeRecipe> PACKET_CODEC =
-                PacketCodec.ofStatic(
+        public static final StreamCodec<RegistryFriendlyByteBuf, EffectUpgradeRecipe> PACKET_CODEC =
+                StreamCodec.of(
                         EffectUpgradeRecipe.Serializer::write,
                         EffectUpgradeRecipe.Serializer::read
                 );
@@ -256,26 +256,26 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
         }
 
         @Override
-        public PacketCodec<RegistryByteBuf, EffectUpgradeRecipe> packetCodec() {
+        public StreamCodec<RegistryFriendlyByteBuf, EffectUpgradeRecipe> streamCodec() {
             return PACKET_CODEC;
         }
 
-        private static EffectUpgradeRecipe read(RegistryByteBuf buf) {
+        private static EffectUpgradeRecipe read(RegistryFriendlyByteBuf buf) {
             Ingredient ingredient2 =
-                    Ingredient.PACKET_CODEC.decode(buf);
+                    Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
 
             Ingredient ingredient3 =
-                    Ingredient.PACKET_CODEC.decode(buf);
+                    Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
 
             return new EffectUpgradeRecipe(ingredient2, ingredient3);
         }
 
         private static void write(
-                RegistryByteBuf buf,
+                RegistryFriendlyByteBuf buf,
                 EffectUpgradeRecipe recipe
         ) {
-            Ingredient.PACKET_CODEC.encode(buf, recipe.base);
-            Ingredient.PACKET_CODEC.encode(buf, recipe.modifier);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.base);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.modifier);
         }
     }
 }

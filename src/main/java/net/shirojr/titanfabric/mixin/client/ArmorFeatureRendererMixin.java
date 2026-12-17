@@ -2,17 +2,17 @@ package net.shirojr.titanfabric.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.DyeColor;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.color.GlintContext;
 import net.shirojr.titanfabric.color.GlintRenderLayer;
 import net.shirojr.titanfabric.util.effects.ArmorPlateType;
@@ -23,12 +23,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ArmorFeatureRenderer.class)
+@Mixin(HumanoidArmorLayer.class)
 @Environment(EnvType.CLIENT)
 public abstract class ArmorFeatureRendererMixin {
 
     @WrapOperation(method = "renderGlint", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/RenderLayer;getArmorEntityGlint()Lnet/minecraft/client/render/RenderLayer;"))
-    private RenderLayer renderGlint(Operation<RenderLayer> original) {
+    private RenderType renderGlint(Operation<RenderType> original) {
         DyeColor color = GlintContext.getColor();
         if (color != null) {
             return GlintRenderLayer.armorEntityGlintColor.get(color.getId());
@@ -37,16 +37,16 @@ public abstract class ArmorFeatureRendererMixin {
     }
 
     @Inject(method = "renderArmor", at = @At("HEAD"))
-    private <T extends LivingEntity, A extends BipedEntityModel<T>> void beforeRenderArmor(
-            MatrixStack matrices,
-            VertexConsumerProvider vertexConsumers,
+    private <T extends LivingEntity, A extends HumanoidModel<T>> void beforeRenderArmor(
+            PoseStack matrices,
+            MultiBufferSource vertexConsumers,
             T entity,
             EquipmentSlot armorSlot,
             int light,
             A model,
             CallbackInfo ci) {
 
-        ItemStack stack = entity.getEquippedStack(armorSlot);
+        ItemStack stack = entity.getItemBySlot(armorSlot);
         DyeColor color = null;
 
         if(OverpoweredEnchantmentsHelper.isOverpowered(stack)) {

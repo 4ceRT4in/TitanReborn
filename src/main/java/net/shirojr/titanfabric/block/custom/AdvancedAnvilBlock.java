@@ -1,120 +1,125 @@
 package net.shirojr.titanfabric.block.custom;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.block.*;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.FallingBlockEntity;
-import net.minecraft.entity.ai.pathing.NavigationType;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.screen.AnvilScreenHandler;
-import net.minecraft.screen.NamedScreenHandlerFactory;
-import net.minecraft.screen.ScreenHandlerContext;
-import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.shirojr.titanfabric.block.stats.TitanFabricStats;
 import org.jetbrains.annotations.Nullable;
 
 public class AdvancedAnvilBlock extends FallingBlock {
-    public static final MapCodec<AdvancedAnvilBlock> CODEC = createCodec(AdvancedAnvilBlock::new);
-    private static final Text TITLE = Text.translatable("block.titanfabric.netherite_anvil");
-    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
+    public static final MapCodec<AdvancedAnvilBlock> CODEC = simpleCodec(AdvancedAnvilBlock::new);
+    private static final Component TITLE = Component.translatable("block.titanfabric.netherite_anvil");
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    public AdvancedAnvilBlock(Settings settings) {
+    public AdvancedAnvilBlock(Properties settings) {
         super(settings);
-        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected MapCodec<? extends FallingBlock> getCodec() {
+    protected MapCodec<? extends FallingBlock> codec() {
         return CODEC;
     }
 
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().rotateYClockwise());
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getClockWise());
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }
 
     @Override
-    protected BlockState rotate(BlockState state, BlockRotation rotation) {
-        return state.with(FACING, rotation.rotate(state.get(FACING)));
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public DamageSource getDamageSource(Entity attacker) {
-        return attacker.getDamageSources().fallingAnvil(attacker);
+    public DamageSource getFallDamageSource(Entity attacker) {
+        return attacker.damageSources().anvil(attacker);
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (world.isClient) return ActionResult.SUCCESS;
-        player.openHandledScreen(state.createScreenHandlerFactory(world, pos));
-        player.incrementStat(TitanFabricStats.USED_ADVANCED_ANVIL);
-        return ActionResult.CONSUME;
+    public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+        if (world.isClientSide) return InteractionResult.SUCCESS;
+        player.openMenu(state.getMenuProvider(world, pos));
+        player.awardStat(TitanFabricStats.USED_ADVANCED_ANVIL);
+        return InteractionResult.CONSUME;
     }
 
     @Override
     @Nullable
-    public NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
-        return new SimpleNamedScreenHandlerFactory((syncId, inventory, player) ->
-                new AnvilScreenHandler(syncId, inventory, ScreenHandlerContext.create(world, pos)), TITLE);
+    public MenuProvider getMenuProvider(BlockState state, Level world, BlockPos pos) {
+        return new SimpleMenuProvider((syncId, inventory, player) ->
+                new AnvilMenu(syncId, inventory, ContainerLevelAccess.create(world, pos)), TITLE);
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return switch (state.get(FACING)) {
-            case EAST -> VoxelShapes.union(AdvancedAnvilBlock.SHAPE_E, AdvancedAnvilBlock.SHAPE_BASE);
-            case SOUTH -> VoxelShapes.union(AdvancedAnvilBlock.SHAPE_S, AdvancedAnvilBlock.SHAPE_BASE);
-            case WEST -> VoxelShapes.union(AdvancedAnvilBlock.SHAPE_W, AdvancedAnvilBlock.SHAPE_BASE);
-            default -> VoxelShapes.union(AdvancedAnvilBlock.SHAPE_N, AdvancedAnvilBlock.SHAPE_BASE);
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return switch (state.getValue(FACING)) {
+            case EAST -> Shapes.or(AdvancedAnvilBlock.SHAPE_E, AdvancedAnvilBlock.SHAPE_BASE);
+            case SOUTH -> Shapes.or(AdvancedAnvilBlock.SHAPE_S, AdvancedAnvilBlock.SHAPE_BASE);
+            case WEST -> Shapes.or(AdvancedAnvilBlock.SHAPE_W, AdvancedAnvilBlock.SHAPE_BASE);
+            default -> Shapes.or(AdvancedAnvilBlock.SHAPE_N, AdvancedAnvilBlock.SHAPE_BASE);
         };
     }
 
     @Override
-    public void onLanding(World world, BlockPos pos, BlockState fallingBlockState, BlockState currentStateInPos, FallingBlockEntity fallingBlockEntity) {
-        super.onLanding(world, pos, fallingBlockState, currentStateInPos, fallingBlockEntity);
-        if (world instanceof ServerWorld serverWorld) {
-            serverWorld.playSound(null, pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 3f, 0.65f);
+    public void onLand(Level world, BlockPos pos, BlockState fallingBlockState, BlockState currentStateInPos, FallingBlockEntity fallingBlockEntity) {
+        super.onLand(world, pos, fallingBlockState, currentStateInPos, fallingBlockEntity);
+        if (world instanceof ServerLevel serverWorld) {
+            serverWorld.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 3f, 0.65f);
         }
     }
 
     @Override
-    public void onDestroyedOnLanding(World world, BlockPos pos, FallingBlockEntity fallingBlockEntity) {
-        super.onDestroyedOnLanding(world, pos, fallingBlockEntity);
-        if (world instanceof ServerWorld serverWorld) {
-            serverWorld.playSound(null, pos, SoundEvents.BLOCK_ANVIL_DESTROY, SoundCategory.BLOCKS, 3f, 1.2f);
+    public void onBrokenAfterFall(Level world, BlockPos pos, FallingBlockEntity fallingBlockEntity) {
+        super.onBrokenAfterFall(world, pos, fallingBlockEntity);
+        if (world instanceof ServerLevel serverWorld) {
+            serverWorld.playSound(null, pos, SoundEvents.ANVIL_DESTROY, SoundSource.BLOCKS, 3f, 1.2f);
         }
     }
 
     @Override
-    protected boolean canPathfindThrough(BlockState state, NavigationType type) {
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }
 
-    private static final VoxelShape SHAPE_BASE = Block.createCuboidShape(2, 0, 2, 14, 10, 14);
-    private static final VoxelShape SHAPE_N = Block.createCuboidShape(2, 10, 0, 14, 14, 16);
-    private static final VoxelShape SHAPE_E = Block.createCuboidShape(0, 10, 2, 16, 14, 14);
-    private static final VoxelShape SHAPE_S = Block.createCuboidShape(2, 10, 0, 14, 14, 16);
-    private static final VoxelShape SHAPE_W = Block.createCuboidShape(0, 10, 2, 16, 14, 14);
+    private static final VoxelShape SHAPE_BASE = Block.box(2, 0, 2, 14, 10, 14);
+    private static final VoxelShape SHAPE_N = Block.box(2, 10, 0, 14, 14, 16);
+    private static final VoxelShape SHAPE_E = Block.box(0, 10, 2, 16, 14, 14);
+    private static final VoxelShape SHAPE_S = Block.box(2, 10, 0, 14, 14, 16);
+    private static final VoxelShape SHAPE_W = Block.box(0, 10, 2, 16, 14, 14);
 }

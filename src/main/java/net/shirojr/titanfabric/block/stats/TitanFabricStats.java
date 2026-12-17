@@ -1,10 +1,10 @@
 package net.shirojr.titanfabric.block.stats;
 
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.stat.StatFormatter;
-import net.minecraft.stat.Stats;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.stats.StatFormatter;
+import net.minecraft.stats.Stats;
 import net.shirojr.titanfabric.TitanFabric;
 
 public class TitanFabricStats {
@@ -12,8 +12,8 @@ public class TitanFabricStats {
 
     private static Identifier registerDefaultStat(String name) {
         Identifier identifier = TitanFabric.getId(name);
-        Registry.register(Registries.CUSTOM_STAT, name, identifier);
-        Stats.CUSTOM.getOrCreateStat(identifier, StatFormatter.DEFAULT);
+        Registry.register(BuiltInRegistries.CUSTOM_STAT, name, identifier);
+        Stats.CUSTOM.get(identifier, StatFormatter.DEFAULT);
         return identifier;
     }
 

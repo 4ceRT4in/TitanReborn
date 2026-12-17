@@ -1,8 +1,8 @@
 package net.shirojr.titanfabric.item.custom.sword;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ToolMaterial;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
 import net.shirojr.titanfabric.item.custom.TitanFabricSwordItem;
 import net.shirojr.titanfabric.util.SwordType;
 import net.shirojr.titanfabric.util.VariationHolder;
@@ -11,8 +11,8 @@ import net.shirojr.titanfabric.util.effects.EffectHelper;
 import java.util.List;
 
 public class LegendSwordItem extends TitanFabricSwordItem implements VariationHolder {
-    public LegendSwordItem(boolean hasWeaponEffects, ToolMaterial toolMaterial, int attackDamage, float attackSpeed,
-                           SwordType swordType, Item.Settings settings) {
+    public LegendSwordItem(boolean hasWeaponEffects, Tier toolMaterial, int attackDamage, float attackSpeed,
+                           SwordType swordType, Item.Properties settings) {
         super(hasWeaponEffects, toolMaterial, attackDamage, attackSpeed, swordType, null, settings);
     }
 

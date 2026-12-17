@@ -1,11 +1,11 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.Potions;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.Potions;
 import net.shirojr.titanfabric.access.StatusEffectInstanceAccessor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,20 +21,20 @@ public abstract class PotionsMixin {
     )
     private static Potion titanfabric$rebalancePotionDuration(Potion potion) {
         boolean turtleMaster = potion.getEffects().stream()
-                .anyMatch(effect -> effect.getEffectType() == StatusEffects.SLOWNESS)
+                .anyMatch(effect -> effect.getEffect() == MobEffects.MOVEMENT_SLOWDOWN)
                 && potion.getEffects().stream()
-                .anyMatch(effect -> effect.getEffectType() == StatusEffects.RESISTANCE);
+                .anyMatch(effect -> effect.getEffect() == MobEffects.DAMAGE_RESISTANCE);
         if (turtleMaster) {
-            StatusEffectInstance slowness = potion.getEffects().stream()
-                    .filter(effect -> effect.getEffectType() == StatusEffects.SLOWNESS)
+            MobEffectInstance slowness = potion.getEffects().stream()
+                    .filter(effect -> effect.getEffect() == MobEffects.MOVEMENT_SLOWDOWN)
                     .findFirst().orElseThrow();
             boolean strong = slowness.getAmplifier() >= 5;
             boolean extended = !strong && slowness.getDuration() > 400;
-            for (StatusEffectInstance effect : potion.getEffects()) {
+            for (MobEffectInstance effect : potion.getEffects()) {
                 int duration;
-                if (effect.getEffectType() == StatusEffects.SLOWNESS) {
+                if (effect.getEffect() == MobEffects.MOVEMENT_SLOWDOWN) {
                     duration = strong ? 300 : extended ? 600 : 400;
-                } else if (effect.getEffectType() == StatusEffects.RESISTANCE) {
+                } else if (effect.getEffect() == MobEffects.DAMAGE_RESISTANCE) {
                     duration = strong ? 200 : extended ? 500 : 300;
                 } else {
                     duration = effect.getDuration();
@@ -44,28 +44,28 @@ public abstract class PotionsMixin {
             return potion;
         }
 
-        for (StatusEffectInstance effect : potion.getEffects()) {
-            int duration = titanfabric$duration(effect.getEffectType(), effect.getDuration(), effect.getAmplifier());
+        for (MobEffectInstance effect : potion.getEffects()) {
+            int duration = titanfabric$duration(effect.getEffect(), effect.getDuration(), effect.getAmplifier());
             ((StatusEffectInstanceAccessor) effect).titanfabric$setDuration(duration);
         }
         return potion;
     }
 
-    private static int titanfabric$duration(RegistryEntry<StatusEffect> effect, int vanillaDuration, int amplifier) {
-        if (effect == StatusEffects.STRENGTH || effect == StatusEffects.SPEED || effect == StatusEffects.FIRE_RESISTANCE) {
+    private static int titanfabric$duration(Holder<MobEffect> effect, int vanillaDuration, int amplifier) {
+        if (effect == MobEffects.DAMAGE_BOOST || effect == MobEffects.MOVEMENT_SPEED || effect == MobEffects.FIRE_RESISTANCE) {
             return amplifier > 0 ? 900 : vanillaDuration > 3600 ? 7200 : 3600;
         }
-        if (effect == StatusEffects.WEAKNESS || effect == StatusEffects.SLOWNESS) {
+        if (effect == MobEffects.WEAKNESS || effect == MobEffects.MOVEMENT_SLOWDOWN) {
             return amplifier > 0 ? 300 : vanillaDuration > 1800 ? 3600 : 1800;
         }
-        if (effect == StatusEffects.POISON || effect == StatusEffects.REGENERATION) {
+        if (effect == MobEffects.POISON || effect == MobEffects.REGENERATION) {
             return amplifier > 0 ? 300 : vanillaDuration > 900 ? 1200 : 600;
         }
-        if (effect == StatusEffects.NIGHT_VISION || effect == StatusEffects.WATER_BREATHING || effect == StatusEffects.SLOW_FALLING
-                || effect == StatusEffects.JUMP_BOOST || effect == StatusEffects.INVISIBILITY) {
+        if (effect == MobEffects.NIGHT_VISION || effect == MobEffects.WATER_BREATHING || effect == MobEffects.SLOW_FALLING
+                || effect == MobEffects.JUMP || effect == MobEffects.INVISIBILITY) {
             return vanillaDuration > 3600 ? 1800 : 900;
         }
-        if (effect == StatusEffects.RESISTANCE && vanillaDuration <= 800) {
+        if (effect == MobEffects.DAMAGE_RESISTANCE && vanillaDuration <= 800) {
             return amplifier > 0 ? 200 : vanillaDuration > 400 ? 600 : 300;
         }
         return vanillaDuration;

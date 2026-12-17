@@ -5,20 +5,19 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.gui.tooltip.BundleTooltipComponent;
-import net.minecraft.client.gui.tooltip.TooltipComponent;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.PotionItem;
-import net.minecraft.item.tooltip.TooltipData;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import org.apache.commons.lang3.math.Fraction;
@@ -34,8 +33,8 @@ public record PotionBundleContent(List<ItemStack> stacks) {
 
     private static final int potionOccupancySize = 1;
 
-    public static final PacketCodec<RegistryByteBuf, PotionBundleContent> PACKET_CODEC = PacketCodec.tuple(
-            ItemStack.PACKET_CODEC.collect(PacketCodecs.toList()), PotionBundleContent::stacks,
+    public static final StreamCodec<RegistryFriendlyByteBuf, PotionBundleContent> PACKET_CODEC = StreamCodec.composite(
+            ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list()), PotionBundleContent::stacks,
             PotionBundleContent::new
     );
 
@@ -81,7 +80,7 @@ public record PotionBundleContent(List<ItemStack> stacks) {
         for (int i = 0; i < component.size(); i++) {
             ItemStack left = this.stacks.get(i);
             ItemStack right = component.stacks.get(i);
-            if (!ItemStack.areEqual(left, right)) return false;
+            if (!ItemStack.matches(left, right)) return false;
         }
         return true;
     }
@@ -107,7 +106,7 @@ public record PotionBundleContent(List<ItemStack> stacks) {
     }
 
     public void savePersistent(ItemStack bundleStack) {
-        if (!bundleStack.contains(TitanFabricDataComponents.POTION_BUNDLE_CONTENT)) {
+        if (!bundleStack.has(TitanFabricDataComponents.POTION_BUNDLE_CONTENT)) {
             throw new NullPointerException("Bundle Stack has no Bundle Content data");
         }
         bundleStack.set(TitanFabricDataComponents.POTION_BUNDLE_CONTENT, this);
@@ -134,14 +133,14 @@ public record PotionBundleContent(List<ItemStack> stacks) {
 
         for (int i = 0; i < this.stacks.size(); i++) {
             ItemStack entry = this.stacks.get(i);
-            int transferCount = Math.min(potionStack.getCount(), potionStack.getMaxCount() - entry.getCount());
+            int transferCount = Math.min(potionStack.getCount(), potionStack.getMaxStackSize() - entry.getCount());
             if (entry.isEmpty()) {
                 this.stacks.set(i, potionStack.split(transferCount));
                 break;
             }
-            if (ItemStack.areItemsAndComponentsEqual(potionStack, entry)) {
-                potionStack.decrement(transferCount);
-                entry.increment(transferCount);
+            if (ItemStack.isSameItemSameComponents(potionStack, entry)) {
+                potionStack.shrink(transferCount);
+                entry.grow(transferCount);
                 break;
             }
         }
@@ -170,20 +169,20 @@ public record PotionBundleContent(List<ItemStack> stacks) {
      * @param player use null if only the content needs to be cleared without dropping the ItemStacks from the player
      * @apiNote make sure to call {@link #savePersistent(ItemStack)} to apply the changes!
      */
-    public void dropContent(@Nullable PlayerEntity player) {
-        if (player instanceof ServerPlayerEntity) {
+    public void dropContent(@Nullable Player player) {
+        if (player instanceof ServerPlayer) {
             for (ItemStack stack : this.stacks) {
-                player.dropItem(stack, true);
+                player.drop(stack, true);
             }
         }
         this.clear();
     }
 
-    public record ToolTipData(PotionBundleContent content) implements TooltipData {
+    public record ToolTipData(PotionBundleContent content) implements TooltipComponent {
 
     }
     
-    public record ToolTipComponent(PotionBundleContent content) implements TooltipComponent {
+    public record ToolTipComponent(PotionBundleContent content) implements ClientTooltipComponent {
         private static final Identifier BACKGROUND_TEXTURE = TitanFabric.getId("container/potion_bundle/background");
 
         @Override
@@ -192,7 +191,7 @@ public record PotionBundleContent(List<ItemStack> stacks) {
         }
 
         @Override
-        public int getWidth(TextRenderer textRenderer) {
+        public int getWidth(Font textRenderer) {
             return this.getColumnsWidth();
         }
 
@@ -213,10 +212,10 @@ public record PotionBundleContent(List<ItemStack> stacks) {
         }
 
         @Override
-        public void drawItems(TextRenderer textRenderer, int x, int y, DrawContext context) {
+        public void renderImage(Font textRenderer, int x, int y, GuiGraphics context) {
             int i = this.getColumns();
             int j = this.getRows();
-            context.drawGuiTexture(BACKGROUND_TEXTURE, x, y, this.getColumnsWidth(), this.getRowsHeight());
+            context.blitSprite(BACKGROUND_TEXTURE, x, y, this.getColumnsWidth(), this.getRowsHeight());
             boolean isEmpty = this.content.getOccupancy() < 1;
             int k = 0;
 
@@ -229,22 +228,22 @@ public record PotionBundleContent(List<ItemStack> stacks) {
             }
         }
 
-        private void drawSlot(int x, int y, int index, boolean shouldBlock, DrawContext context, TextRenderer textRenderer) {
+        private void drawSlot(int x, int y, int index, boolean shouldBlock, GuiGraphics context, Font textRenderer) {
             if (index >= this.content.size()) {
                 this.draw(context, x, y, shouldBlock ? SlotSprite.BLOCKED_SLOT : SlotSprite.SLOT);
             } else {
                 ItemStack itemStack = this.content.get(index);
                 this.draw(context, x, y, SlotSprite.SLOT);
-                context.drawItem(itemStack, x + 1, y + 1, index);
-                context.drawItemInSlot(textRenderer, itemStack, x + 1, y + 1);
+                context.renderItem(itemStack, x + 1, y + 1, index);
+                context.renderItemDecorations(textRenderer, itemStack, x + 1, y + 1);
                 if (index == 0) {
-                    HandledScreen.drawSlotHighlight(context, x + 1, y + 1, 0);
+                    AbstractContainerScreen.renderSlotHighlight(context, x + 1, y + 1, 0);
                 }
             }
         }
 
-        private void draw(DrawContext context, int x, int y, SlotSprite sprite) {
-            context.drawGuiTexture(sprite.texture, x, y, 0, sprite.width, sprite.height);
+        private void draw(GuiGraphics context, int x, int y, SlotSprite sprite) {
+            context.blitSprite(sprite.texture, x, y, 0, sprite.width, sprite.height);
         }
 
         @Environment(EnvType.CLIENT)

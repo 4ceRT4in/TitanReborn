@@ -1,13 +1,13 @@
 package net.shirojr.titanfabric.init;
 
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.shirojr.titanfabric.TitanFabric;
 
 import java.util.List;
@@ -24,9 +24,9 @@ public interface TitanFabricArmorMaterials {
                             ArmorItem.Type.LEGGINGS, 6,
                             ArmorItem.Type.BOOTS, 2
                     ),
-                    SoundEvents.ITEM_ARMOR_EQUIP_IRON,
+                    SoundEvents.ARMOR_EQUIP_IRON,
                     9, 0.0f, 0.0f,
-                    () -> Ingredient.ofItems(TitanFabricItems.CITRIN_SHARD)
+                    () -> Ingredient.of(TitanFabricItems.CITRIN_SHARD)
             ),
             23
     );
@@ -40,9 +40,9 @@ public interface TitanFabricArmorMaterials {
                             ArmorItem.Type.LEGGINGS, 6,
                             ArmorItem.Type.BOOTS, 3
                     ),
-                    SoundEvents.ITEM_ARMOR_EQUIP_IRON,
+                    SoundEvents.ARMOR_EQUIP_IRON,
                     10, 1.0f, 0.0f,
-                    () -> Ingredient.ofItems(TitanFabricItems.EMBER_INGOT)
+                    () -> Ingredient.of(TitanFabricItems.EMBER_INGOT)
             ),
             30
     );
@@ -56,9 +56,9 @@ public interface TitanFabricArmorMaterials {
                             ArmorItem.Type.LEGGINGS, 6,
                             ArmorItem.Type.BOOTS, 3
                     ),
-                    SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND,
+                    SoundEvents.ARMOR_EQUIP_DIAMOND,
                     25, 3.0f, 0.0f,
-                    () -> Ingredient.ofItems(TitanFabricItems.LEGEND_INGOT)
+                    () -> Ingredient.of(TitanFabricItems.LEGEND_INGOT)
             ),
             -1
     );
@@ -66,21 +66,21 @@ public interface TitanFabricArmorMaterials {
 
     @SuppressWarnings("SameParameterValue")
     private static ArmorMaterial register(String name, Map<ArmorItem.Type, Integer> defense,
-                                          RegistryEntry<SoundEvent> equipSound,
+                                          Holder<SoundEvent> equipSound,
                                           int enchantability, float toughness, float knockbackResistance,
                                           Supplier<Ingredient> repairMaterial) {
         ArmorMaterial material = new ArmorMaterial(defense, enchantability, equipSound, repairMaterial,
                 List.of(new ArmorMaterial.Layer(TitanFabric.getId(name))), toughness, knockbackResistance);
-        return Registry.register(Registries.ARMOR_MATERIAL, TitanFabric.getId(name), material);
+        return Registry.register(BuiltInRegistries.ARMOR_MATERIAL, TitanFabric.getId(name), material);
     }
 
     record CustomArmorMaterial(ArmorMaterial material, int durabilityMultiplier) {
-        public RegistryEntry<ArmorMaterial> getRegistryEntry() {
-            return Registries.ARMOR_MATERIAL.getEntry(material());
+        public Holder<ArmorMaterial> getRegistryEntry() {
+            return BuiltInRegistries.ARMOR_MATERIAL.wrapAsHolder(material());
         }
 
         public int getDurability(ArmorItem.Type type) {
-            return type.getMaxDamage(durabilityMultiplier());
+            return type.getDurability(durabilityMultiplier());
         }
     }
 

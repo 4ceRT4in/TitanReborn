@@ -2,16 +2,16 @@ package net.shirojr.titanfabric.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.DyeColor;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.color.GlintContext;
 import net.shirojr.titanfabric.color.GlintRenderLayer;
 import net.shirojr.titanfabric.util.effects.ArmorPlateType;
@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ItemRendererMixin {
 
     @Inject(method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;IILnet/minecraft/client/render/model/BakedModel;)V", at = @At("HEAD"))
-    private void renderItem(ItemStack stack, ModelTransformationMode renderMode, boolean leftHanded, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, BakedModel model, CallbackInfo ci) {
+    private void renderItem(ItemStack stack, ItemDisplayContext renderMode, boolean leftHanded, PoseStack matrices, MultiBufferSource vertexConsumers, int light, int overlay, BakedModel model, CallbackInfo ci) {
         DyeColor color = null;
         if(OverpoweredEnchantmentsHelper.isOverpowered(stack)) {
             color = DyeColor.ORANGE;
@@ -54,7 +54,7 @@ public abstract class ItemRendererMixin {
     }
 
     @WrapOperation(method = "getArmorGlintConsumer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/RenderLayer;getArmorEntityGlint()Lnet/minecraft/client/render/RenderLayer;"))
-    private static RenderLayer wrapArmorEntityGlint(Operation<RenderLayer> original) {
+    private static RenderType wrapArmorEntityGlint(Operation<RenderType> original) {
         DyeColor color = GlintContext.getColor();
         if (color != null) {
             return GlintRenderLayer.armorEntityGlintColor.get(color.getId());
@@ -63,7 +63,7 @@ public abstract class ItemRendererMixin {
     }
 
     @WrapOperation(method = "getItemGlintConsumer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/RenderLayer;getGlint()Lnet/minecraft/client/render/RenderLayer;"))
-    private static RenderLayer wrapGetGlint(Operation<RenderLayer> original) {
+    private static RenderType wrapGetGlint(Operation<RenderType> original) {
         DyeColor color = GlintContext.getColor();
         if (color != null) {
             return GlintRenderLayer.glintColor.get(color.getId());
@@ -72,7 +72,7 @@ public abstract class ItemRendererMixin {
     }
 
     @WrapOperation(method = "getItemGlintConsumer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/RenderLayer;getEntityGlint()Lnet/minecraft/client/render/RenderLayer;"))
-    private static RenderLayer wrapGetEntityGlint(Operation<RenderLayer> original) {
+    private static RenderType wrapGetEntityGlint(Operation<RenderType> original) {
         DyeColor color = GlintContext.getColor();
         if (color != null) {
             return GlintRenderLayer.entityGlintColor.get(color.getId());
@@ -81,7 +81,7 @@ public abstract class ItemRendererMixin {
     }
 
     @WrapOperation(method = "getDirectItemGlintConsumer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/RenderLayer;getGlint()Lnet/minecraft/client/render/RenderLayer;"))
-    private static RenderLayer wrapGetDirectGlint(Operation<RenderLayer> original) {
+    private static RenderType wrapGetDirectGlint(Operation<RenderType> original) {
         DyeColor color = GlintContext.getColor();
         if (color != null) {
             return GlintRenderLayer.glintDirectColor.get(color.getId());
@@ -90,7 +90,7 @@ public abstract class ItemRendererMixin {
     }
 
     @WrapOperation(method = "getDirectItemGlintConsumer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/RenderLayer;getDirectEntityGlint()Lnet/minecraft/client/render/RenderLayer;"))
-    private static RenderLayer wrapGetDirectEntityGlint(Operation<RenderLayer> original) {
+    private static RenderType wrapGetDirectEntityGlint(Operation<RenderType> original) {
         DyeColor color = GlintContext.getColor();
         if (color != null) {
             return GlintRenderLayer.entityGlintDirectColor.get(color.getId());
@@ -99,7 +99,7 @@ public abstract class ItemRendererMixin {
     }
 
     @Inject(method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/json/ModelTransformationMode;ZLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;IILnet/minecraft/client/render/model/BakedModel;)V", at = @At("RETURN"))
-    private void afterRenderItem(ItemStack stack, ModelTransformationMode renderMode, boolean leftHanded, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, BakedModel model, CallbackInfo ci) {
+    private void afterRenderItem(ItemStack stack, ItemDisplayContext renderMode, boolean leftHanded, PoseStack matrices, MultiBufferSource vertexConsumers, int light, int overlay, BakedModel model, CallbackInfo ci) {
         GlintContext.clear();
     }
 }

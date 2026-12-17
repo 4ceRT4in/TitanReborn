@@ -1,6 +1,6 @@
 package net.shirojr.titanfabric.color;
 
-import net.minecraft.util.DyeColor;
+import net.minecraft.world.item.DyeColor;
 
 public class GlintContext {
     private static final ThreadLocal<DyeColor> COLOR = ThreadLocal.withInitial(() -> null); //saves for current Thread a DyeColor, which is being set for the Item which needs to be rendered

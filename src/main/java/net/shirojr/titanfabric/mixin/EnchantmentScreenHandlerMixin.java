@@ -1,16 +1,16 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentLevelEntry;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.screen.EnchantmentScreenHandler;
-import net.minecraft.screen.ScreenHandlerContext;
-import net.minecraft.world.World;
 import net.shirojr.titanfabric.util.items.EnchantmentRestrictionHelper;
 import net.shirojr.titanfabric.util.items.FireEnchantmentBanHelper;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.item.custom.spear.TitanFabricSpearItem;
 import net.shirojr.titanfabric.util.effects.OverpoweredEnchantmentsHelper;
 import org.spongepowered.asm.mixin.Final;
@@ -26,11 +26,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 import java.util.stream.Stream;
 
-@Mixin(EnchantmentScreenHandler.class)
+@Mixin(EnchantmentMenu.class)
 public class EnchantmentScreenHandlerMixin {
     @Final
     @Shadow
-    private ScreenHandlerContext context;
+    private ContainerLevelAccess context;
 
     @ModifyArgs(
             method = "generateEnchantments(Lnet/minecraft/registry/DynamicRegistryManager;Lnet/minecraft/item/ItemStack;II)Ljava/util/List;",
@@ -41,16 +41,16 @@ public class EnchantmentScreenHandlerMixin {
     )
     private void titanfabric$excludeBlockedEnchantmentsBeforeSelection(Args args) {
         ItemStack stack = args.get(1);
-        Stream<RegistryEntry<Enchantment>> possibleEnchantments = args.get(3);
-        World world = titanfabric$getContextWorld();
+        Stream<Holder<Enchantment>> possibleEnchantments = args.get(3);
+        Level world = titanfabric$getContextWorld();
         boolean banUnbreaking = EnchantmentRestrictionHelper.shouldBanUnbreakingFromEnchantingTable(stack);
         boolean banFireEnchantments = FireEnchantmentBanHelper.shouldRestrictGeneration(world, stack);
         boolean isSpear = stack.getItem() instanceof TitanFabricSpearItem;
 
         args.set(3, possibleEnchantments.filter(enchantment ->
-                (!banUnbreaking || !enchantment.matchesKey(Enchantments.UNBREAKING))
+                (!banUnbreaking || !enchantment.is(Enchantments.UNBREAKING))
                         && (!banFireEnchantments || !FireEnchantmentBanHelper.isFireEnchantment(enchantment))
-                        && (!isSpear || !enchantment.matchesKey(Enchantments.FIRE_ASPECT))
+                        && (!isSpear || !enchantment.is(Enchantments.FIRE_ASPECT))
         ));
     }
 
@@ -59,12 +59,12 @@ public class EnchantmentScreenHandlerMixin {
             at = @At("RETURN"),
             cancellable = true
     )
-    private void titanfabric$banUnbreakingOnTitanItems(DynamicRegistryManager registryManager, ItemStack stack, int slot, int level, CallbackInfoReturnable<List<EnchantmentLevelEntry>> cir) {
-        List<EnchantmentLevelEntry> filteredEntries = cir.getReturnValue();
+    private void titanfabric$banUnbreakingOnTitanItems(RegistryAccess registryManager, ItemStack stack, int slot, int level, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
+        List<EnchantmentInstance> filteredEntries = cir.getReturnValue();
 
         if (EnchantmentRestrictionHelper.shouldBanUnbreakingFromEnchantingTable(stack)) {
             filteredEntries = filteredEntries.stream()
-                    .filter(entry -> !entry.enchantment.matchesKey(Enchantments.UNBREAKING))
+                    .filter(entry -> !entry.enchantment.is(Enchantments.UNBREAKING))
                     .toList();
         }
 
@@ -74,7 +74,7 @@ public class EnchantmentScreenHandlerMixin {
 
         filteredEntries = filteredEntries.stream()
                 .filter(entry -> !(stack.getItem() instanceof TitanFabricSpearItem)
-                        || !entry.enchantment.matchesKey(Enchantments.FIRE_ASPECT))
+                        || !entry.enchantment.is(Enchantments.FIRE_ASPECT))
                 .map(EnchantmentScreenHandlerMixin::titanfabric$capTableOnlyLevel)
                 .toList();
 
@@ -82,15 +82,15 @@ public class EnchantmentScreenHandlerMixin {
     }
 
     @Unique
-    private World titanfabric$getContextWorld() {
-        final World[] worldRef = new World[1];
-        this.context.run((world, pos) -> worldRef[0] = world);
+    private Level titanfabric$getContextWorld() {
+        final Level[] worldRef = new Level[1];
+        this.context.execute((world, pos) -> worldRef[0] = world);
         return worldRef[0];
     }
 
     @Unique
-    private static EnchantmentLevelEntry titanfabric$capTableOnlyLevel(EnchantmentLevelEntry entry) {
+    private static EnchantmentInstance titanfabric$capTableOnlyLevel(EnchantmentInstance entry) {
         int maximum = OverpoweredEnchantmentsHelper.getNormalMaximum(entry.enchantment);
-        return entry.level <= maximum ? entry : new EnchantmentLevelEntry(entry.enchantment, maximum);
+        return entry.level <= maximum ? entry : new EnchantmentInstance(entry.enchantment, maximum);
     }
 }

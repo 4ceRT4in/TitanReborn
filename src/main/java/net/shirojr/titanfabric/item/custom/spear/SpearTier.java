@@ -1,7 +1,7 @@
 package net.shirojr.titanfabric.item.custom.spear;
 
-import net.minecraft.item.ToolMaterial;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.item.Tier;
 import net.shirojr.titanfabric.item.custom.material.TitanFabricToolMaterials;
 import net.shirojr.titanfabric.util.effects.WeaponEffect;
 
@@ -9,13 +9,13 @@ import java.util.List;
 
 /** Central, authoritative balancing data for every TitanFabric spear. */
 public enum SpearTier {
-    CITRIN(TitanFabricToolMaterials.CITRIN, 5, 750, 8 * 20, 25, 1.25f, WeaponEffect.POISON, true, Formatting.YELLOW),
-    EMBER(TitanFabricToolMaterials.EMBER, 6, 1250, 7 * 20, 30, 1.50f, WeaponEffect.FIRE, true, Formatting.RED),
-    DIAMOND(TitanFabricToolMaterials.DIAMOND, 6, 1750, 7 * 20, 30, 1.50f, null, true, Formatting.AQUA),
-    LEGEND(TitanFabricToolMaterials.LEGEND, 7, 0, 6 * 20, 35, 1.75f, null, true, Formatting.LIGHT_PURPLE),
-    NETHERITE(TitanFabricToolMaterials.NETHERITE, 8, 2250, 5 * 20, 40, 2.00f, null, false, Formatting.DARK_GRAY);
+    CITRIN(TitanFabricToolMaterials.CITRIN, 5, 750, 8 * 20, 25, 1.25f, WeaponEffect.POISON, true, ChatFormatting.YELLOW),
+    EMBER(TitanFabricToolMaterials.EMBER, 6, 1250, 7 * 20, 30, 1.50f, WeaponEffect.FIRE, true, ChatFormatting.RED),
+    DIAMOND(TitanFabricToolMaterials.DIAMOND, 6, 1750, 7 * 20, 30, 1.50f, null, true, ChatFormatting.AQUA),
+    LEGEND(TitanFabricToolMaterials.LEGEND, 7, 0, 6 * 20, 35, 1.75f, null, true, ChatFormatting.LIGHT_PURPLE),
+    NETHERITE(TitanFabricToolMaterials.NETHERITE, 8, 2250, 5 * 20, 40, 2.00f, null, false, ChatFormatting.DARK_GRAY);
 
-    private final ToolMaterial material;
+    private final Tier material;
     private final int damage;
     private final int durability;
     private final int throwCooldown;
@@ -23,10 +23,10 @@ public enum SpearTier {
     private final float rangeModifier;
     private final WeaponEffect innateEffect;
     private final boolean weaponEffects;
-    private final Formatting nameColor;
+    private final ChatFormatting nameColor;
 
-    SpearTier(ToolMaterial material, int damage, int durability, int throwCooldown, int range, float rangeModifier, WeaponEffect innateEffect,
-              boolean weaponEffects, Formatting nameColor) {
+    SpearTier(Tier material, int damage, int durability, int throwCooldown, int range, float rangeModifier, WeaponEffect innateEffect,
+              boolean weaponEffects, ChatFormatting nameColor) {
         this.material = material;
         this.damage = damage;
         this.durability = durability;
@@ -38,7 +38,7 @@ public enum SpearTier {
         this.nameColor = nameColor;
     }
 
-    public ToolMaterial material() { return material; }
+    public Tier material() { return material; }
     public int damage() { return damage; }
     public int durability() { return durability; }
     public int throwCooldown() { return throwCooldown; }
@@ -46,6 +46,6 @@ public enum SpearTier {
     public float rangeModifier() { return rangeModifier; }
     public WeaponEffect innateEffect() { return innateEffect; }
     public boolean weaponEffects() { return weaponEffects; }
-    public Formatting nameColor() { return nameColor; }
+    public ChatFormatting nameColor() { return nameColor; }
     public List<WeaponEffect> supportedEffects() { return weaponEffects ? List.of(WeaponEffect.values()) : List.of(); }
 }

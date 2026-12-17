@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version '1.11-SNAPSHOT'
+	id 'net.fabricmc.fabric-loom' version '1.19.7'
 	id 'maven-publish'
 }
 
@@ -47,23 +47,23 @@ repositories {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
 	// EMI compat
-	modCompileOnly "dev.emi:emi-fabric:${emi_version}"
-	modLocalRuntime "dev.emi:emi-fabric:${emi_version}"
+	// EMI 26.4 integration is pending an official EMI 26.4 release.
 
 	// CCA
-	modImplementation "org.ladysnake.cardinal-components-api:cardinal-components-base:${project.cca_version}"
-	modImplementation "org.ladysnake.cardinal-components-api:cardinal-components-scoreboard:${project.cca_version}"
-	modImplementation "org.ladysnake.cardinal-components-api:cardinal-components-entity:${project.cca_version}"
+	implementation "org.ladysnake.cardinal-components-api:cardinal-components-base:${project.cca_version}"
+	implementation "org.ladysnake.cardinal-components-api:cardinal-components-scoreboard:${project.cca_version}"
+	implementation "org.ladysnake.cardinal-components-api:cardinal-components-entity:${project.cca_version}"
 	include "org.ladysnake.cardinal-components-api:cardinal-components-base:${project.cca_version}"
 	include "org.ladysnake.cardinal-components-api:cardinal-components-scoreboard:${project.cca_version}"
 	include "org.ladysnake.cardinal-components-api:cardinal-components-entity:${project.cca_version}"
 }
+
+sourceSets.main.java.exclude 'net/shirojr/titanfabric/compat/emi/**', 'net/shirojr/titanfabric/mixin/EmiAnvilEnchantRecipeMixin.java'
 
 loom {
 	accessWidenerPath = file("src/main/resources/titanfabric.accesswidener")
@@ -79,14 +79,14 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 17
+	it.options.release = 25
 }
 
 java {
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_17
-	targetCompatibility = JavaVersion.VERSION_17
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {

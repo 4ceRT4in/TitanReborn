@@ -1,31 +1,31 @@
 package net.shirojr.titanfabric.util.effects;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.potion.Potions;
-import net.minecraft.registry.entry.RegistryEntry;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.core.Holder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 
 public enum WeaponEffect {
-    BLIND("blind", StatusEffects.NIGHT_VISION, StatusEffects.BLINDNESS, 0x23307C),
-    FIRE("fire", StatusEffects.FIRE_RESISTANCE, null, 16750848),
-    POISON("poison", StatusEffects.POISON, new PotionContentsComponent(Potions.POISON).getColor()),
-    WEAK("weak", StatusEffects.WEAKNESS, new PotionContentsComponent(Potions.WEAKNESS).getColor()),
-    WITHER("wither", StatusEffects.INSTANT_DAMAGE, StatusEffects.WITHER, 0x0D0D0D);
+    BLIND("blind", MobEffects.NIGHT_VISION, MobEffects.BLINDNESS, 0x23307C),
+    FIRE("fire", MobEffects.FIRE_RESISTANCE, null, 16750848),
+    POISON("poison", MobEffects.POISON, new PotionContents(Potions.POISON).getColor()),
+    WEAK("weak", MobEffects.WEAKNESS, new PotionContents(Potions.WEAKNESS).getColor()),
+    WITHER("wither", MobEffects.HARM, MobEffects.WITHER, 0x0D0D0D);
 
     public static final int MAX_LEVEL = 2;
 
     private final String id;
-    private final RegistryEntry<StatusEffect> ingredientEffect;
-    private final RegistryEntry<StatusEffect> outputEffect;
+    private final Holder<MobEffect> ingredientEffect;
+    private final Holder<MobEffect> outputEffect;
     private final int color;
 
     private static final Map<String, WeaponEffect> BY_ID = new HashMap<>();
@@ -36,20 +36,20 @@ public enum WeaponEffect {
         }
     }
 
-    WeaponEffect(String id, RegistryEntry<StatusEffect> ingredientEffect, RegistryEntry<StatusEffect> outputEffect, int color) {
+    WeaponEffect(String id, Holder<MobEffect> ingredientEffect, Holder<MobEffect> outputEffect, int color) {
         this.id = id;
         this.ingredientEffect = ingredientEffect;
         this.outputEffect = outputEffect;
         this.color = color;
     }
 
-    WeaponEffect(String id, RegistryEntry<StatusEffect> effect, int color) {
+    WeaponEffect(String id, Holder<MobEffect> effect, int color) {
         this(id, effect, effect, color);
     }
 
     public static final Codec<WeaponEffect> CODEC = Codec.STRING.xmap(WeaponEffect::byId, WeaponEffect::getId);
-    public static final PacketCodec<RegistryByteBuf, WeaponEffect> PACKET_CODEC = PacketCodec.tuple(
-            PacketCodecs.STRING, WeaponEffect::getId,
+    public static final StreamCodec<RegistryFriendlyByteBuf, WeaponEffect> PACKET_CODEC = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, WeaponEffect::getId,
             WeaponEffect::byId
     );
 
@@ -67,12 +67,12 @@ public enum WeaponEffect {
     }
 
     @Nullable
-    public RegistryEntry<StatusEffect> getIngredientEffect() {
+    public Holder<MobEffect> getIngredientEffect() {
         return this.ingredientEffect;
     }
 
     @Nullable
-    public RegistryEntry<StatusEffect> getOutputEffect() {
+    public Holder<MobEffect> getOutputEffect() {
         return this.outputEffect;
     }
 

@@ -2,12 +2,12 @@ package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.HungerManager;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.shirojr.titanfabric.cca.component.FrostburnComponent;
 import net.shirojr.titanfabric.init.TitanFabricGamerules;
 import org.spongepowered.asm.mixin.Debug;
@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Debug(export = true)
-@Mixin(HungerManager.class)
+@Mixin(FoodData.class)
 public abstract class HungerManagerMixin {
 
     @Shadow
@@ -38,9 +38,9 @@ public abstract class HungerManagerMixin {
 
     // method from Globox1997
     @Inject(method = "update", at = @At("HEAD"), cancellable = true)
-    private void updateMixin(PlayerEntity player, CallbackInfo info) {
-        if (player.getWorld().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_FOOD_REGENERATION)) {
-            Difficulty difficulty = player.getWorld().getDifficulty();
+    private void updateMixin(Player player, CallbackInfo info) {
+        if (player.level().getGameRules().getBoolean(TitanFabricGamerules.LEGACY_FOOD_REGENERATION)) {
+            Difficulty difficulty = player.level().getDifficulty();
             this.prevFoodLevel = this.foodLevel;
             if (this.exhaustion > 4.0f) {
                 this.exhaustion -= 4.0f;
@@ -50,10 +50,10 @@ public abstract class HungerManagerMixin {
                     this.foodLevel = Math.max(this.foodLevel - 1, 0);
                 }
             }
-            if (player.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION) && this.foodLevel >= 18 && player.canFoodHeal()) {
+            if (player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION) && this.foodLevel >= 18 && player.isHurt()) {
                 ++this.foodTickTimer;
                 int requiredFoodTick = 80;
-                StatusEffectInstance witherEffectInstance = player.getStatusEffect(StatusEffects.WITHER);
+                MobEffectInstance witherEffectInstance = player.getEffect(MobEffects.WITHER);
                 if (witherEffectInstance != null) {
                     requiredFoodTick = 80 + 8 * witherEffectInstance.getAmplifier();
                 }
@@ -67,7 +67,7 @@ public abstract class HungerManagerMixin {
                 ++this.foodTickTimer;
                 if (this.foodTickTimer >= 80) {
                     if (player.getHealth() > 10.0f || difficulty == Difficulty.HARD || player.getHealth() > 1.0f && difficulty == Difficulty.NORMAL) {
-                        player.damage(player.getDamageSources().starve(), 1.0f);
+                        player.hurt(player.damageSources().starve(), 1.0f);
                     }
                     this.foodTickTimer = 0;
                 }
@@ -80,7 +80,7 @@ public abstract class HungerManagerMixin {
 
     // This method is not working with Globox's update cancellation...
     @WrapOperation(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;heal(F)V"))
-    private void healWithFrostburnPrevention(PlayerEntity instance, float v, Operation<Void> original) {
+    private void healWithFrostburnPrevention(Player instance, float v, Operation<Void> original) {
         FrostburnComponent frostburnComponent = FrostburnComponent.get(instance);
         float limitedNewHealth = Math.min(frostburnComponent.getMissingHealth(), v);
         if (limitedNewHealth <= 0) return;
@@ -89,7 +89,7 @@ public abstract class HungerManagerMixin {
 
     @SuppressWarnings("SameParameterValue")
     @Unique
-    private void healWithFrostburnLimit(PlayerEntity player, float amount) {
+    private void healWithFrostburnLimit(Player player, float amount) {
         FrostburnComponent frostburnComponent = FrostburnComponent.get(player);
         float limitedNewHealth = Math.min(frostburnComponent.getMissingHealth(), amount);
         if (limitedNewHealth <= 0) return;

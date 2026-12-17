@@ -2,8 +2,8 @@ package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.shirojr.titanfabric.item.custom.bow.NetheriteBowItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -43,6 +43,6 @@ public abstract class NetheriteBowShieldMixin {
         // Vanilla sends only the shield-block status here, skipping the damage packet
         // that plays the hurt sound for the victim. A partial block needs both packets.
         LivingEntity entity = (LivingEntity) (Object) this;
-        entity.getWorld().sendEntityDamage(entity, source);
+        entity.level().broadcastDamageEvent(entity, source);
     }
 }
