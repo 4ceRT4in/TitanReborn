@@ -21,7 +21,7 @@ public class CitrinStarItem extends Item {
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
         ItemStack itemStack = user.getItemInHand(hand);
         world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL, 0.5f, 0.4f / (world.getRandom().nextFloat() * 0.4f + 0.8f));
-        user.getCooldowns().addCooldown(this, 20);
+        user.getCooldowns().addCooldown(itemStack, 20);
         if (!world.isClientSide()) {
             CitrinStarEntity citrinStarEntity = new CitrinStarEntity(world, user);
             citrinStarEntity.setItem(itemStack);

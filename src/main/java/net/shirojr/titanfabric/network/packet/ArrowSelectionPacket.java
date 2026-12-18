@@ -69,7 +69,7 @@ public record ArrowSelectionPacket() implements CustomPacketPayload {
         }
 
         Component arrowStackName = newSelectedArrowStack.getItem().getName(newSelectedArrowStack);
-        player.displayClientMessage(Component.translatable("actionbar.titanfabric.arrow_selection").append(arrowStackName), true);
+        player.sendOverlayMessage(Component.translatable("actionbar.titanfabric.arrow_selection").append(arrowStackName));
 
         Optional<SelectableArrow.Index> newStackIndex = SelectableArrow.Index.get(player, newSelectedArrowStack);
 

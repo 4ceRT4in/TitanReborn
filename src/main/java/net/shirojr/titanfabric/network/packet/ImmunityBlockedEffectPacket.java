@@ -49,7 +49,11 @@ public record ImmunityBlockedEffectPacket(UUID entityUuid, Optional<Identifier> 
                 ImmunityEffect.clearBlockedEffect(packet.entityUuid());
                 return;
             }
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(packet.blockedEffectId().get());
+            MobEffect effect = BuiltInRegistries.MOB_EFFECT.getValue(packet.blockedEffectId().get());
+            if (effect == null) {
+                ImmunityEffect.clearBlockedEffect(packet.entityUuid());
+                return;
+            }
             ImmunityEffect.setBlockedEffect(packet.entityUuid(), effect);
 
             // Ensure client state cannot keep a stale blocked effect entry.

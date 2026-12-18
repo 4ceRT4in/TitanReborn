@@ -1,10 +1,10 @@
 package net.shirojr.titanfabric.cca.component;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.Codec;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
@@ -103,9 +103,17 @@ public interface FrostburnComponent extends Component, ServerTickingComponent {
             return this.name();
         }
 
-        public static class PhaseArgumentType extends StringRepresentableArgument<Phase> implements ArgumentType<Phase> {
+        public static class PhaseArgumentType extends StringRepresentableArgument<Phase> {
+            public static final SerializableArgument.Type<PhaseArgumentType> TYPE =
+                    SerializableArgument.singletonType(new PhaseArgumentType());
+
             private PhaseArgumentType() {
                 super(Phase.CODEC, Phase::values);
+            }
+
+            @Override
+            public SerializableArgument.Type<PhaseArgumentType> type() {
+                return TYPE;
             }
 
             public static PhaseArgumentType phase() {

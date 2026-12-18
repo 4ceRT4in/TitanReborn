@@ -12,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,7 +27,7 @@ public class FrostburnCommands implements CommandRegistrationCallback {
 
     @Override
     public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandRegistryAccess, Commands.CommandSelection registrationEnvironment) {
-        dispatcher.register(literal("frostburn").requires(source -> source.hasPermission(2))
+        dispatcher.register(literal("frostburn").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(literal("force")
                         .then(argument("entity", EntityArgument.entity())
                                 .then(argument("value", FloatArgumentType.floatArg(0))
@@ -45,7 +46,7 @@ public class FrostburnCommands implements CommandRegistrationCallback {
                         .then(argument("entity", EntityArgument.entity())
                                 .executes(FrostburnCommands::printFrostburnSpeed)
                                 .then(argument("ticks", IntegerArgumentType.integer(0))
-                                        .then(argument("phase", FrostburnComponent.Phase.PhaseArgumentType.phase())
+                                        .then(argument("phase", FrostburnComponent.Phase.PhaseArgumentType.phase().toBrigadier())
                                                 .executes(FrostburnCommands::setFrostburnTickSpeed)
                                         )
                                 )

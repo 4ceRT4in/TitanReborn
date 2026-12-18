@@ -56,7 +56,7 @@ public class ArrowSelectionHelper {
             return;
         }
         if (user instanceof ServerPlayer serverPlayer) {
-            serverPlayer.displayClientMessage(Component.translatable("actionbar.titanfabric.not_compatible"), true);
+            serverPlayer.sendOverlayMessage(Component.translatable("actionbar.titanfabric.not_compatible"));
         }
 
         List<ItemStack> selectableArrows = findAllSupportedArrowStacks(user, selectionHandler);

@@ -1,6 +1,6 @@
 package net.shirojr.titanfabric.entity;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -20,6 +20,8 @@ import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.shirojr.titanfabric.init.TitanFabricEntities;
@@ -84,7 +86,8 @@ public class SpearEntity extends AbstractArrow implements ItemSupplier {
     protected void onHitEntity(EntityHitResult hit) {
         dealtDamage = true;
         Entity entity = hit.getEntity();
-        double damage = getBaseDamage();
+        if (!(level() instanceof ServerLevel serverLevel)) return;
+        double damage = tier.damage();
         if (entity instanceof LivingEntity target) {
             double travelled = throwStart.distanceTo(hit.getLocation());
             double effectiveTravelled = Math.min(travelled, tier.range());
@@ -97,19 +100,15 @@ public class SpearEntity extends AbstractArrow implements ItemSupplier {
         }
         Entity owner = getOwner();
         DamageSource source = damageSources().trident(this, owner == null ? this : owner);
-        if (level() instanceof ServerLevel serverWorld) {
-            damage = EnchantmentHelper.modifyDamage(serverWorld, activeSpearStack(), entity, source, (float) damage);
-        }
-        int finalDamage = Mth.ceil(Mth.clamp(damage, 0.0, Integer.MAX_VALUE));
-        boolean damageAccepted = entity.hurt(source, finalDamage);
+        damage = EnchantmentHelper.modifyDamage(serverLevel, activeSpearStack(), entity, source, (float) damage);
+        int finalDamage = Mth.ceil(Math.clamp(damage, 0.0, Integer.MAX_VALUE));
+        boolean damageAccepted = entity.hurtServer(serverLevel, source, finalDamage);
         if (entity instanceof LivingEntity) {
             damageOwnerSpear();
         }
         if (damageAccepted && entity instanceof LivingEntity target) {
             EffectHelper.applyWeaponEffectsOnTarget(level(), activeSpearStack(), target);
-            if (level() instanceof ServerLevel serverWorld) {
-                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverWorld, target, source, activeSpearStack());
-            }
+            EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel, target, source, activeSpearStack());
         }
         setDeltaMovement(getDeltaMovement().multiply(-0.01, -0.1, -0.01));
         playSound(SoundEvents.TRIDENT_HIT, 1.0f, 1.0f);
@@ -128,7 +127,7 @@ public class SpearEntity extends AbstractArrow implements ItemSupplier {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide || returned) return;
+        if (level().isClientSide() || returned) return;
         if (--returnTicks <= 0) returnToOwner();
     }
 
@@ -138,7 +137,7 @@ public class SpearEntity extends AbstractArrow implements ItemSupplier {
         // aimed sharply downwards, the owner can still be inside its hitbox on
         // the first tick.  Treating that as a pickup immediately cancels the
         // throw before the spear has had a chance to fly.
-        if (level().isClientSide || tickCount < 5 || (!inGround && !isNoPhysics()) || shakeTime > 0) return;
+        if (level().isClientSide() || tickCount < 5 || (!isInGround() && !isNoPhysics()) || shakeTime > 0) return;
         if (ownerUuid != null && ownerUuid.equals(player.getUUID())) {
             returnToOwner();
         }
@@ -191,35 +190,35 @@ public class SpearEntity extends AbstractArrow implements ItemSupplier {
         }
         if (ownerStack.isEmpty()) return;
 
-        ownerStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(thrownHand));
+        ownerStack.hurtAndBreak(1, player, thrownHand);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag nbt) {
-        super.addAdditionalSaveData(nbt);
-        nbt.put("SpearStack", spearStack.save(registryAccess()));
-        if (ownerUuid != null) nbt.putUUID("SpearOwner", ownerUuid);
-        nbt.putString("SpearTier", tier.name());
-        nbt.putDouble("SpearStartX", throwStart.x); nbt.putDouble("SpearStartY", throwStart.y); nbt.putDouble("SpearStartZ", throwStart.z);
-        nbt.putInt("SpearReturn", returnTicks);
-        nbt.putBoolean("SpearDealtDamage", dealtDamage);
-        nbt.putString("SpearHand", thrownHand.name());
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("SpearStack", ItemStack.CODEC, spearStack);
+        if (ownerUuid != null) output.store("SpearOwner", UUIDUtil.CODEC, ownerUuid);
+        output.putString("SpearTier", tier.name());
+        output.putDouble("SpearStartX", throwStart.x); output.putDouble("SpearStartY", throwStart.y); output.putDouble("SpearStartZ", throwStart.z);
+        output.putInt("SpearReturn", returnTicks);
+        output.putBoolean("SpearDealtDamage", dealtDamage);
+        output.putString("SpearHand", thrownHand.name());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag nbt) {
-        super.readAdditionalSaveData(nbt);
-        ItemStack.CODEC.parse(registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), nbt.get("SpearStack")).result().ifPresent(stack -> spearStack = stack);
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.read("SpearStack", ItemStack.CODEC).ifPresent(stack -> spearStack = stack);
         setPickupItemStack(spearStack);
         entityData.set(RENDER_STACK, spearStack.copy());
-        if (nbt.hasUUID("SpearOwner")) ownerUuid = nbt.getUUID("SpearOwner");
-        String savedTier = nbt.getString("SpearTier");
+        input.read("SpearOwner", UUIDUtil.CODEC).ifPresent(uuid -> ownerUuid = uuid);
+        String savedTier = input.getString("SpearTier").orElse("");
         if ("TITAN".equals(savedTier)) savedTier = "LEGEND";
         try { tier = SpearTier.valueOf(savedTier); } catch (IllegalArgumentException ignored) { tier = SpearTier.CITRIN; }
-        throwStart = new Vec3(nbt.getDouble("SpearStartX"), nbt.getDouble("SpearStartY"), nbt.getDouble("SpearStartZ"));
-        returnTicks = nbt.getInt("SpearReturn");
-        dealtDamage = nbt.getBoolean("SpearDealtDamage");
-        String savedHand = nbt.getString("SpearHand");
+        throwStart = new Vec3(input.getDoubleOr("SpearStartX", 0), input.getDoubleOr("SpearStartY", 0), input.getDoubleOr("SpearStartZ", 0));
+        returnTicks = input.getIntOr("SpearReturn", 0);
+        dealtDamage = input.getBooleanOr("SpearDealtDamage", false);
+        String savedHand = input.getString("SpearHand").orElse("");
         try { thrownHand = InteractionHand.valueOf(savedHand); } catch (IllegalArgumentException ignored) { thrownHand = InteractionHand.MAIN_HAND; }
         pickup = Pickup.DISALLOWED;
     }

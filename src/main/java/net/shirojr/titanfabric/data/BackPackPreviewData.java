@@ -82,7 +82,7 @@ public record BackPackPreviewData(List<ItemStack> stacks, int occupiedSlots, int
 
         private int getProgressBarFill() {
             float fillPercent = previewData.totalSlots() <= 0 ? 0.0f : (float) previewData.occupiedSlots() / (float) previewData.totalSlots();
-            return Mth.clamp((int) Math.floor(fillPercent * 94.0f), 0, 94);
+            return Math.clamp((int) Math.floor(fillPercent * 94.0f), 0, 94);
         }
 
         private @Nullable Component getProgressBarLabel() {

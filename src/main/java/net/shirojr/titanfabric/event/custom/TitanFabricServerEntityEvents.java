@@ -28,9 +28,9 @@ public class TitanFabricServerEntityEvents {
             boolean full = (count == 4);
 
             if (full) {
-                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, -1, 0, false, false, true));
+                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, -1, 0, false, false, true));
             } else {
-                MobEffectInstance statusEffectInstance = player.getEffect(MobEffects.DAMAGE_RESISTANCE);
+                MobEffectInstance statusEffectInstance = player.getEffect(MobEffects.RESISTANCE);
                 if(statusEffectInstance == null) return;
                 if(statusEffectInstance.getDuration() <= -1) {
                     player.removeEffect(statusEffectInstance.getEffect());

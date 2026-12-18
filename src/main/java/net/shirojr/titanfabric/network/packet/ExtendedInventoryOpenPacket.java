@@ -58,9 +58,9 @@ public record ExtendedInventoryOpenPacket(int playerEntityId,
     }
 
     public void handlePacket(ServerPlayNetworking.Context context) {
-        ServerLevel world = context.player().serverLevel();
+        ServerLevel world = context.player().level();
         if (!(world.getEntity(this.playerEntityId) instanceof ServerPlayer player)) return;
-        ExtendedInventoryComponent extendedInventory = ExtendedInventoryOpenPacket.this.getExtendedInventory(player.serverLevel());
+        ExtendedInventoryComponent extendedInventory = ExtendedInventoryOpenPacket.this.getExtendedInventory(player.level());
 
         player.openMenu(new ExtendedMenuProvider<ExtendedInventoryOpenPacket>() {
             @Override

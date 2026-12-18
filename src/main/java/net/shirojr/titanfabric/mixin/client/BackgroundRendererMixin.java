@@ -82,7 +82,7 @@ public class BackgroundRendererMixin {
             g = viewDistance;
             fogShape = FogShape.CYLINDER;
         } else {
-            float j = Mth.clamp(viewDistance / 10.0F, 4.0F, 64.0F);
+            float j = Math.clamp(viewDistance / 10.0F, 4.0F, 64.0F);
             f = viewDistance - j;
             g = viewDistance;
             fogShape = FogShape.CYLINDER;

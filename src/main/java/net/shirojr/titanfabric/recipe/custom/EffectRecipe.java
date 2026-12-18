@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -39,7 +40,7 @@ public class EffectRecipe extends CustomRecipe {
     public static final CraftingBookCategory CATEGORY = CraftingBookCategory.MISC;
 
     public EffectRecipe(IngredientModule base, IngredientModule modifier, Result result) {
-        super(CraftingBookCategory.MISC);
+        super();
         this.base = base;
         this.modifier = modifier;
         this.result = result;
@@ -90,17 +91,15 @@ public class EffectRecipe extends CustomRecipe {
         );
     }
 
-    @Override
     public boolean canCraftInDimensions(int width, int height) {
         return base.fits(width, height) || modifier.fits(width, height);
     }
 
     @Override
-    public ItemStack craft(CraftingInput input, HolderLookup.Provider lookup) {
+    public ItemStack assemble(CraftingInput input) {
         return this.getResultStack();
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registriesLookup) {
         return this.getResultStack();
     }
@@ -115,11 +114,11 @@ public class EffectRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<EffectRecipe> getSerializer() {
         return TitanFabricRecipeSerializers.EFFECT;
     }
 
-    public static class Serializer implements RecipeSerializer<EffectRecipe> {
+    public static class Serializer {
         public static final MapCodec<EffectRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                         IngredientModule.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
                         IngredientModule.CODEC.fieldOf("modifier").forGetter(recipe -> recipe.modifier),
@@ -134,25 +133,17 @@ public class EffectRecipe extends CustomRecipe {
                 EffectRecipe::new
         );
 
-        @Override
-        public MapCodec<EffectRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, EffectRecipe> streamCodec() {
-            return PACKET_CODEC;
-        }
+        public static final RecipeSerializer<EffectRecipe> INSTANCE = new RecipeSerializer<>(CODEC, PACKET_CODEC);
     }
 
     public record Result(Item item, int count) {
         public static final MapCodec<Result> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                Identifier.CODEC.xmap(BuiltInRegistries.ITEM::get, BuiltInRegistries.ITEM::getKey).fieldOf("result").forGetter(Result::item),
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("result").forGetter(Result::item),
                 Codec.INT.fieldOf("count").forGetter(Result::count)
         ).apply(instance, Result::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Result> PACKET_CODEC = StreamCodec.composite(
-                Identifier.STREAM_CODEC.map(BuiltInRegistries.ITEM::get, BuiltInRegistries.ITEM::getKey), Result::item,
+                ByteBufCodecs.registry(Registries.ITEM), Result::item,
                 ByteBufCodecs.VAR_INT, Result::count,
                 Result::new
         );

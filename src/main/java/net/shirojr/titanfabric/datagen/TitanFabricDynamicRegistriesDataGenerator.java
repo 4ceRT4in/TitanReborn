@@ -15,7 +15,7 @@ public class TitanFabricDynamicRegistriesDataGenerator extends FabricDynamicRegi
 
     @Override
     protected void configure(HolderLookup.Provider registries, Entries entries) {
-        entries.addAll(registries.lookupOrThrow(Registries.CONFIGURED_FEATURE));
+        entries.addAll(registries.lookupOrThrow(Registries.FEATURE));
         entries.addAll(registries.lookupOrThrow(Registries.PLACED_FEATURE));
         for (var entry : TitanFabricDamageTypes.ALL_DAMAGE_TYPES.entrySet()) {
             entries.add(registries.lookupOrThrow(Registries.DAMAGE_TYPE), entry.getValue().get());

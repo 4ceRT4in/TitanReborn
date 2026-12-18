@@ -1,6 +1,5 @@
 package net.shirojr.titanfabric.screen.handler;
 
-import com.mojang.datafixers.util.Pair;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -75,32 +74,32 @@ public class ExtendedInventoryScreenHandler extends AbstractContainerMenu {
     private void addInventorySlots(Inventory inventory) {
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 9; ++j) {
-                this.addSlot(new Slot(inventory, j + (i + 1) * 9, 8 + j * 18, 84 + i * 18));
+                this.addSlot(new Slot(inventory, j + (i + 1) * 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
-        this.addSlot(new Slot(inventory, 40, 77, 62) {
+        this.addSlot(new Slot(inventory, 40, 77, 62, Slot.Section.EQUIPMENT) {
             @Override
             public void setByPlayer(ItemStack stack, ItemStack previousStack) {
                 super.setByPlayer(stack, previousStack);
             }
 
             @Override
-            public Pair<Identifier, Identifier> getNoItemIcon() {
-                return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
+            public Identifier getNoItemIcon() {
+                return InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD;
             }
         });
     }
 
     private void addHotbarSlots(Inventory inventory) {
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(inventory, i, 8 + i * 18, 142));
+            this.addSlot(new Slot(inventory, i, 8 + i * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
     private void addEquipmentSlots(Inventory playerInventory) {
         for (int i = 0; i < 4; ++i) {
             final EquipmentSlot equipmentSlot = EQUIPMENT_SLOT_ORDER[i];
-            this.addSlot(new Slot(playerInventory, 39 - i, 8, 8 + i * 18) {
+            this.addSlot(new Slot(playerInventory, 39 - i, 8, 8 + i * 18, Slot.Section.EQUIPMENT) {
 
                 @Override
                 public int getMaxStackSize() {
@@ -122,8 +121,8 @@ public class ExtendedInventoryScreenHandler extends AbstractContainerMenu {
                 }
 
                 @Override
-                public Pair<Identifier, Identifier> getNoItemIcon() {
-                    return Pair.of(BLOCK_ATLAS_TEXTURE, EMPTY_ARMOR_SLOT_TEXTURES[equipmentSlot.getIndex()]);
+                public Identifier getNoItemIcon() {
+                    return EMPTY_ARMOR_SLOT_TEXTURES[equipmentSlot.getIndex()];
                 }
             });
         }
@@ -135,7 +134,7 @@ public class ExtendedInventoryScreenHandler extends AbstractContainerMenu {
                 int index = column + row * 4;
                 int x = column * 18;
                 int y = row * 18;
-                this.addSlot(new Slot(this.data.getInventory(), index, x + 90, y + 18));
+                this.addSlot(new Slot(this.data.getInventory(), index, x + 90, y + 18, Slot.Section.CONTAINER));
             }
         }
     }

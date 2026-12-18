@@ -31,7 +31,7 @@ public interface TitanFabricDamageTypes {
     }
 
     static DamageSource of(Level world, DamageTypePair type) {
-        return new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(type.get()));
+        return new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type.get()));
     }
 
     static void bootstrap(BootstrapContext<DamageType> registerable) {

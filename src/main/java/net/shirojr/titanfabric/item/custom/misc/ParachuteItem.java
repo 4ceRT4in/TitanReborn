@@ -52,9 +52,9 @@ public class ParachuteItem extends Item {
         }
         Vec3 rotationVec3d = playerEntity.getLookAngle().multiply(0.01, 0, 0.01);
         Vec3 newVec3d = playerEntity.getDeltaMovement().add(rotationVec3d);
-        double x = Mth.clamp(newVec3d.x(), -1.5, 1.5);
+        double x = Math.clamp(newVec3d.x(), -1.5, 1.5);
         double y = newVec3d.y();
-        double z = Mth.clamp(newVec3d.z(), -1.5, 1.5);
+        double z = Math.clamp(newVec3d.z(), -1.5, 1.5);
         double horizontalSpeedMultiplier = 0.95;
         playerEntity.setDeltaMovement(new Vec3(x, y, z).multiply(horizontalSpeedMultiplier, 1, horizontalSpeedMultiplier));
     }

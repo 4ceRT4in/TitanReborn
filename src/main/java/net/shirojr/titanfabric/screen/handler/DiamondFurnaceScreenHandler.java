@@ -11,7 +11,7 @@ import net.minecraft.world.inventory.RecipeBookType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.shirojr.titanfabric.init.TitanFabricScreenHandlers;
 
 public class DiamondFurnaceScreenHandler extends AbstractFurnaceMenu {
@@ -21,13 +21,8 @@ public class DiamondFurnaceScreenHandler extends AbstractFurnaceMenu {
     }
 
     public DiamondFurnaceScreenHandler(int syncId, Inventory playerInventory, Container inventory, ContainerData propertyDelegate) {
-        super(TitanFabricScreenHandlers.DIAMOND_FURNACE_SCREEN_HANDLER, RecipeType.SMELTING, RecipeBookType.FURNACE, syncId, playerInventory, inventory, propertyDelegate);
+        super(TitanFabricScreenHandlers.DIAMOND_FURNACE_SCREEN_HANDLER, RecipePropertySet.FURNACE_INPUT, RecipeBookType.FURNACE, syncId, playerInventory, inventory, propertyDelegate);
         this.addSlot(new FurnaceResultSlot(playerInventory.player, inventory, 3, 143, 35));
-    }
-
-    @Override
-    public boolean shouldMoveToInventory(int index) {
-        return index != 1 && index != 2 && index != 3;
     }
 
     public ItemStack quickMoveStack(Player player, int slot) {

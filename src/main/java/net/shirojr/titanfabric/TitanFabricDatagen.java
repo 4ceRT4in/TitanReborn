@@ -25,7 +25,7 @@ public class TitanFabricDatagen implements DataGeneratorEntrypoint {
     public void buildRegistry(RegistrySetBuilder registryBuilder) {
         DataGeneratorEntrypoint.super.buildRegistry(registryBuilder);
 
-        registryBuilder.add(Registries.CONFIGURED_FEATURE, TitanFabricConfiguredFeatures::bootstrap);
+        registryBuilder.add(Registries.FEATURE, TitanFabricConfiguredFeatures::bootstrap);
         registryBuilder.add(Registries.PLACED_FEATURE, TitanFabricPlacedFeatures::bootstrap);
         registryBuilder.add(Registries.DAMAGE_TYPE, TitanFabricDamageTypes::bootstrap);
     }

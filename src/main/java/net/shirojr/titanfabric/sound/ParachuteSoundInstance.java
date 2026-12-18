@@ -34,7 +34,7 @@ public class ParachuteSoundInstance extends AbstractTickableSoundInstance {
         this.y = (float) this.player.getY();
         this.z = (float) this.player.getZ();
         float f = (float) this.player.getDeltaMovement().lengthSqr();
-        this.volume = (double) f >= 1.0E-7 ? Mth.clamp(f / 4.0f, 0.0f, 1.0f) : 0.0f;
+        this.volume = (double) f >= 1.0E-7 ? Math.clamp(f / 4.0f, 0.0f, 1.0f) : 0.0f;
         if (this.tickCount < 20) {
             this.volume = 0.0f;
         } else if (this.tickCount < 40) {

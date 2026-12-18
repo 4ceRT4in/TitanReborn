@@ -9,8 +9,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SimpleSmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
@@ -23,14 +25,17 @@ import net.shirojr.titanfabric.util.items.WeaponEffectCrafting;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
-public class EffectUpgradeRecipe implements SmithingRecipe {
+public class EffectUpgradeRecipe extends SimpleSmithingRecipe {
     public final Ingredient base;
     private final Ingredient modifier;
     private ItemStack result;
 
     public EffectUpgradeRecipe(Ingredient base, Ingredient modifier) {
+        super(new Recipe.CommonInfo(true));
         this.base = base;
         this.modifier = modifier;
         this.result = ItemStack.EMPTY;
@@ -55,7 +60,7 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack craft(SmithingRecipeInput input, HolderLookup.Provider lookup) {
+    public ItemStack assemble(SmithingRecipeInput input) {
         if (!isBaseIngredient(input.base()) || !isAdditionIngredient(input.addition())) {
             this.result = ItemStack.EMPTY;
             return ItemStack.EMPTY;
@@ -197,38 +202,53 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
         return effect;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registriesLookup) {
         return this.result;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<EffectUpgradeRecipe> getSerializer() {
         return TitanFabricRecipeSerializers.EFFECT_UPGRADE;
     }
 
     @Override
+    public Optional<Ingredient> templateIngredient() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Ingredient baseIngredient() {
+        return base;
+    }
+
+    @Override
+    public Optional<Ingredient> additionIngredient() {
+        return Optional.of(modifier);
+    }
+
+    @Override
+    protected PlacementInfo createPlacementInfo() {
+        return PlacementInfo.createFromOptionals(List.of(templateIngredient(), Optional.of(base), additionIngredient()));
+    }
+
     public boolean isTemplateIngredient(ItemStack stack) {
         return stack.isEmpty();
     }
 
-    @Override
     public boolean isBaseIngredient(ItemStack stack) {
         return this.base.test(stack);
     }
 
-    @Override
     public boolean isAdditionIngredient(ItemStack stack) {
         return this.modifier.test(stack);
     }
 
-    @Override
     public boolean isIncomplete() {
         return Stream.of(this.base, this.modifier)
                 .anyMatch(Ingredient::isEmpty);
     }
 
-    public static class Serializer implements RecipeSerializer<EffectUpgradeRecipe> {
+    public static class Serializer {
 
         private static final MapCodec<EffectUpgradeRecipe> CODEC =
                 RecordCodecBuilder.mapCodec(
@@ -250,15 +270,7 @@ public class EffectUpgradeRecipe implements SmithingRecipe {
                         EffectUpgradeRecipe.Serializer::read
                 );
 
-        @Override
-        public MapCodec<EffectUpgradeRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, EffectUpgradeRecipe> streamCodec() {
-            return PACKET_CODEC;
-        }
+        public static final RecipeSerializer<EffectUpgradeRecipe> INSTANCE = new RecipeSerializer<>(CODEC, PACKET_CODEC);
 
         private static EffectUpgradeRecipe read(RegistryFriendlyByteBuf buf) {
             Ingredient ingredient2 =

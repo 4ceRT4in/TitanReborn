@@ -1,11 +1,11 @@
 package net.shirojr.titanfabric.cca.implementation;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.shirojr.titanfabric.TitanFabricComponents;
 import net.shirojr.titanfabric.cca.component.DiamondAbsorptionComponent;
 import net.shirojr.titanfabric.init.TitanFabricStatusEffects;
@@ -135,28 +135,26 @@ public class DiamondAbsorptionComponentImpl implements DiamondAbsorptionComponen
     }
 
     @Override
-    public void readFromNbt(CompoundTag nbt, HolderLookup.Provider wrapperLookup) {
-        if (!nbt.contains("diamond_absorption")) return;
-
-        CompoundTag data = nbt.getCompound("diamond_absorption");
-        this.diamondAbsorptionAmount = data.getFloat("amount");
-        this.effectAbsorptionAmount = data.getFloat("effect_amount");
-        this.retainedAbsorptionCap = data.getFloat("retained_cap");
-        this.lastObservedAbsorptionAmount = data.getFloat("last_absorption");
-        this.lastObservedEffectAmplifier = data.getInt("last_amplifier");
-        this.lastObservedEffectDuration = data.getInt("last_duration");
+    public void readData(ValueInput input) {
+        input.child("diamond_absorption").ifPresent(data -> {
+            this.diamondAbsorptionAmount = data.getFloatOr("amount", 0.0f);
+            this.effectAbsorptionAmount = data.getFloatOr("effect_amount", 0.0f);
+            this.retainedAbsorptionCap = data.getFloatOr("retained_cap", 0.0f);
+            this.lastObservedAbsorptionAmount = data.getFloatOr("last_absorption", 0.0f);
+            this.lastObservedEffectAmplifier = data.getIntOr("last_amplifier", 0);
+            this.lastObservedEffectDuration = data.getIntOr("last_duration", 0);
+        });
     }
 
     @Override
-    public void writeToNbt(CompoundTag nbt, HolderLookup.Provider wrapperLookup) {
-        CompoundTag data = new CompoundTag();
+    public void writeData(ValueOutput output) {
+        ValueOutput data = output.child("diamond_absorption");
         data.putFloat("amount", this.diamondAbsorptionAmount);
         data.putFloat("effect_amount", this.effectAbsorptionAmount);
         data.putFloat("retained_cap", this.retainedAbsorptionCap);
         data.putFloat("last_absorption", this.lastObservedAbsorptionAmount);
         data.putInt("last_amplifier", this.lastObservedEffectAmplifier);
         data.putInt("last_duration", this.lastObservedEffectDuration);
-        nbt.put("diamond_absorption", data);
     }
 
     @Override

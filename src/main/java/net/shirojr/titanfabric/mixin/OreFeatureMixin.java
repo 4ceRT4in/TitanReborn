@@ -31,9 +31,9 @@ public abstract class OreFeatureMixin {
 
                 for (int i = 0; i < crystalCount; i++) {
                     int range = 1;
-                    int nx = Mth.clamp(x + Mth.nextInt(random, -range, range), 0, 15);
-                    int ny = Mth.clamp(y + Mth.nextInt(random, -range, range), 0, 15);
-                    int nz = Mth.clamp(z + Mth.nextInt(random, -range, range), 0, 15);
+                    int nx = Math.clamp(x + Mth.nextInt(random, -range, range), 0, 15);
+                    int ny = Math.clamp(y + Mth.nextInt(random, -range, range), 0, 15);
+                    int nz = Math.clamp(z + Mth.nextInt(random, -range, range), 0, 15);
 
                     if (isValidCrystalPlacement(instance, nx, ny, nz)) {
                         Direction facing = getCrystalFacing(instance, nx, ny, nz);

@@ -7,7 +7,7 @@ import net.minecraft.data.worldgen.features.OreFeatures;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -35,7 +35,7 @@ public class TitanFabricPlacedFeatures {
 
 
     public static void bootstrap(BootstrapContext<PlacedFeature> context) {
-        var configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
+        var configuredFeatures = context.lookup(Registries.FEATURE);
 
         register(context, DIAMOND_ORE, configuredFeatures.getOrThrow(OreFeatures.ORE_DIAMOND_SMALL),
                 TitanFabricOrePlacement.modifiersWithCount(UniformInt.of(5, 6),
@@ -151,7 +151,7 @@ public class TitanFabricPlacedFeatures {
     }
 
     private static void register(BootstrapContext<PlacedFeature> context, ResourceKey<PlacedFeature> key,
-                                 Holder<ConfiguredFeature<?, ?>> configuredFeature, List<PlacementModifier> modifiers) {
+                                 Holder<Feature> configuredFeature, List<PlacementModifier> modifiers) {
         context.register(key, new PlacedFeature(configuredFeature, List.copyOf(modifiers)));
     }
 }

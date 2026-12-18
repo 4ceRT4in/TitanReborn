@@ -2,6 +2,7 @@ package net.shirojr.titanfabric.cca.implementation;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.shirojr.titanfabric.TitanFabricComponents;
@@ -26,7 +27,8 @@ public class EntityExtendedInventoryImpl extends AbstractExtendedInventoryCompon
 
     @Override
     public boolean shouldDropInventory() {
-        return super.shouldDropInventory() && !this.provider.level().getGameRules().get(GameRules.KEEP_INVENTORY);
+        return super.shouldDropInventory() && !(this.provider.level() instanceof ServerLevel serverLevel
+                && serverLevel.getGameRules().get(GameRules.KEEP_INVENTORY));
     }
 
     @Override

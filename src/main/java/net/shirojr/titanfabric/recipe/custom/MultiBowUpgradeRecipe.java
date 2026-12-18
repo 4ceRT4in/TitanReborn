@@ -7,22 +7,26 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SimpleSmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.init.TitanFabricRecipeSerializers;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-public class MultiBowUpgradeRecipe implements SmithingRecipe {
+public class MultiBowUpgradeRecipe extends SimpleSmithingRecipe {
     final Ingredient base;
     final Ingredient addition;
     final ItemStack result;
 
     public MultiBowUpgradeRecipe(Ingredient base, Ingredient addition, ItemStack result) {
+        super(new Recipe.CommonInfo(true));
         this.base = base;
         this.addition = addition;
         this.result = result;
@@ -36,7 +40,7 @@ public class MultiBowUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack craft(SmithingRecipeInput input, HolderLookup.Provider lookup) {
+    public ItemStack assemble(SmithingRecipeInput input) {
         Optional<Integer> level = getValidLevel(input.base(), input.addition());
         if (level.isEmpty()) return ItemStack.EMPTY;
         ItemStack itemStack = input.base().transmuteCopy(this.result.getItem(), this.result.getCount());
@@ -45,7 +49,6 @@ public class MultiBowUpgradeRecipe implements SmithingRecipe {
         return itemStack;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registriesLookup) {
         return this.result;
     }
@@ -59,36 +62,52 @@ public class MultiBowUpgradeRecipe implements SmithingRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<MultiBowUpgradeRecipe> getSerializer() {
         return TitanFabricRecipeSerializers.MULTI_BOW_UPGRADE;
     }
 
     @Override
+    public Optional<Ingredient> templateIngredient() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Ingredient baseIngredient() {
+        return base;
+    }
+
+    @Override
+    public Optional<Ingredient> additionIngredient() {
+        return Optional.of(addition);
+    }
+
+    @Override
+    protected PlacementInfo createPlacementInfo() {
+        return PlacementInfo.createFromOptionals(List.of(templateIngredient(), Optional.of(base), additionIngredient()));
+    }
+
     public boolean isTemplateIngredient(ItemStack stack) {
         return stack.isEmpty();
     }
 
-    @Override
     public boolean isBaseIngredient(ItemStack stack) {
         return this.base.test(stack);
     }
 
-    @Override
     public boolean isAdditionIngredient(ItemStack stack) {
         return this.addition.test(stack);
     }
 
-    @Override
     public boolean isIncomplete() {
         return Stream.of(this.base, this.addition).anyMatch(Ingredient::isEmpty);
     }
 
-    public static class Serializer implements RecipeSerializer<MultiBowUpgradeRecipe> {
+    public static class Serializer {
         private static final MapCodec<MultiBowUpgradeRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
                                 Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
                                 Ingredient.CODEC.fieldOf("addition").forGetter(recipe -> recipe.addition),
-                                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
+                                ItemStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
                         )
                         .apply(instance, MultiBowUpgradeRecipe::new)
         );
@@ -96,15 +115,7 @@ public class MultiBowUpgradeRecipe implements SmithingRecipe {
                 MultiBowUpgradeRecipe.Serializer::write, MultiBowUpgradeRecipe.Serializer::read
         );
 
-        @Override
-        public MapCodec<MultiBowUpgradeRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, MultiBowUpgradeRecipe> streamCodec() {
-            return PACKET_CODEC;
-        }
+        public static final RecipeSerializer<MultiBowUpgradeRecipe> INSTANCE = new RecipeSerializer<>(CODEC, PACKET_CODEC);
 
         private static MultiBowUpgradeRecipe read(RegistryFriendlyByteBuf buf) {
             Ingredient ingredient2 = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);

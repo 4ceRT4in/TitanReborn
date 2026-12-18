@@ -31,7 +31,7 @@ public record BowScreenPacket(ItemStack selectedStack) implements CustomPacketPa
 
     public void handlePacket(ServerPlayNetworking.Context context) {
         ServerPlayer player = context.player();
-        player.displayClientMessage(Component.literal("Arrow Packet arrived on server side"), false);
-        player.displayClientMessage(Component.literal("Selected Arrow: " + selectedStack), false);
+        player.sendSystemMessage(Component.literal("Arrow Packet arrived on server side"));
+        player.sendSystemMessage(Component.literal("Selected Arrow: " + selectedStack));
     }
 }

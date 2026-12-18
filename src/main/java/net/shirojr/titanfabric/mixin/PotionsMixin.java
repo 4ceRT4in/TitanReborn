@@ -23,7 +23,7 @@ public abstract class PotionsMixin {
         boolean turtleMaster = potion.getEffects().stream()
                 .anyMatch(effect -> effect.getEffect() == MobEffects.SLOWNESS)
                 && potion.getEffects().stream()
-                .anyMatch(effect -> effect.getEffect() == MobEffects.DAMAGE_RESISTANCE);
+                .anyMatch(effect -> effect.getEffect() == MobEffects.RESISTANCE);
         if (turtleMaster) {
             MobEffectInstance slowness = potion.getEffects().stream()
                     .filter(effect -> effect.getEffect() == MobEffects.SLOWNESS)
@@ -34,7 +34,7 @@ public abstract class PotionsMixin {
                 int duration;
                 if (effect.getEffect() == MobEffects.SLOWNESS) {
                     duration = strong ? 300 : extended ? 600 : 400;
-                } else if (effect.getEffect() == MobEffects.DAMAGE_RESISTANCE) {
+                } else if (effect.getEffect() == MobEffects.RESISTANCE) {
                     duration = strong ? 200 : extended ? 500 : 300;
                 } else {
                     duration = effect.getDuration();
@@ -62,10 +62,10 @@ public abstract class PotionsMixin {
             return amplifier > 0 ? 300 : vanillaDuration > 900 ? 1200 : 600;
         }
         if (effect == MobEffects.NIGHT_VISION || effect == MobEffects.WATER_BREATHING || effect == MobEffects.SLOW_FALLING
-                || effect == MobEffects.JUMP || effect == MobEffects.INVISIBILITY) {
+                || effect == MobEffects.JUMP_BOOST || effect == MobEffects.INVISIBILITY) {
             return vanillaDuration > 3600 ? 1800 : 900;
         }
-        if (effect == MobEffects.DAMAGE_RESISTANCE && vanillaDuration <= 800) {
+        if (effect == MobEffects.RESISTANCE && vanillaDuration <= 800) {
             return amplifier > 0 ? 200 : vanillaDuration > 400 ? 600 : 300;
         }
         return vanillaDuration;

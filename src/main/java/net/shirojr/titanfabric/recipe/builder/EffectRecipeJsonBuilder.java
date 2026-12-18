@@ -1,12 +1,13 @@
 package net.shirojr.titanfabric.recipe.builder;
 
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementRequirements;
-import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.triggers.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeUnlockAdvancementBuilder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Recipe;
 import net.shirojr.titanfabric.recipe.custom.EffectRecipe;
 import net.shirojr.titanfabric.util.IngredientModule;
 
@@ -36,13 +37,11 @@ public class EffectRecipeJsonBuilder {
 
     public void offerTo(RecipeOutput exporter, Identifier recipeId) {
         this.validate(recipeId);
-        Advancement.Builder builder = exporter.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
-                .rewards(AdvancementRewards.Builder.recipe(recipeId))
-                .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(builder::addCriterion);
+        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, recipeId);
+        RecipeUnlockAdvancementBuilder builder = new RecipeUnlockAdvancementBuilder();
+        this.criteria.forEach(builder::unlockedBy);
         EffectRecipe effectRecipe = new EffectRecipe(this.base, this.modifier, this.result);
-        exporter.accept(recipeId, effectRecipe, builder.build(recipeId.withPrefix("recipes/" + EffectRecipe.CATEGORY.name().toLowerCase() + "/")));
+        exporter.accept(key, effectRecipe, builder.build(exporter, key, RecipeCategory.MISC));
     }
 
     private void validate(Identifier recipeId) {

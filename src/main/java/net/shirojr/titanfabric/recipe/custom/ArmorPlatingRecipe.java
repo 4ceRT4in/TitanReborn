@@ -1,6 +1,5 @@
 package net.shirojr.titanfabric.recipe.custom;
 
-import com.google.gson.JsonObject;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
@@ -10,7 +9,7 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SimpleSmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricItems;
@@ -18,13 +17,16 @@ import net.shirojr.titanfabric.init.TitanFabricRecipeSerializers;
 import net.shirojr.titanfabric.util.effects.ArmorPlateType;
 import net.shirojr.titanfabric.util.effects.ArmorPlatingHelper;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
-public class ArmorPlatingRecipe implements SmithingRecipe {
+public class ArmorPlatingRecipe extends SimpleSmithingRecipe {
     final Ingredient base;
     final Ingredient addition;
 
     public ArmorPlatingRecipe(Ingredient base, Ingredient addition) {
+        super(new Recipe.CommonInfo(true));
         this.base = base;
         this.addition = addition;
     }
@@ -35,7 +37,7 @@ public class ArmorPlatingRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack craft(SmithingRecipeInput input, HolderLookup.Provider lookup) {
+    public ItemStack assemble(SmithingRecipeInput input) {
         ItemStack inputStack = input.base();
         ItemStack plateStack = input.addition();
 
@@ -73,38 +75,53 @@ public class ArmorPlatingRecipe implements SmithingRecipe {
         return outputStack;
     }
 
-    @Override
     public ItemStack getResultItem(HolderLookup.Provider registriesLookup) {
         ItemStack resultStack = new ItemStack(TitanFabricItems.LEGEND_ARMOR_PLATING);
         return resultStack;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<ArmorPlatingRecipe> getSerializer() {
         return TitanFabricRecipeSerializers.ARMOR_PLATING;
     }
 
     @Override
+    public Optional<Ingredient> templateIngredient() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Ingredient baseIngredient() {
+        return base;
+    }
+
+    @Override
+    public Optional<Ingredient> additionIngredient() {
+        return Optional.of(addition);
+    }
+
+    @Override
+    protected PlacementInfo createPlacementInfo() {
+        return PlacementInfo.createFromOptionals(List.of(templateIngredient(), Optional.of(base), additionIngredient()));
+    }
+
     public boolean isTemplateIngredient(ItemStack stack) {
         return stack.isEmpty();
     }
 
-    @Override
     public boolean isBaseIngredient(ItemStack stack) {
         return this.base.test(stack);
     }
 
-    @Override
     public boolean isAdditionIngredient(ItemStack stack) {
         return this.addition.test(stack);
     }
 
-    @Override
     public boolean isIncomplete() {
         return Stream.of(this.base, this.addition).anyMatch(Ingredient::isEmpty);
     }
 
-    public static class Serializer implements RecipeSerializer<ArmorPlatingRecipe> {
+    public static class Serializer {
         private static final MapCodec<ArmorPlatingRecipe> CODEC = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
                                 Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
@@ -117,15 +134,7 @@ public class ArmorPlatingRecipe implements SmithingRecipe {
                 ArmorPlatingRecipe.Serializer::write, ArmorPlatingRecipe.Serializer::read
         );
 
-        @Override
-        public MapCodec<ArmorPlatingRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, ArmorPlatingRecipe> streamCodec() {
-            return PACKET_CODEC;
-        }
+        public static final RecipeSerializer<ArmorPlatingRecipe> INSTANCE = new RecipeSerializer<>(CODEC, PACKET_CODEC);
 
         private static ArmorPlatingRecipe read(RegistryFriendlyByteBuf buf) {
             Ingredient base = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);

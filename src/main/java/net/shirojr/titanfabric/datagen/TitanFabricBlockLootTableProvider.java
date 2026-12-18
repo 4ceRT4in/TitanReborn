@@ -12,15 +12,18 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.shirojr.titanfabric.init.TitanFabricBlocks;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 
 import java.util.concurrent.CompletableFuture;
 
 public class TitanFabricBlockLootTableProvider extends FabricBlockLootSubProvider {
+    private final CompletableFuture<HolderLookup.Provider> registryLookup;
+
     public TitanFabricBlockLootTableProvider(FabricPackOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(dataOutput, registryLookup);
+        this.registryLookup = registryLookup;
     }
 
     @Override
@@ -37,10 +40,10 @@ public class TitanFabricBlockLootTableProvider extends FabricBlockLootSubProvide
     }
 
     public LootTable.Builder addDropWithSilkAndFortune(Block drop, Item item, float min, float max) {
-        HolderLookup.RegistryLookup<Enchantment> impl = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> impl = this.registryLookup.join().lookupOrThrow(Registries.ENCHANTMENT);
         return this.createSilkTouchDispatchTable(drop,
                 this.applyExplosionDecay(drop, LootItem.lootTableItem(item)
-                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
+                        .apply(SetItemCountFunction.setCount(ContextIntProviders.between(Math.round(min), Math.round(max))))
                         .apply(ApplyBonusCount.addUniformBonusCount(impl.getOrThrow(Enchantments.FORTUNE)))
                 )
         );

@@ -1,14 +1,14 @@
 package net.shirojr.titanfabric.cca.implementation;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.shirojr.titanfabric.TitanFabricComponents;
 import net.shirojr.titanfabric.cca.component.RecoveryBufferComponent;
 import net.shirojr.titanfabric.util.effects.RecoveryProfile;
@@ -217,22 +217,21 @@ public class RecoveryBufferComponentImpl implements RecoveryBufferComponent, Aut
     }
 
     @Override
-    public void readFromNbt(CompoundTag nbt, HolderLookup.Provider wrapperLookup) {
-        if (!nbt.contains("recovery_buffer")) return;
-
-        CompoundTag data = nbt.getCompound("recovery_buffer");
-        this.activeProfile = data.contains("profile") ? RecoveryProfile.byId(data.getString("profile")) : null;
-        this.lastObservedProfile = data.contains("last_profile") ? RecoveryProfile.byId(data.getString("last_profile")) : null;
-        this.bufferAmount = data.getFloat("buffer");
-        this.healingActive = data.getBoolean("healing_active");
-        this.refillTicks = data.getInt("refill_ticks");
-        this.healTicks = data.getInt("heal_ticks");
-        this.lastObservedEffectDuration = data.getInt("last_duration");
+    public void readData(ValueInput input) {
+        input.child("recovery_buffer").ifPresent(data -> {
+            this.activeProfile = data.getString("profile").map(RecoveryProfile::byId).orElse(null);
+            this.lastObservedProfile = data.getString("last_profile").map(RecoveryProfile::byId).orElse(null);
+            this.bufferAmount = data.getFloatOr("buffer", 0.0f);
+            this.healingActive = data.getBooleanOr("healing_active", false);
+            this.refillTicks = data.getIntOr("refill_ticks", 0);
+            this.healTicks = data.getIntOr("heal_ticks", 0);
+            this.lastObservedEffectDuration = data.getIntOr("last_duration", 0);
+        });
     }
 
     @Override
-    public void writeToNbt(CompoundTag nbt, HolderLookup.Provider wrapperLookup) {
-        CompoundTag data = new CompoundTag();
+    public void writeData(ValueOutput output) {
+        ValueOutput data = output.child("recovery_buffer");
         if (this.activeProfile != null) {
             data.putString("profile", this.activeProfile.getId());
         }
@@ -244,7 +243,6 @@ public class RecoveryBufferComponentImpl implements RecoveryBufferComponent, Aut
         data.putInt("refill_ticks", this.refillTicks);
         data.putInt("heal_ticks", this.healTicks);
         data.putInt("last_duration", this.lastObservedEffectDuration);
-        nbt.put("recovery_buffer", data);
     }
 
     @Override

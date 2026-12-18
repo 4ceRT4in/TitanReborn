@@ -1,38 +1,54 @@
 package net.shirojr.titanfabric.color;
 
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ChargedProjectiles;
-import net.shirojr.titanfabric.init.TitanFabricItems;
+import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.util.LoggerUtil;
 import net.shirojr.titanfabric.util.effects.WeaponEffectData;
 import net.shirojr.titanfabric.util.effects.WeaponEffectType;
+import org.jetbrains.annotations.Nullable;
 
 public class TitanFabricColorProviders {
-    static {
-        create(TitanFabricItems.TITAN_CROSSBOW);
+    public static void register() {
+        Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE,
+                TitanFabric.getId("crossbow_projectile"), CrossbowProjectileTint.CODEC);
+        LoggerUtil.devLogger("initialising color providers");
     }
 
-    public static void create(Item item) {
-        ColorProviderRegistry.ITEM.register((stack, textureLayer) -> {
+    public record CrossbowProjectileTint(int layer) implements ItemTintSource {
+        public static final MapCodec<CrossbowProjectileTint> CODEC = RecordCodecBuilder.mapCodec(instance ->
+                instance.group(Codec.INT.optionalFieldOf("layer", 0).forGetter(CrossbowProjectileTint::layer))
+                        .apply(instance, CrossbowProjectileTint::new));
+
+        @Override
+        public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity) {
             ChargedProjectiles loadedProjectiles = stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
-            if (loadedProjectiles == null || loadedProjectiles.isEmpty()) return -1;
-            ItemStack firstProjectileStack = loadedProjectiles.getItems().get(0);
-            if (WeaponEffectData.get(firstProjectileStack, WeaponEffectType.INNATE_EFFECT).isPresent()) {
-                WeaponEffectData weaponEffectData = WeaponEffectData.get(firstProjectileStack, WeaponEffectType.INNATE_EFFECT).get();
-                if (weaponEffectData.weaponEffect().getColor() != -1) return weaponEffectData.weaponEffect().getColor();
+            if (loadedProjectiles.isEmpty()) return -1;
+
+            ItemStack projectile = loadedProjectiles.items().getFirst().create();
+            var effectData = WeaponEffectData.get(projectile, WeaponEffectType.INNATE_EFFECT);
+            if (effectData.isPresent() && effectData.get().weaponEffect().getColor() != -1) {
+                return effectData.get().weaponEffect().getColor();
             }
-            if (firstProjectileStack.has(DataComponents.POTION_CONTENTS)) {
-                var potionComponent = firstProjectileStack.get(DataComponents.POTION_CONTENTS);
-                if (textureLayer == 0 && potionComponent != null) return potionComponent.getColor();
+            if (layer == 0) {
+                var potion = projectile.get(DataComponents.POTION_CONTENTS);
+                if (potion != null) return potion.getColor();
             }
             return -1;
-        }, item);
-    }
+        }
 
-    public static void register() {
-        LoggerUtil.devLogger("initialising color providers");
+        @Override
+        public MapCodec<CrossbowProjectileTint> type() {
+            return CODEC;
+        }
     }
 }

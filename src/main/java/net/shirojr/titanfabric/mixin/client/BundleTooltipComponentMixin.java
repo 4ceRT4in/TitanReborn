@@ -169,7 +169,7 @@ public abstract class BundleTooltipComponentMixin implements ClientTooltipCompon
 
     @Unique
     private int getProgressBarFill() {
-        return Mth.clamp((int)Math.floor(this.bundleContents.weight().floatValue() * 94.0F), 0, 94);
+        return Math.clamp((int)Math.floor(this.bundleContents.weight().floatValue() * 94.0F), 0, 94);
     }
 
     @Unique

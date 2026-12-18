@@ -13,7 +13,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 public record IngredientModule(Ingredient ingredient, int[] slots) {
     public static final MapCodec<IngredientModule> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                    Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(IngredientModule::ingredient),
+                    Ingredient.CODEC.fieldOf("ingredient").forGetter(IngredientModule::ingredient),
                     Codec.INT.listOf().xmap(
                             list -> list.stream().mapToInt(Integer::intValue).toArray(),
                             array -> Arrays.stream(array).boxed().toList()

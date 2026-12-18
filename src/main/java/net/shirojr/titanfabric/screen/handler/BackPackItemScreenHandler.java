@@ -86,7 +86,7 @@ public class BackPackItemScreenHandler extends AbstractContainerMenu {
                 slotPos.y = pos.y + (slotSize * row);
                 slotPos.x = pos.x + (slotSize * column);
 
-                this.addSlot(new Slot(this.inventory, slotIndex, slotPos.x, slotPos.y) {
+                this.addSlot(new Slot(this.inventory, slotIndex, slotPos.x, slotPos.y, Slot.Section.CONTAINER) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         if (stack.getItem() instanceof BackPackItem) {
@@ -176,14 +176,14 @@ public class BackPackItemScreenHandler extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory playerInventory) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
             }
         }
     }
 
     private void addPlayerHotbar(Inventory playerInventory) {
         for (int i = 0; i < 9; i++) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142, Slot.Section.HOTBAR));
         }
     }
 

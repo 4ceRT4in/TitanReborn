@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.block.entity.DiamondFurnaceBlockEntity;
+import java.util.Set;
 
 public interface TitanFabricBlockEntities {
     BlockEntityType<DiamondFurnaceBlockEntity> DIAMOND_FURNACE = register(
@@ -20,7 +21,7 @@ public interface TitanFabricBlockEntities {
                                                                        BlockEntityType.BlockEntitySupplier<? extends T> entityFactory,
                                                                        Block... blocks) {
         return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, TitanFabric.getId(name),
-                BlockEntityType.Builder.<T>of(entityFactory, blocks).build());
+                new BlockEntityType<>(entityFactory, Set.of(blocks)));
     }
 
     static void initialize() {

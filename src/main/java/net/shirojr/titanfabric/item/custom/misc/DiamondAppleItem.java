@@ -41,7 +41,7 @@ public class DiamondAppleItem extends Item {
     protected void consumeFood(Level world, LivingEntity user, ItemStack stack) {
         FoodProperties foodComponent = stack.get(DataComponents.FOOD);
         if (foodComponent == null) return;
-        user.eat(world, stack.copy(), foodComponent);
+        foodComponent.onConsume(world, user, stack.copy(), stack.get(DataComponents.CONSUMABLE));
     }
 
     protected void applyDiamondAbsorption(LivingEntity user, int amplifier, int duration) {

@@ -1,13 +1,12 @@
 package net.shirojr.titanfabric.cca.implementation;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.shirojr.titanfabric.TitanFabricComponents;
 import net.shirojr.titanfabric.cca.component.FrostburnComponent;
 import net.shirojr.titanfabric.init.TitanFabricDamageTypes;
@@ -80,7 +79,7 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
 
     @Override
     public void setFrostburn(float newAmount, boolean limitAmount, boolean shouldSync) {
-        this.frostburn = limitAmount ? Mth.clamp(newAmount, 0, getMaxAllowedFrostburn()) : newAmount;
+        this.frostburn = limitAmount ? Math.clamp(newAmount, 0, getMaxAllowedFrostburn()) : newAmount;
         if (shouldSync) {
             sync();
         }
@@ -88,7 +87,7 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
 
     @Override
     public void forceFrostburn(float newFrostburnAmount, boolean shouldSync) {
-        newFrostburnAmount = Mth.clamp(newFrostburnAmount, 0, getMaxAllowedFrostburn());
+        newFrostburnAmount = Math.clamp(newFrostburnAmount, 0, getMaxAllowedFrostburn());
         if (newFrostburnAmount > getFrostburn()) {
             setPhase(Phase.INCREASE);
         }
@@ -128,7 +127,7 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
             this.setPhase(Phase.INCREASE);
         }
 
-        this.frostburnLimit = Mth.clamp(
+        this.frostburnLimit = Math.clamp(
                 limit,
                 0,
                 getMaxAllowedFrostburn()
@@ -182,7 +181,7 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
     public boolean shouldSyncWith(ServerPlayer player) {
         if (player.equals(provider)) return true;
 
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         if (server == null) return false;
 
         int viewDistance = server.getPlayerList().getViewDistance();
@@ -238,44 +237,37 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
     }
 
     @Override
-    public void readFromNbt(
-            CompoundTag nbtCompound,
-            HolderLookup.Provider wrapperLookup
-    ) {
-        if (nbtCompound.contains("frostburn")) {
-            CompoundTag frostburnNbt = nbtCompound.getCompound("frostburn");
+    public void readData(ValueInput input) {
+        input.child("frostburn").ifPresent(frostburnData -> {
 
             this.setFrostburn(
-                    frostburnNbt.getFloat("currentFrostburn"),
+                    frostburnData.getFloatOr("currentFrostburn", 0.0f),
                     false,
                     false
             );
 
             this.setFrostburnLimit(
-                    frostburnNbt.getFloat("limit"),
+                    frostburnData.getFloatOr("limit", 0.0f),
                     true
             );
 
             this.setFrostburnTickSpeedIncrease(
-                    frostburnNbt.getInt("tickSpeedIncrease")
+                    frostburnData.getIntOr("tickSpeedIncrease", 0)
             );
 
             this.setFrostburnTickSpeedDecrease(
-                    frostburnNbt.getInt("tickSpeedDecrease")
+                    frostburnData.getIntOr("tickSpeedDecrease", 0)
             );
 
             this.setPhase(
-                    Phase.values()[frostburnNbt.getInt("phase")]
+                    Phase.values()[frostburnData.getIntOr("phase", 0)]
             );
-        }
+        });
     }
 
     @Override
-    public void writeToNbt(
-            CompoundTag nbtCompound,
-            HolderLookup.Provider wrapperLookup
-    ) {
-        CompoundTag frostburnNbt = new CompoundTag();
+    public void writeData(ValueOutput output) {
+        ValueOutput frostburnNbt = output.child("frostburn");
 
         frostburnNbt.putFloat(
                 "currentFrostburn",
@@ -302,7 +294,6 @@ public class FrostburnComponentImpl implements FrostburnComponent, AutoSyncedCom
                 this.getPhase().ordinal()
         );
 
-        nbtCompound.put("frostburn", frostburnNbt);
     }
 
     @Override

@@ -30,5 +30,5 @@ public enum ArmorPlateType implements StringRepresentable {
 
     public static final Codec<ArmorPlateType> CODEC = StringRepresentable.fromEnum(ArmorPlateType::values);
 
-    public static final StreamCodec<ByteBuf, ArmorPlateType> PACKET_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, ArmorPlateType> PACKET_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC);
 }
