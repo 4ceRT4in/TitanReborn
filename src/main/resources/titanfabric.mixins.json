@@ -60,10 +60,8 @@
     "client.AbstractClientPlayerEntityMixin",
     "client.AbstractInventoryScreenMixin",
     "client.AnvilScreenMixin",
-    "client.ArmorFeatureRendererMixin",
     "client.BackgroundRendererMixin",
     "client.BipedEntityModelMixin",
-    "client.BufferBuilderStorageMixin",
     "client.BundleTooltipComponentMixin",
     "client.ClientPlayerEntityMixin",
     "client.EntityRenderDispatcherMixin",
@@ -73,7 +71,6 @@
     "client.InGameHudMixin",
     "client.InGameOverlayRendererMixin",
     "client.InventoryScreenMixin",
-    "client.ItemRendererMixin",
     "client.LegacyCombatCoreHeldItemRendererMixin",
     "client.PlayerEntityRendererMixin",
     "client.PlayerHeldItemFeatureRendererMixin"

@@ -20,7 +20,6 @@ import net.shirojr.titanfabric.init.TitanFabricScreenHandlers;
 import net.shirojr.titanfabric.screen.custom.BackPackItemScreen;
 import net.shirojr.titanfabric.screen.custom.DiamondFurnaceScreen;
 import net.shirojr.titanfabric.screen.custom.ExtendedInventoryScreen;
-import net.shirojr.titanfabric.util.ModelPredicateProviders;
 import net.shirojr.titanfabric.util.TitanFabricKeyBinds;
 
 import java.util.List;
@@ -34,7 +33,6 @@ public class TitanFabricClient implements ClientModInitializer {
         TitanFabricKeyBinds.register();
         TitanFabricColorProviders.register();
 
-        ModelPredicateProviders.register();
         TitanFabricS2CNetworking.initialize();
 
         @SuppressWarnings("unchecked")
