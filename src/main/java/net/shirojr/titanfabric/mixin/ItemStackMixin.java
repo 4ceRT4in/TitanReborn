@@ -1,19 +1,24 @@
 package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import org.apache.commons.lang3.function.TriConsumer;
 import net.fabricmc.fabric.api.item.v1.FabricItemStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +26,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.effect.ImmunityEffect;
@@ -33,7 +39,6 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -44,10 +49,10 @@ import java.util.function.Consumer;
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin implements FabricItemStack {
 
-    @Inject(method = "getTooltip", at = @At("RETURN"))
+    @Inject(method = "getTooltipLines", at = @At("RETURN"))
     public void getTooltip(Item.TooltipContext context, @Nullable Player player, TooltipFlag type, CallbackInfoReturnable<List<Component>> cir) {
         ItemStack stack = (ItemStack)(Object)this;
-        if (stack == null) return;
+        if (!(cir.getReturnValue() instanceof java.util.ArrayList<?>)) return;
         Item item = stack.getItem();
         if (item == TitanFabricItems.LEGEND_SWORD || item == TitanFabricItems.LEGEND_GREATSWORD || item == TitanFabricItems.LEGEND_HELMET ||
                 item == TitanFabricItems.LEGEND_CHESTPLATE || item == TitanFabricItems.LEGEND_LEGGINGS || item == TitanFabricItems.LEGEND_BOOTS ||
@@ -57,32 +62,48 @@ public abstract class ItemStackMixin implements FabricItemStack {
         }
     }
 
-    @Inject(method = "appendAttributeModifierTooltip", at = @At("HEAD"), cancellable = true)
-    private void appendAttributeModifierTooltip(Consumer<Component> textConsumer, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier, CallbackInfo ci) {
-        String name = modifier.toString();
-        if (name.contains("crit")) {
-            double d = modifier.amount();
-            textConsumer.accept(CommonComponents.space().append(Component.translatable(
-                    "attribute.modifier.equals." + modifier.operation().id(),
-                    ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(d),
-                    Component.translatable(attribute.value().getDescriptionId())
-            ).withStyle(ChatFormatting.DARK_GREEN)));
-            ItemStack stack = (ItemStack) (Object) this;
-            if (stack.getItem() instanceof TitanFabricSpearItem spear) {
-                textConsumer.accept(CommonComponents.space().append(Component.translatable(
-                        "tooltip.titanfabric.spear.range_modifier",
-                        String.format(Locale.ROOT, "%.2f", spear.getTier().rangeModifier())
-                ).withStyle(ChatFormatting.DARK_GREEN)));
-                textConsumer.accept(CommonComponents.space().append(Component.translatable(
-                        "tooltip.titanfabric.spear.effective_range",
-                        spear.getTier().range()
-                ).withStyle(ChatFormatting.DARK_GREEN)));
+    @WrapOperation(method = "addAttributeTooltips", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V"))
+    private void titanfabric$adjustAttributeTooltips(ItemStack stack, EquipmentSlotGroup slot,
+            TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer,
+            Operation<Void> original, Consumer<Component> textConsumer, TooltipDisplay display, Player player) {
+        original.call(stack, slot, (TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display>) (attribute, modifier, modifierDisplay) -> {
+            if (modifierDisplay == ItemAttributeModifiers.Display.hidden()) {
+                consumer.accept(attribute, modifier, modifierDisplay);
+                return;
             }
-            ci.cancel();
-        }
+            if (attribute.is(Attributes.ATTACK_DAMAGE) && modifier.is(Item.BASE_ATTACK_DAMAGE_ID)) {
+                int sharpnessLevel = stack.getEnchantments().keySet().stream()
+                        .filter(enchantment -> enchantment.is(Enchantments.SHARPNESS))
+                        .mapToInt(enchantment -> stack.getEnchantments().getLevel(enchantment))
+                        .findFirst().orElse(0);
+                if (sharpnessLevel > 0) {
+                    modifier = new AttributeModifier(modifier.id(), modifier.amount() + sharpnessLevel, modifier.operation());
+                }
+            }
+            if (modifier.toString().contains("crit")) {
+                Component line = CommonComponents.space().append(Component.translatable(
+                        "attribute.modifier.equals." + modifier.operation().id(),
+                        ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(modifier.amount()),
+                        Component.translatable(attribute.value().getDescriptionId())
+                ).withStyle(ChatFormatting.DARK_GREEN));
+                consumer.accept(attribute, modifier, ItemAttributeModifiers.Display.override(line));
+                if (stack.getItem() instanceof TitanFabricSpearItem spear) {
+                    textConsumer.accept(CommonComponents.space().append(Component.translatable(
+                            "tooltip.titanfabric.spear.range_modifier",
+                            String.format(Locale.ROOT, "%.2f", spear.getTier().rangeModifier())
+                    ).withStyle(ChatFormatting.DARK_GREEN)));
+                    textConsumer.accept(CommonComponents.space().append(Component.translatable(
+                            "tooltip.titanfabric.spear.effective_range", spear.getTier().range()
+                    ).withStyle(ChatFormatting.DARK_GREEN)));
+                }
+            } else {
+                consumer.accept(attribute, modifier, modifierDisplay);
+            }
+        });
     }
 
-    @ModifyExpressionValue(method = "damage(ILnet/minecraft/server/world/ServerWorld;Lnet/minecraft/server/network/ServerPlayerEntity;Ljava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;isDamageable()Z"))
+    @ModifyExpressionValue(method = "processDurabilityChange", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamageableItem()Z"))
     private boolean titanfabric$avoidDamage(boolean original, @Local(argsOnly = true) ServerPlayer player) {
         if (player == null) return original;
         if (player.hasEffect(TitanFabricStatusEffects.INDESTRUCTIBILITY)) {
@@ -101,32 +122,10 @@ public abstract class ItemStackMixin implements FabricItemStack {
         }
     }
 
-    @ModifyVariable(method = "appendAttributeModifierTooltip", at = @At(value = "STORE", ordinal = 0), ordinal = 0)
-    private double modifyDVariable(double d, Consumer<Component> textConsumer, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier) {
-        if (!(attribute.is(Attributes.ATTACK_DAMAGE) && modifier.is(Item.BASE_ATTACK_DAMAGE_ID))) return d;
-
-        ItemStack stack = (ItemStack)(Object)this;
-
-        var enchantments = stack.getEnchantments();
-        var sharpnessLevel = 0;
-
-        for (var entry : enchantments.keySet()) {
-            if (entry.is(Enchantments.SHARPNESS)) {
-                sharpnessLevel = enchantments.getLevel(entry);
-                break;
-            }
-        }
-
-        if (sharpnessLevel > 0) {
-            return d + sharpnessLevel;
-        }
-
-        return d;
-    }
-
-    @Inject(at = @At("HEAD"), method = "finishUsing")
+    @Inject(at = @At("HEAD"), method = "finishUsingItem")
     private void titanfabric$finishUsing(Level world, LivingEntity user, CallbackInfoReturnable<ItemStack> info) {
-        if (((ItemStack) (Object) this).getItem() == Items.GOLDEN_APPLE && user.getCommandSenderWorld() != null && user.getCommandSenderWorld().getGameRules().get(TitanFabricGamerules.LEGACY_ABSORPTION)) {
+        if (((ItemStack) (Object) this).is(Items.GOLDEN_APPLE) && world instanceof ServerLevel serverLevel
+                && serverLevel.getGameRules().get(TitanFabricGamerules.LEGACY_ABSORPTION)) {
             if (user.hasEffect(MobEffects.ABSORPTION)) {
                 MobEffectInstance absorptionEffect = user.getEffect(MobEffects.ABSORPTION);
                 if (absorptionEffect != null) {

@@ -113,8 +113,6 @@ public interface TitanFabricItems {
             new DiamondSwordItem(true, TitanFabricToolMaterials.DIAMOND, 6, -2.4f, SwordType.DEFAULT, null, new Item.Properties(), false));
     DiamondSwordItem DIAMOND_GREATSWORD = registerEffectSword("diamond_greatsword",
             new DiamondSwordItem(true, TitanFabricToolMaterials.DIAMOND_GREAT, removeBaseDamage(8), -3f, SwordType.GREAT_SWORD, null, new Item.Properties(), true));
-    Item NETHERITE_SWORD = new Item(new Item.Properties().fireResistant()
-            .sword(TitanFabricToolMaterials.NETHERITE.toToolMaterial(), removeBaseDamage(9), -2.4f));  // registered in ItemsMixin class
     TitanFabricSwordItem NETHERITE_GREATSWORD = register("netherite_greatsword",
             new TitanFabricSwordItem(false, TitanFabricToolMaterials.NETHERITE_GREAT, removeBaseDamage(10), -3f, SwordType.GREAT_SWORD, null, new Item.Properties().fireResistant()));
 

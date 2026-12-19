@@ -30,6 +30,7 @@
     "HungerManagerMixin",
     "InstantHealthOrDamageStatusEffectMixin",
     "ItemMixin",
+    "ItemPropertiesMixin",
     "ItemsMixin",
     "ItemStackMixin",
     "LingeringPotionItemMixin",
@@ -75,7 +76,6 @@
     "client.ItemRendererMixin",
     "client.LegacyCombatCoreHeldItemRendererMixin",
     "client.PlayerEntityRendererMixin",
-    "client.PlayerHeldItemFeatureRendererMixin",
-    "client.StatusEffectSpriteManagerMixin"
+    "client.PlayerHeldItemFeatureRendererMixin"
   ]
 }

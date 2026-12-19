@@ -38,7 +38,7 @@ public abstract class ServerPlayNetworkHandlerMixin
         super(server, connection, clientData);
     }
 
-    @Inject(method = "onClickSlot", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleContainerClick", at = @At("HEAD"), cancellable = true)
     public void onClickSlot(ServerboundContainerClickPacket packet, CallbackInfo ci) {
         if (titanfabric$triesToRemoveLockedSpear(packet)) {
             markInventoryDirty(player);
@@ -47,10 +47,9 @@ public abstract class ServerPlayNetworkHandlerMixin
         }
         if (!FireEnchantmentBanHelper.isFireEnchantmentBanEnabled(player.level())) return;
 
-        int slot = packet.getSlotNum();
-        if (slot < 0 || slot >= player.getInventory().getContainerSize()) return;
-
-        ItemStack stack = player.getInventory().getItem(slot);
+        Slot clickedSlot = titanfabric$getClickedSlot(packet.slotNum());
+        if (clickedSlot == null || clickedSlot.container != player.getInventory()) return;
+        ItemStack stack = clickedSlot.getItem();
         if (stack.isEmpty()) return;
 
         if (FireEnchantmentBanHelper.stripFireEnchantments(stack)) {
@@ -58,7 +57,7 @@ public abstract class ServerPlayNetworkHandlerMixin
         }
     }
 
-    @Inject(method = "onPlayerAction", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handlePlayerAction", at = @At("HEAD"), cancellable = true)
     private void titanfabric$preventThrowingLockedSpear(ServerboundPlayerActionPacket packet, CallbackInfo ci) {
         boolean dropAttempt = packet.getAction() == ServerboundPlayerActionPacket.Action.DROP_ITEM
                 || packet.getAction() == ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS;
@@ -70,7 +69,7 @@ public abstract class ServerPlayNetworkHandlerMixin
         ci.cancel();
     }
 
-    @Inject(method = "onCreativeInventoryAction", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleSetCreativeModeSlot", at = @At("HEAD"), cancellable = true)
     private void titanfabric$preventCreativeRemovalOfLockedSpear(ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
         int slot = packet.slotNum();
         boolean replacesLockedSlot = slot >= 1 && slot <= 45
@@ -83,14 +82,14 @@ public abstract class ServerPlayNetworkHandlerMixin
 
     @Unique
     private boolean titanfabric$triesToRemoveLockedSpear(ServerboundContainerClickPacket packet) {
-        Slot targetSlot = titanfabric$getClickedSlot(packet.getSlotNum());
+        Slot targetSlot = titanfabric$getClickedSlot(packet.slotNum());
         boolean targetIsPlayerInventory = targetSlot != null && targetSlot.container == player.getInventory();
         boolean lockedCursor = TitanFabricSpearItem.isThrowLocked(player, player.containerMenu.getCarried());
         boolean lockedTarget = targetSlot != null
                 && TitanFabricSpearItem.isThrowLocked(player, targetSlot.getItem());
         boolean lockedTargetInPlayerInventory = lockedTarget && targetIsPlayerInventory;
 
-        return switch (packet.getClickType()) {
+        return switch (packet.containerInput()) {
             case PICKUP, QUICK_CRAFT -> lockedCursor && !targetIsPlayerInventory;
             case QUICK_MOVE -> lockedTargetInPlayerInventory
                     && player.containerMenu != player.inventoryMenu;
@@ -108,7 +107,7 @@ public abstract class ServerPlayNetworkHandlerMixin
 
     @Unique
     private boolean titanfabric$triesToSwapLockedSpear(ServerboundContainerClickPacket packet, boolean targetIsPlayerInventory) {
-        int swapSlot = packet.getButtonNum();
+        int swapSlot = packet.buttonNum();
         ItemStack swappedStack = swapSlot >= 0 && swapSlot < 9
                 ? player.getInventory().getItem(swapSlot)
                 : swapSlot == 40 ? player.getOffhandItem() : ItemStack.EMPTY;
@@ -121,7 +120,7 @@ public abstract class ServerPlayNetworkHandlerMixin
         player.getInventory().setChanged();
         player.connection.send(new ClientboundContainerSetContentPacket(
                 player.containerMenu.containerId,
-                0,
+                player.containerMenu.getStateId(),
                 player.containerMenu.getItems(),
                 player.containerMenu.getCarried()
         ));

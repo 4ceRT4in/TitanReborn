@@ -2,7 +2,7 @@ package net.shirojr.titanfabric.mixin.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
 import net.minecraft.network.chat.Component;
@@ -28,20 +28,20 @@ public abstract class AnvilScreenMixin extends ItemCombinerScreen<AnvilMenu> {
         super(handler, playerInventory, title, texture);
     }
 
-    @Inject(method = "drawForeground", at = @At("TAIL"))
-    protected void drawForeground(GuiGraphics context, int mouseX, int mouseY, CallbackInfo ci) {
+    @Inject(method = "extractLabels", at = @At("TAIL"))
+    protected void titanfabric$extractLabels(GuiGraphicsExtractor context, CallbackInfo ci) {
         boolean netherite = ((AnvilScreenHandlerAccessor) this.menu).titanfabric$requiresNetherite();
         if (netherite && !this.menu.getSlot(this.menu.getResultSlot()).hasItem()) {
             int k = this.imageWidth - 8 - this.font.width(REQUIRES_NETHERITE_ANVIL_TEXT) - 2;
             context.fill(k - 2, 67, this.imageWidth - 8, 79, 1325400064);
-            context.drawString(this.font, REQUIRES_NETHERITE_ANVIL_TEXT, k, 69, 0xFFFFFF);
+            context.text(this.font, REQUIRES_NETHERITE_ANVIL_TEXT, k, 69, 0xFFFFFF);
             return;
         }
         boolean plating = ((AnvilScreenHandlerAccessor) this.menu).titanfabric$hasPlating();
         if (plating && !this.menu.getSlot(this.menu.getResultSlot()).hasItem()) {
             int k = this.imageWidth - 8 - this.font.width(HAS_PLATING_TEXT) - 2;
             context.fill(k - 2, 67, this.imageWidth - 8, 79, 1325400064);
-            context.drawString(this.font, HAS_PLATING_TEXT, k, 69, 0xFFFFFF);
+            context.text(this.font, HAS_PLATING_TEXT, k, 69, 0xFFFFFF);
         }
     }
 }
