@@ -32,8 +32,8 @@ public class ParachuteFeatureRendererEventHandler {
 
     public static void register() {
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
-            if (entityRenderer instanceof AvatarRenderer) {
-                registrationHelper.register(new ParachuteFeatureRenderer(entityRenderer, context.getModelSet()));
+            if (entityRenderer instanceof AvatarRenderer<?> avatarRenderer) {
+                registrationHelper.register(new ParachuteFeatureRenderer(avatarRenderer));
             }
         });
     }

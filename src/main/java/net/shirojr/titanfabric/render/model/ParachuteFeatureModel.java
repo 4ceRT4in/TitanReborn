@@ -11,24 +11,20 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 @SuppressWarnings("rawtypes")
 @Environment(EnvType.CLIENT)
-public class ParachuteFeatureModel extends HierarchicalModel {
-    private final ModelPart root;
+public class ParachuteFeatureModel extends EntityModel<AvatarRenderState> {
     private final ModelPart glider;
     private final ModelPart strings;
 
     public ParachuteFeatureModel(ModelPart root) {
-        this.root = root;
+        super(root, RenderTypes::entityCutout);
         this.glider = root.getChild("glider");
         this.strings = root.getChild("strings");
         getModelData();
-    }
-
-    @Override
-    public ModelPart root() {
-        return root;
     }
 
     public static LayerDefinition getModelData() {
@@ -56,7 +52,7 @@ public class ParachuteFeatureModel extends HierarchicalModel {
     }
 
     @Override
-    public void setupAnim(Entity entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
+    public void setupAnim(AvatarRenderState state) {
 
     }
 }

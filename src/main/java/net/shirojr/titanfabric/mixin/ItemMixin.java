@@ -1,71 +1,60 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.*;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.Equippable;
 import net.shirojr.titanfabric.util.effects.ArmorPlateType;
 import net.shirojr.titanfabric.util.effects.ArmorPlatingHelper;
-import net.shirojr.titanfabric.util.items.Anvilable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 @Mixin(Item.class)
 public abstract class ItemMixin {
-    @Redirect(method = "isEnchantable", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;contains(Lnet/minecraft/component/ComponentType;)Z"))
-    private boolean titanfabric$enchantmentProductIsEnchantable(ItemStack instance, DataComponentType<Integer> componentType) {
-        return instance.has(DataComponents.MAX_DAMAGE) || instance.getItem() instanceof Anvilable;
-    }
+    @Inject(method = "appendHoverText", at = @At("TAIL"))
+    private void titanfabric$appendTooltip(ItemStack stack, Item.TooltipContext context,
+                                           TooltipDisplay display, Consumer<Component> tooltip,
+                                           TooltipFlag type, CallbackInfo ci) {
+        if (stack.is(Items.SHIELD)) {
+            tooltip.accept(Component.translatable("tooltip.titanfabric.attribute.shieldCooldown", "5"));
+        }
 
-    @Inject(method = "appendTooltip", at = @At("TAIL"))
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag type, CallbackInfo ci) {
-        if(stack.getItem() instanceof ArmorItem) {
-            if (stack.getItem() == Items.NETHERITE_HELMET || stack.getItem() == Items.NETHERITE_CHESTPLATE || stack.getItem() == Items.NETHERITE_LEGGINGS || stack.getItem() == Items.NETHERITE_BOOTS) {
-                tooltip.add(Component.translatable("tooltip.titanfabric.netherite_effect"));
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        if (equippable != null && switch (equippable.slot()) {
+            case HEAD, CHEST, LEGS, FEET -> true;
+            default -> false;
+        }) {
+            if (stack.is(Items.NETHERITE_HELMET) || stack.is(Items.NETHERITE_CHESTPLATE)
+                    || stack.is(Items.NETHERITE_LEGGINGS) || stack.is(Items.NETHERITE_BOOTS)) {
+                tooltip.accept(Component.translatable("tooltip.titanfabric.netherite_effect"));
             }
-            if (stack.getItem() == Items.DIAMOND_HELMET || stack.getItem() == Items.DIAMOND_CHESTPLATE || stack.getItem() == Items.DIAMOND_LEGGINGS || stack.getItem() == Items.DIAMOND_BOOTS) {
-                tooltip.add(Component.translatable("tooltip.titanfabric.diamondArmor"));
+            if (stack.is(Items.DIAMOND_HELMET) || stack.is(Items.DIAMOND_CHESTPLATE)
+                    || stack.is(Items.DIAMOND_LEGGINGS) || stack.is(Items.DIAMOND_BOOTS)) {
+                tooltip.accept(Component.translatable("tooltip.titanfabric.diamondArmor"));
             }
-            if (ArmorPlatingHelper.hasArmorPlating(stack)) {
-                ArmorPlateType plateType = ArmorPlatingHelper.getArmorPlatingType(stack);
-                if (plateType != null) {
-                    switch (plateType) {
-                        case CITRIN:
-                            tooltip.add(Component.translatable("tooltip.titanfabric.citrin_armor_plating_equipped"));
-                            break;
-                        case DIAMOND:
-                            tooltip.add(Component.translatable("tooltip.titanfabric.diamond_armor_plating_equipped"));
-                            break;
-                        case NETHERITE:
-                            tooltip.add(Component.translatable("tooltip.titanfabric.netherite_armor_plating_equipped"));
-                            break;
-                        case LEGEND:
-                            tooltip.add(Component.translatable("tooltip.titanfabric.legend_armor_plating_equipped"));
-                            break;
-                        case EMBER:
-                            tooltip.add(Component.translatable("tooltip.titanfabric.ember_armor_plating_equipped"));
-                            break;
-                        default:
-                            break;
-                    }
-                }
+            ArmorPlateType plateType = ArmorPlatingHelper.getArmorPlatingType(stack);
+            if (plateType != null) {
+                String key = switch (plateType) {
+                    case CITRIN -> "citrin";
+                    case DIAMOND -> "diamond";
+                    case NETHERITE -> "netherite";
+                    case LEGEND -> "legend";
+                    case EMBER -> "ember";
+                };
+                tooltip.accept(Component.translatable("tooltip.titanfabric." + key + "_armor_plating_equipped"));
             }
         }
-        if (stack.getItem() instanceof SwordItem) {
-            if(stack.getItem() == Items.DIAMOND_SWORD) {
-                tooltip.add(Component.translatable("tooltip.titanfabric.diamond_sword"));
-            }
+
+        if (stack.is(Items.DIAMOND_SWORD)) {
+            tooltip.accept(Component.translatable("tooltip.titanfabric.diamond_sword"));
         }
     }
 }

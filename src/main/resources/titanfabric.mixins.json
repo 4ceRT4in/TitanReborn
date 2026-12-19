@@ -12,9 +12,7 @@
     "AbstractFireBlockMixin",
     "AbstractFurnaceBlockEntityMixin",
     "AnvilScreenHandlerMixin",
-    "ArmorItemMixin",
     "BowItemMixin",
-    "BrewingRecipeRegistryMixin",
     "BundleContentsComponentBuilderMixin",
     "BundleContentsComponentMixin",
     "CrossbowItemMixin",
@@ -46,14 +44,13 @@
     "PotionEntityMixin",
     "ServerPlayerEntityMixin",
     "ServerPlayNetworkHandlerMixin",
-    "ShieldItemMixin",
     "SmithingTransformRecipeMixin",
     "SnowballEntityMixin",
     "SoulFireBlockMixin",
     "SplashPotionItemMixin",
     "StatusEffectInstanceMixin",
     "StatusEffectsMixin",
-    "SwordItemMixin"
+    "ToolMaterialMixin"
   ],
   "injectors": {
     "defaultRequire": 1
@@ -63,7 +60,6 @@
     "client.AbstractInventoryScreenMixin",
     "client.AnvilScreenMixin",
     "client.ArmorFeatureRendererMixin",
-    "client.ArrowEntityRendererMixin",
     "client.BackgroundRendererMixin",
     "client.BipedEntityModelMixin",
     "client.BufferBuilderStorageMixin",

@@ -3,7 +3,7 @@ package net.shirojr.titanfabric.mixin;
 import net.shirojr.titanfabric.util.items.EnchantmentRestrictionHelper;
 import net.shirojr.titanfabric.util.items.FireEnchantmentBanHelper;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
@@ -30,13 +30,13 @@ import java.util.stream.Stream;
 public class EnchantmentScreenHandlerMixin {
     @Final
     @Shadow
-    private ContainerLevelAccess context;
+    private ContainerLevelAccess access;
 
     @ModifyArgs(
-            method = "generateEnchantments(Lnet/minecraft/registry/DynamicRegistryManager;Lnet/minecraft/item/ItemStack;II)Ljava/util/List;",
+            method = "getEnchantmentList(Lnet/minecraft/core/HolderGetter$Provider;Lnet/minecraft/world/item/ItemStack;II)Ljava/util/List;",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/enchantment/EnchantmentHelper;generateEnchantments(Lnet/minecraft/util/math/random/Random;Lnet/minecraft/item/ItemStack;ILjava/util/stream/Stream;)Ljava/util/List;"
+                    target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;selectEnchantment(Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/item/ItemStack;ILjava/util/stream/Stream;)Ljava/util/List;"
             )
     )
     private void titanfabric$excludeBlockedEnchantmentsBeforeSelection(Args args) {
@@ -55,16 +55,16 @@ public class EnchantmentScreenHandlerMixin {
     }
 
     @Inject(
-            method = "generateEnchantments(Lnet/minecraft/registry/DynamicRegistryManager;Lnet/minecraft/item/ItemStack;II)Ljava/util/List;",
+            method = "getEnchantmentList(Lnet/minecraft/core/HolderGetter$Provider;Lnet/minecraft/world/item/ItemStack;II)Ljava/util/List;",
             at = @At("RETURN"),
             cancellable = true
     )
-    private void titanfabric$banUnbreakingOnTitanItems(RegistryAccess registryManager, ItemStack stack, int slot, int level, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
+    private void titanfabric$banUnbreakingOnTitanItems(HolderGetter.Provider registries, ItemStack stack, int slot, int level, CallbackInfoReturnable<List<EnchantmentInstance>> cir) {
         List<EnchantmentInstance> filteredEntries = cir.getReturnValue();
 
         if (EnchantmentRestrictionHelper.shouldBanUnbreakingFromEnchantingTable(stack)) {
             filteredEntries = filteredEntries.stream()
-                    .filter(entry -> !entry.enchantment.is(Enchantments.UNBREAKING))
+                    .filter(entry -> !entry.enchantment().is(Enchantments.UNBREAKING))
                     .toList();
         }
 
@@ -74,7 +74,7 @@ public class EnchantmentScreenHandlerMixin {
 
         filteredEntries = filteredEntries.stream()
                 .filter(entry -> !(stack.getItem() instanceof TitanFabricSpearItem)
-                        || !entry.enchantment.is(Enchantments.FIRE_ASPECT))
+                        || !entry.enchantment().is(Enchantments.FIRE_ASPECT))
                 .map(EnchantmentScreenHandlerMixin::titanfabric$capTableOnlyLevel)
                 .toList();
 
@@ -84,13 +84,13 @@ public class EnchantmentScreenHandlerMixin {
     @Unique
     private Level titanfabric$getContextWorld() {
         final Level[] worldRef = new Level[1];
-        this.context.execute((world, pos) -> worldRef[0] = world);
+        this.access.execute((world, pos) -> worldRef[0] = world);
         return worldRef[0];
     }
 
     @Unique
     private static EnchantmentInstance titanfabric$capTableOnlyLevel(EnchantmentInstance entry) {
-        int maximum = OverpoweredEnchantmentsHelper.getNormalMaximum(entry.enchantment);
-        return entry.level <= maximum ? entry : new EnchantmentInstance(entry.enchantment, maximum);
+        int maximum = OverpoweredEnchantmentsHelper.getNormalMaximum(entry.enchantment());
+        return entry.level() <= maximum ? entry : new EnchantmentInstance(entry.enchantment(), maximum);
     }
 }
