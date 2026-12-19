@@ -1,17 +1,16 @@
 package net.shirojr.titanfabric.render.renderer;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.DeltaTracker;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.cca.component.RecoveryBufferComponent;
 
-public class RecoveryBufferHudRenderer implements HudRenderCallback {
+public class RecoveryBufferHudRenderer implements HudElement {
     private static final Identifier HEART_CONTAINER_TEXTURE = Identifier.withDefaultNamespace("hud/heart/container");
     private static final Identifier HEART_FULL_TEXTURE = Identifier.withDefaultNamespace("hud/heart/full");
     private static final Identifier HEART_HALF_TEXTURE = Identifier.withDefaultNamespace("hud/heart/half");
@@ -24,7 +23,7 @@ public class RecoveryBufferHudRenderer implements HudRenderCallback {
     private static final int HEARTS_PER_ROW = 3;
 
     @Override
-    public void onHudRender(GuiGraphics context, DeltaTracker tickCounter) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || player.isSpectator() || player.isCreative()) return;
 
@@ -51,7 +50,7 @@ public class RecoveryBufferHudRenderer implements HudRenderCallback {
         for (int i = 0; i < maxHearts; i++) {
             int x = getHeartX(startX, i);
             int y = getHeartY(startY, i, rows);
-            context.blitSprite(HEART_CONTAINER_TEXTURE, x, y, 0, 9, 9);
+            context.blitSprite(GuiPipeline.TEXTURED, HEART_CONTAINER_TEXTURE, x, y, 9, 9);
         }
 
         for (int i = 0; i < fullHearts; i++) {
@@ -73,18 +72,14 @@ public class RecoveryBufferHudRenderer implements HudRenderCallback {
         return startY + (visualRow * ROW_SPACING);
     }
 
-    private static void drawHeart(GuiGraphics context, int x, int y, boolean half, float thawAlpha) {
+    private static void drawHeart(GuiGraphicsExtractor context, int x, int y, boolean half, float thawAlpha) {
         Identifier vanillaTexture = half ? HEART_HALF_TEXTURE : HEART_FULL_TEXTURE;
         Identifier recoveryTexture = half ? RECOVERY_HALF_TEXTURE : RECOVERY_FULL_TEXTURE;
 
         if (thawAlpha < 0.99f) {
-            context.blitSprite(vanillaTexture, x, y, 0, 9, 9);
+            context.blitSprite(GuiPipeline.TEXTURED, vanillaTexture, x, y, 9, 9);
         }
 
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, thawAlpha);
-        context.blitSprite(recoveryTexture, x, y, 0, 9, 9);
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        RenderSystem.disableBlend();
+        context.blitSprite(GuiPipeline.TEXTURED, recoveryTexture, x, y, 9, 9, thawAlpha);
     }
 }

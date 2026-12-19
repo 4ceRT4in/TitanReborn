@@ -1,16 +1,15 @@
 package net.shirojr.titanfabric.render.renderer;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.DeltaTracker;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.util.items.SelectableArrow;
 
-public class ArrowSelectionHudRenderer implements HudRenderCallback {
+public class ArrowSelectionHudRenderer implements HudElement {
     @Override
-    public void onHudRender(GuiGraphics drawContext, DeltaTracker tickCounter) {
+    public void extractRenderState(GuiGraphicsExtractor drawContext) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || player.isSpectator()) return;
         ItemStack weaponStack;
@@ -29,7 +28,7 @@ public class ArrowSelectionHudRenderer implements HudRenderCallback {
         if (!player.getOffhandItem().isEmpty()) {
             y -= 25;
         }
-        drawContext.renderItem(selectedArrowStack, x, y);
-        drawContext.renderItemDecorations(Minecraft.getInstance().font, selectedArrowStack, x, y);
+        drawContext.item(selectedArrowStack, x, y);
+        drawContext.itemDecorations(Minecraft.getInstance().font, selectedArrowStack, x, y);
     }
 }

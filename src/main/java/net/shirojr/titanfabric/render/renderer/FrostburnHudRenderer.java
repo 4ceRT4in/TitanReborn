@@ -1,15 +1,15 @@
 package net.shirojr.titanfabric.render.renderer;
 
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.DeltaTracker;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.cca.component.FrostburnComponent;
 
-public class FrostburnHudRenderer implements HudRenderCallback {
+public class FrostburnHudRenderer implements HudElement {
     public static final int SPRITE_SIZE = 9;
     private static final int HEARTS_PER_ROW = 10;
     private static final int VERTICAL_SPRITE_GAP = 10;
@@ -42,7 +42,7 @@ public class FrostburnHudRenderer implements HudRenderCallback {
     }
 
     @Override
-    public void onHudRender(GuiGraphics context, DeltaTracker tickCounter) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || player.isSpectator() || player.isCreative()) return;
         FrostburnComponent frostburnComponent = FrostburnComponent.get(player);
@@ -84,8 +84,8 @@ public class FrostburnHudRenderer implements HudRenderCallback {
         }
     }
 
-    private static void drawHeart(GuiGraphics context, int x, int y, boolean half) {
+    private static void drawHeart(GuiGraphicsExtractor context, int x, int y, boolean half) {
         Identifier textureIdentifier = TitanFabric.getId("hud/heart/frozen_" + (half ? "half" : "full"));
-        context.blitSprite(textureIdentifier, x, y, 0, SPRITE_SIZE, SPRITE_SIZE);
+        context.blitSprite(GuiPipeline.TEXTURED, textureIdentifier, x, y, SPRITE_SIZE, SPRITE_SIZE);
     }
 }
