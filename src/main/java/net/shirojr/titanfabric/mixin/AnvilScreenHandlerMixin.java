@@ -37,7 +37,7 @@ import java.util.function.BiConsumer;
 public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implements AnvilScreenHandlerAccessor {
     @Shadow
     @Final
-    private DataSlot levelCost;
+    private DataSlot cost;
     @Unique
     private boolean isNetherite;
     @Unique
@@ -48,10 +48,10 @@ public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implement
     private boolean fireEnchantmentBanEnabled;
 
     public AnvilScreenHandlerMixin(@Nullable MenuType<?> type, int syncId, Inventory playerInventory, ContainerLevelAccess context) {
-        super(type, syncId, playerInventory, context);
+        super(type, syncId, playerInventory, context, null);
     }
 
-    @Inject(method = "updateResult", at = @At("HEAD"))
+    @Inject(method = "createResult", at = @At("HEAD"))
     private void cacheAnvilType(CallbackInfo ci) {
         isNetherite = false;
         fireEnchantmentBanEnabled = false;
@@ -63,13 +63,13 @@ public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implement
         hasPlating = false;
     }
 
-    @ModifyExpressionValue(method = "updateResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;isDamageable()Z", ordinal = 1))
+    @ModifyExpressionValue(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isDamageableItem()Z", ordinal = 1))
     private boolean titanfabric$modifyIsDamageableCheck(boolean original) {
         ItemStack itemStack = this.inputSlots.getItem(0).copy();
         return original || itemStack.getItem() instanceof Anvilable;
     }
 
-    @Inject(method = "updateResult", at = @At("RETURN"))
+    @Inject(method = "createResult", at = @At("RETURN"))
     private void updateResultReturn(CallbackInfo ci) {
         ItemStack result = this.resultSlots.getItem(0);
         ItemStack baseInput = this.inputSlots.getItem(0);
@@ -80,7 +80,7 @@ public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implement
                 && sacrificeInput.is(TitanFabricItems.ENCHANTED_DIAMOND_APPLE)
                 && result.getDamageValue() < baseInput.getDamageValue()) {
             this.resultSlots.setItem(0, ItemStack.EMPTY);
-            this.levelCost.set(0);
+            this.cost.set(0);
             this.broadcastChanges();
             return;
         }
@@ -89,7 +89,7 @@ public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implement
             if (FireEnchantmentBanHelper.isRestrictedCombatItem(baseInput)
                     && FireEnchantmentBanHelper.hasBlockedFireEnchantment(sacrificeInput)) {
                 this.resultSlots.setItem(0, ItemStack.EMPTY);
-                this.levelCost.set(0);
+                this.cost.set(0);
                 this.broadcastChanges();
                 return;
             }
@@ -102,7 +102,7 @@ public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implement
 
         if (!result.isEmpty() && ArmorPlatingHelper.hasArmorPlating(result)) {
             this.resultSlots.setItem(0, ItemStack.EMPTY);
-            this.levelCost.set(0);
+            this.cost.set(0);
             hasPlating = true;
             this.broadcastChanges();
             return;
@@ -112,7 +112,7 @@ public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implement
         if (isNetherite && !result.isEmpty() && hasOverpoweredEnchantment
                 && !OverpoweredEnchantmentsHelper.isValidNetheriteAnvilCombination(baseInput, sacrificeInput, result)) {
             this.resultSlots.setItem(0, ItemStack.EMPTY);
-            this.levelCost.set(0);
+            this.cost.set(0);
             this.broadcastChanges();
             return;
         }
@@ -120,7 +120,7 @@ public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implement
             if (!result.isEmpty() && EnchantmentHelper.canStoreEnchantments(result)) {
                 if (hasOverpoweredEnchantment) {
                     this.resultSlots.setItem(0, ItemStack.EMPTY);
-                    this.levelCost.set(0);
+                    this.cost.set(0);
                     requiresNetherite = true;
                     this.broadcastChanges();
                     return;
@@ -131,7 +131,7 @@ public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implement
         requiresNetherite = false;
     }
 
-    @WrapOperation(method = "onTakeOutput", at = @At(value = "INVOKE", target = "Lnet/minecraft/screen/ScreenHandlerContext;run(Ljava/util/function/BiConsumer;)V"))
+    @WrapOperation(method = "onTake", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/ContainerLevelAccess;execute(Ljava/util/function/BiConsumer;)V"))
     private void titanFabric$changedWorldEventHandlerForAnvil(ContainerLevelAccess ctx, BiConsumer<Level, BlockPos> fn, Operation<Void> original) {
         if (!isNetherite) {
             original.call(ctx, fn);
@@ -140,23 +140,12 @@ public abstract class AnvilScreenHandlerMixin extends ItemCombinerMenu implement
         }
     }
 
-    @WrapOperation(method = "updateResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/screen/Property;set(I)V", ordinal = 4))
-    private void reduceXpCost(DataSlot instance, int originalXp, Operation<Void> original) {
-        int xp = isNetherite ? Math.max(1, originalXp / 2) : originalXp;
-        original.call(instance, xp);
-    }
-
-    @Inject(method = "updateResult", at = @At("TAIL"))
+    @Inject(method = "createResult", at = @At("TAIL"))
     private void updateResult(CallbackInfo ci) {
-        int raw = levelCost.get();
+        int raw = cost.get();
         if (raw == 0) return;
         int display = isNetherite ? Math.max(1, raw / 2) : raw;
-        levelCost.set(display);
-    }
-
-    @ModifyReturnValue(method = "getLevelCost", at = @At("RETURN"))
-    private int getLevelCost(int original) {
-        return isNetherite ? Math.max(0, original / 2) : original;
+        cost.set(display);
     }
 
     @Override
