@@ -66,12 +66,13 @@
     "client.BundleTooltipComponentMixin",
     "client.ClientPlayerEntityMixin",
     "client.EntityRenderDispatcherMixin",
+    "client.EntityRenderStateMixin",
+    "client.FlameFeatureRendererMixin",
     "client.HeldItemRendererMixin",
     "client.InGameHudDiamondAbsorptionMixin",
     "client.InGameHudMixin",
     "client.InGameOverlayRendererMixin",
     "client.InventoryScreenMixin",
-    "client.LegacyCombatCoreHeldItemRendererMixin",
     "client.PlayerEntityRendererMixin",
     "client.PlayerHeldItemFeatureRendererMixin"
   ]

@@ -2,8 +2,9 @@ package net.shirojr.titanfabric.mixin.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -12,11 +13,12 @@ import net.shirojr.titanfabric.cca.component.DiamondAbsorptionComponent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Environment(EnvType.CLIENT)
-@Mixin(Gui.class)
+@Mixin(Hud.class)
 public class InGameHudDiamondAbsorptionMixin {
     @Unique
     private int titanfabric$totalAbsorptionHeartsToRender;
@@ -27,8 +29,8 @@ public class InGameHudDiamondAbsorptionMixin {
     @Unique
     private int titanfabric$currentDiamondHeartMode;
 
-    @Inject(method = "renderHealthBar", at = @At("HEAD"))
-    private void titanfabric$prepareDiamondAbsorptionHearts(GuiGraphics context, Player player, int x, int y,
+    @Inject(method = "extractHearts", at = @At("HEAD"))
+    private void titanfabric$prepareDiamondAbsorptionHearts(GuiGraphicsExtractor context, Player player, int x, int y,
                                                             int lines, int regeneratingHeartIndex, float maxHealth,
                                                             int lastHealth, int health, int absorption, boolean blinking,
                                                             CallbackInfo ci) {
@@ -39,27 +41,27 @@ public class InGameHudDiamondAbsorptionMixin {
         this.titanfabric$currentDiamondHeartMode = 0;
     }
 
-    @Inject(method = "drawHeart", at = @At("HEAD"), cancellable = true)
-    private void titanfabric$replaceAbsorptionHeartTexture(GuiGraphics context, Gui.HeartType type, int x, int y,
+    @Inject(method = "extractHeart", at = @At("HEAD"), cancellable = true)
+    private void titanfabric$replaceAbsorptionHeartTexture(GuiGraphicsExtractor context, @Coerce Object type, int x, int y,
                                                            boolean hardcore, boolean blinking, boolean half, CallbackInfo ci) {
         this.titanfabric$currentDiamondHeartMode = 0;
-        if (type != Gui.HeartType.ABSORBING) return;
+        if (!(type instanceof Enum<?> heartType) || !heartType.name().equals("ABSORBING")) return;
         this.titanfabric$currentDiamondHeartMode = titanfabric$getDiamondHeartMode();
         if (this.titanfabric$currentDiamondHeartMode != 2) return;
 
         Identifier texture = TitanFabric.getId("hud/heart/diamond_absorption_" + (half ? "half" : "full"));
-        context.blitSprite(texture, x, y, 0, 9, 9);
+        context.blitSprite(GuiPipeline.TEXTURED, texture, x, y, 9, 9);
         ci.cancel();
     }
 
-    @Inject(method = "drawHeart", at = @At("TAIL"))
-    private void titanfabric$overlayHalfDiamondHeart(GuiGraphics context, Gui.HeartType type, int x, int y,
+    @Inject(method = "extractHeart", at = @At("TAIL"))
+    private void titanfabric$overlayHalfDiamondHeart(GuiGraphicsExtractor context, @Coerce Object type, int x, int y,
                                                      boolean hardcore, boolean blinking, boolean half, CallbackInfo ci) {
-        if (type != Gui.HeartType.ABSORBING) return;
+        if (!(type instanceof Enum<?> heartType) || !heartType.name().equals("ABSORBING")) return;
         if (this.titanfabric$currentDiamondHeartMode != 1) return;
 
         Identifier texture = TitanFabric.getId("hud/heart/diamond_absorption_half");
-        context.blitSprite(texture, x, y, 0, 9, 9);
+        context.blitSprite(GuiPipeline.TEXTURED, texture, x, y, 9, 9);
     }
 
     @Unique

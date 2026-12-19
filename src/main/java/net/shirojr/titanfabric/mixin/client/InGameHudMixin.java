@@ -1,23 +1,19 @@
 package net.shirojr.titanfabric.mixin.client;
 
 import com.google.common.collect.Ordering;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.MobEffectTextureManager;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.shirojr.titanfabric.effect.ImmunityEffect;
 import net.shirojr.titanfabric.init.TitanFabricGamerules;
@@ -37,25 +33,25 @@ import java.util.Iterator;
 import java.util.List;
 
 @Environment(EnvType.CLIENT)
-@Mixin(Gui.class)
+@Mixin(Hud.class)
 public abstract class InGameHudMixin {
     @Final
     @Shadow
-    private Minecraft client;
+    private Minecraft minecraft;
 
 
     @Shadow
     @Final
-    private static Identifier EFFECT_BACKGROUND_TEXTURE;
+    private static Identifier EFFECT_BACKGROUND_SPRITE;
 
-    @Inject(method = "render", at = @At("HEAD"))
-    public void render(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
-        renderArmorPlatingOverlay(context, tickCounter);
+    @Inject(method = "extractRenderState", at = @At("HEAD"))
+    public void render(GuiGraphicsExtractor context, CallbackInfo ci) {
+        renderArmorPlatingOverlay(context);
     }
 
-    @Inject(method = "renderStatusEffectOverlay", at = @At("TAIL"))
-    private void renderBlockedImmunityEffectIcon(GuiGraphics context, DeltaTracker tickCounter, CallbackInfo ci) {
-        var player = client.player;
+    @Inject(method = "extractEffects", at = @At("TAIL"))
+    private void renderBlockedImmunityEffectIcon(GuiGraphicsExtractor context, CallbackInfo ci) {
+        var player = minecraft.player;
         if (player == null) return;
 
         MobEffect blockedEffect = ImmunityEffect.getBlockedEffects(player.getUUID());
@@ -64,14 +60,8 @@ public abstract class InGameHudMixin {
         var effects = player.getActiveEffects();
         if (effects.isEmpty()) return;
 
-        Screen currentScreen = client.screen;
-        if (currentScreen instanceof EffectRenderingInventoryScreen<?> inventoryScreen && inventoryScreen.canSeeEffects()) {
-            return;
-        }
-
-        MobEffectTextureManager spriteManager = client.getMobEffectTextures();
         Holder<MobEffect> blockedEffectEntry = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(blockedEffect);
-        TextureAtlasSprite blockedEffectSprite = spriteManager.get(blockedEffectEntry);
+        Identifier blockedEffectSprite = Hud.getMobEffectSprite(blockedEffectEntry);
 
         int beneficialEffects = 0;
         int harmfulEffects = 0;
@@ -82,7 +72,7 @@ public abstract class InGameHudMixin {
             Holder<MobEffect> effectType = effect.getEffect();
             int x = context.guiWidth();
             int y = 1;
-            if (client.isDemo()) y += 15;
+            if (minecraft.isDemo()) y += 15;
 
             if (effectType.value().isBeneficial()) {
                 beneficialEffects++;
@@ -95,27 +85,17 @@ public abstract class InGameHudMixin {
 
             if (!effectType.equals(TitanFabricStatusEffects.IMMUNITY)) continue;
 
-            RenderSystem.enableBlend();
-            context.pose().pushPose();
-            context.pose().translate(0.0F, 0.0F, 300.0F);
-            context.blit(x + 13, y + 13, 0, 10, 10, blockedEffectSprite);
-            context.pose().popPose();
-            RenderSystem.disableBlend();
+            context.blitSprite(GuiPipeline.TEXTURED, blockedEffectSprite, x + 13, y + 13, 10, 10);
             return;
         }
     }
 
     @SuppressWarnings("unused")
     @Unique
-    private void renderArmorPlatingOverlay(GuiGraphics context, DeltaTracker tickCounter) {
-        var player = client.player;
+    private void renderArmorPlatingOverlay(GuiGraphicsExtractor context) {
+        var player = minecraft.player;
         if (player == null) return;
         if (!titanfabric$shouldRenderArmorHudOverlay()) return;
-
-        Screen currentScreen = this.client.screen;
-        if (currentScreen instanceof EffectRenderingInventoryScreen) {
-            return;
-        }
 
         List<ItemStack> armorToRender = new ArrayList<>();
 
@@ -129,45 +109,37 @@ public abstract class InGameHudMixin {
         }
 
         for (ItemStack armorItem : orderedArmor) {
-            if (armorItem.isEmpty() || !(armorItem.getItem() instanceof ArmorItem)) continue;
+            if (armorItem.isEmpty() || !armorItem.has(DataComponents.EQUIPPABLE)) continue;
             armorToRender.add(armorItem);
         }
 
         if (armorToRender.isEmpty()) return;
 
-        RenderSystem.enableBlend();
-
         int y = 1;
         for (ItemStack armorItem : armorToRender) {
             int x = 1;
 
-            context.blitSprite(EFFECT_BACKGROUND_TEXTURE, x, y, 24, 24);
+            context.blitSprite(GuiPipeline.TEXTURED, EFFECT_BACKGROUND_SPRITE, x, y, 24, 24);
 
             if (armorItem.isBarVisible()) {
                 int itemBarStep = armorItem.getBarWidth();
                 int itemBarColor = armorItem.getBarColor();
 
-                context.pose().pushPose();
-                context.pose().translate(0, 0, 200);
-
                 context.fill(x + 6, y + 17, x + 6 + 13, y + 17 + 2, 0xFF000000);
                 context.fill(x + 6, y + 17, x + 6 + itemBarStep, y + 17 + 1, 0xFF000000 | itemBarColor);
-
-                context.pose().popPose();
             }
 
-            context.renderItem(armorItem, x + 4, y + 4);
+            context.item(armorItem, x + 4, y + 4);
 
             y += 25;
         }
 
-        RenderSystem.disableBlend();
     }
 
     @Unique
     private boolean titanfabric$shouldRenderArmorHudOverlay() {
-        if (client.getSingleplayerServer() != null) {
-            return client.getSingleplayerServer().getGameRules().get(TitanFabricGamerules.ARMOR_HUD_OVERLAY);
+        if (minecraft.getSingleplayerServer() != null) {
+            return minecraft.getSingleplayerServer().getGameRules().get(TitanFabricGamerules.ARMOR_HUD_OVERLAY);
         }
         return ArmorHudOverlayPacket.isClientEnabled();
     }

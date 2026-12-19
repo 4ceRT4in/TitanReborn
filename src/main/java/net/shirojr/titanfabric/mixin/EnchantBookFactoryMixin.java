@@ -2,9 +2,8 @@ package net.shirojr.titanfabric.mixin;
 
 import net.shirojr.titanfabric.util.items.FireEnchantmentBanHelper;
 import net.minecraft.core.Holder;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.trading.VillagerTrade;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -16,18 +15,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(VillagerTrades.EnchantBookForEmeralds.class)
-public abstract class EnchantBookFactoryMixin implements VillagerTrades.ItemListing {
+@Mixin(VillagerTrade.class)
+public abstract class EnchantBookFactoryMixin {
 
-    @Inject(method = "create", at = @At("RETURN"), cancellable = true)
-    public void create(Entity entity, RandomSource random, CallbackInfoReturnable<MerchantOffer> cir) {
+    @Inject(method = "getOffer", at = @At("RETURN"), cancellable = true)
+    private void titanfabric$filterEnchantedBookTrade(LootContext context, CallbackInfoReturnable<MerchantOffer> cir) {
         MerchantOffer offer = cir.getReturnValue();
         if (offer == null) return;
         ItemStack sell = offer.getResult();
+        if (!sell.is(Items.ENCHANTED_BOOK)) return;
         OverpoweredEnchantmentsHelper.capGeneratedLevels(sell);
 
-        if (!FireEnchantmentBanHelper.isFireEnchantmentBanEnabled(entity.level())) return;
-        if (!sell.is(Items.ENCHANTED_BOOK)) return;
+        if (!FireEnchantmentBanHelper.isFireEnchantmentBanEnabled(context.getLevel())) return;
 
         var enchantments = EnchantmentHelper.getEnchantmentsForCrafting(sell);
 
