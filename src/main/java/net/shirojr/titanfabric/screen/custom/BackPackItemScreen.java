@@ -1,6 +1,7 @@
 package net.shirojr.titanfabric.screen.custom;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -28,7 +29,8 @@ public class BackPackItemScreen extends AbstractContainerScreen<BackPackItemScre
     }
 
     @Override
-    protected void renderBg(GuiGraphics context, float delta, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
         Identifier texture = TEXTURE_SMALL;
 
         switch (menu.getBackPackItemType()) {
@@ -39,17 +41,11 @@ public class BackPackItemScreen extends AbstractContainerScreen<BackPackItemScre
                 return;
             }
         }
-        context.blit(texture, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        context.blit(GuiPipeline.TEXTURED, texture, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
-    @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        renderTooltip(context, mouseX, mouseY);
-    }
-
-    private void renderPotionGui(GuiGraphics context, int x, int y, NonNullList<Slot> slots) {
-        context.blit(TEXTURE_POTION, x, y, 0, 0, 176, 166);
+    private void renderPotionGui(GuiGraphicsExtractor context, int x, int y, NonNullList<Slot> slots) {
+        context.blit(GuiPipeline.TEXTURED, TEXTURE_POTION, x, y, 0, 0, 176, 166, 256, 256);
         int firstSlotX = x + 62;
         int firstSlotY = y + 17;
         int slotSize = 18;
@@ -63,11 +59,11 @@ public class BackPackItemScreen extends AbstractContainerScreen<BackPackItemScre
             int slotU = emptySlotSpriteSwitcher ? 176 : 192;
             int slotV = 0;
             context.blit(
-                    TEXTURE_POTION,
+                    GuiPipeline.TEXTURED, TEXTURE_POTION,
                     firstSlotX + (i % 3 * slotSize),
                     firstSlotY + (i / 3 * slotSize),
                     slotU, slotV,
-                    slotSize, slotSize
+                    slotSize, slotSize, 256, 256
             );
         }
     }

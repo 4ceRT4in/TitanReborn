@@ -3,7 +3,8 @@ package net.shirojr.titanfabric.data;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,7 +29,7 @@ public record BackPackPreviewData(List<ItemStack> stacks, int occupiedSlots, int
         private static final Identifier SLOT_BACKGROUND_TEXTURE = TitanFabric.getId("container/bundle/slot_background");
 
         @Override
-        public int getHeight() {
+        public int getHeight(Font font) {
             return previewData.stacks().isEmpty() ? 39 : getRowsHeight() + 13 + 8;
         }
 
@@ -38,7 +39,7 @@ public record BackPackPreviewData(List<ItemStack> stacks, int occupiedSlots, int
         }
 
         @Override
-        public void renderImage(Font textRenderer, int x, int y, GuiGraphics context) {
+        public void extractImage(Font textRenderer, int x, int y, int width, int height, GuiGraphicsExtractor context) {
             if (previewData.stacks().isEmpty()) {
                 drawProgressBar(x, y + 4, textRenderer, context);
                 return;
@@ -47,7 +48,7 @@ public record BackPackPreviewData(List<ItemStack> stacks, int occupiedSlots, int
             drawProgressBar(x, y + getRowsHeight(), textRenderer, context);
         }
 
-        private void drawStackGrid(Font textRenderer, int x, int y, GuiGraphics context) {
+        private void drawStackGrid(Font textRenderer, int x, int y, GuiGraphicsExtractor context) {
             List<ItemStack> shownStacks = getShownStacks();
             int startX = x + getItemsXMargin();
             int rowY = y;
@@ -57,22 +58,22 @@ public record BackPackPreviewData(List<ItemStack> stacks, int occupiedSlots, int
                 for (int col = 0; col < 3; col++) {
                     if (stackIndex >= shownStacks.size()) break;
                     int slotX = startX + col * 24;
-                    context.blitSprite(SLOT_BACKGROUND_TEXTURE, slotX, rowY, 24, 24);
+                    context.blitSprite(GuiPipeline.TEXTURED, SLOT_BACKGROUND_TEXTURE, slotX, rowY, 24, 24);
                     ItemStack stack = shownStacks.get(stackIndex);
-                    context.renderItem(stack, slotX + 4, rowY + 4, stackIndex);
-                    context.renderItemDecorations(textRenderer, stack, slotX + 4, rowY + 4);
+                    context.item(stack, slotX + 4, rowY + 4, stackIndex);
+                    context.itemDecorations(textRenderer, stack, slotX + 4, rowY + 4);
                     stackIndex++;
                 }
                 rowY += 24;
             }
         }
 
-        private void drawProgressBar(int x, int y, Font textRenderer, GuiGraphics context) {
-            context.blitSprite(getProgressBarFillTexture(), x + 1, y, getProgressBarFill(), 13);
-            context.blitSprite(PROGRESS_BAR_BORDER_TEXTURE, x, y, 96, 13);
+        private void drawProgressBar(int x, int y, Font textRenderer, GuiGraphicsExtractor context) {
+            context.blitSprite(GuiPipeline.TEXTURED, getProgressBarFillTexture(), x + 1, y, getProgressBarFill(), 13);
+            context.blitSprite(GuiPipeline.TEXTURED, PROGRESS_BAR_BORDER_TEXTURE, x, y, 96, 13);
             Component text = getProgressBarLabel();
             if (text != null) {
-                context.drawCenteredString(textRenderer, text, x + 48, y + 3, 0xFFFFFF);
+                context.centeredText(textRenderer, text, x + 48, y + 3, 0xFFFFFF);
             }
         }
 

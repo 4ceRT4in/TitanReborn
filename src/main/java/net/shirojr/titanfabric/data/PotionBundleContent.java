@@ -6,14 +6,15 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
@@ -172,7 +173,7 @@ public record PotionBundleContent(List<ItemStack> stacks) {
     public void dropContent(@Nullable Player player) {
         if (player instanceof ServerPlayer) {
             for (ItemStack stack : this.stacks) {
-                player.drop(stack, true);
+                player.drop(stack, true, Prediction.SERVER_ONLY);
             }
         }
         this.clear();
@@ -186,7 +187,7 @@ public record PotionBundleContent(List<ItemStack> stacks) {
         private static final Identifier BACKGROUND_TEXTURE = TitanFabric.getId("container/potion_bundle/background");
 
         @Override
-        public int getHeight() {
+        public int getHeight(Font font) {
             return this.getRowsHeight() + 4;
         }
 
@@ -212,10 +213,10 @@ public record PotionBundleContent(List<ItemStack> stacks) {
         }
 
         @Override
-        public void renderImage(Font textRenderer, int x, int y, GuiGraphics context) {
+        public void extractImage(Font textRenderer, int x, int y, int width, int height, GuiGraphicsExtractor context) {
             int i = this.getColumns();
             int j = this.getRows();
-            context.blitSprite(BACKGROUND_TEXTURE, x, y, this.getColumnsWidth(), this.getRowsHeight());
+            context.blitSprite(GuiPipeline.TEXTURED, BACKGROUND_TEXTURE, x, y, this.getColumnsWidth(), this.getRowsHeight());
             boolean isEmpty = this.content.getOccupancy() < 1;
             int k = 0;
 
@@ -228,22 +229,22 @@ public record PotionBundleContent(List<ItemStack> stacks) {
             }
         }
 
-        private void drawSlot(int x, int y, int index, boolean shouldBlock, GuiGraphics context, Font textRenderer) {
+        private void drawSlot(int x, int y, int index, boolean shouldBlock, GuiGraphicsExtractor context, Font textRenderer) {
             if (index >= this.content.size()) {
                 this.draw(context, x, y, shouldBlock ? SlotSprite.BLOCKED_SLOT : SlotSprite.SLOT);
             } else {
                 ItemStack itemStack = this.content.get(index);
                 this.draw(context, x, y, SlotSprite.SLOT);
-                context.renderItem(itemStack, x + 1, y + 1, index);
-                context.renderItemDecorations(textRenderer, itemStack, x + 1, y + 1);
+                context.item(itemStack, x + 1, y + 1, index);
+                context.itemDecorations(textRenderer, itemStack, x + 1, y + 1);
                 if (index == 0) {
-                    AbstractContainerScreen.renderSlotHighlight(context, x + 1, y + 1, 0);
+                    context.fillGradient(x + 1, y + 1, x + 17, y + 17, 0x80FFFFFF, 0x80FFFFFF);
                 }
             }
         }
 
-        private void draw(GuiGraphics context, int x, int y, SlotSprite sprite) {
-            context.blitSprite(sprite.texture, x, y, 0, sprite.width, sprite.height);
+        private void draw(GuiGraphicsExtractor context, int x, int y, SlotSprite sprite) {
+            context.blitSprite(GuiPipeline.TEXTURED, sprite.texture, x, y, sprite.width, sprite.height);
         }
 
         @Environment(EnvType.CLIENT)

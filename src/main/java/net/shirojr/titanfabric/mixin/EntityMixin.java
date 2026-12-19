@@ -5,6 +5,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.tags.TagKey;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -32,7 +33,7 @@ public class EntityMixin implements EntityAccessor {
             method = "<init>",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/entity/Entity;initDataTracker(Lnet/minecraft/entity/data/DataTracker$Builder;)V"
+                    target = "Lnet/minecraft/world/entity/Entity;defineSynchedData(Lnet/minecraft/network/syncher/SynchedEntityData$Builder;)V"
             ),
             index = 0
     )
@@ -55,9 +56,9 @@ public class EntityMixin implements EntityAccessor {
             method = "baseTick",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/entity/Entity;damage(Lnet/minecraft/entity/damage/DamageSource;F)Z"
+                    target = "Lnet/minecraft/world/entity/Entity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"
             ),
-            index = 1
+            index = 2
     )
     private float baseTick(float amount) {
         return titanfabric$isSoulBurning() ? 2.0F : amount;
@@ -76,7 +77,7 @@ public class EntityMixin implements EntityAccessor {
         }
     }
 
-    @ModifyExpressionValue(method = "doesRenderOnFire", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;isOnFire()Z"))
+    @ModifyExpressionValue(method = "displayFireAnimation", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isOnFire()Z"))
     private boolean isOnFire(boolean original) {
         Entity self = (Entity) (Object) this;
         boolean soulFire = titanfabric$isSoulBurning();
@@ -84,12 +85,12 @@ public class EntityMixin implements EntityAccessor {
         return (original || soulFire) && ArmorHelper.getEmberArmorCount(livingEntity) < 4;
     }
 
-    @Inject(method = "updateMovementInFluid", at = @At("HEAD"))
-    private void updateMovementInFluid(TagKey<Fluid> tag, double speed, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "updateFluidInteraction", at = @At("HEAD"))
+    private void updateFluidInteraction(CallbackInfoReturnable<Boolean> cir) {
         Entity entity = (Entity)(Object)this;
         Level world = entity.level();
         if (world.isClientSide()) return;
-        if (!(world.getFluidState(entity.blockPosition()).getType() == Fluids.LAVA || world.getFluidState(entity.blockPosition()).getType() == Fluids.FLOWING_LAVA)) return;
+        if (!world.getFluidState(entity.blockPosition()).is(FluidTags.LAVA)) return;
         titanfabric$setSoulBurning(false);
     }
 }

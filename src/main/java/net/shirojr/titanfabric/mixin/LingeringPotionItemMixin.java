@@ -23,6 +23,6 @@ public abstract class LingeringPotionItemMixin extends PotionItem {
     private void onUse(Level world, Player user, InteractionHand hand,
                        CallbackInfoReturnable<InteractionResult> info) {
         // Add a cooldown to prevent splash damage/health from becoming too overpowered when stackable
-        user.getCooldowns().addCooldown(this, 10 * 10);
+        user.getCooldowns().addCooldown(this.getDefaultInstance(), 10 * 10);
     }
 }

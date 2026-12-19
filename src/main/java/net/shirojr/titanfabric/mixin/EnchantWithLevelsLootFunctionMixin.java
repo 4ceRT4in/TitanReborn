@@ -4,7 +4,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -25,23 +26,23 @@ import java.util.stream.Stream;
 @Mixin(EnchantWithLevelsFunction.class)
 public abstract class EnchantWithLevelsLootFunctionMixin extends LootItemConditionalFunction {
 
-    protected EnchantWithLevelsLootFunctionMixin(List<LootItemCondition> conditions) {
+    protected EnchantWithLevelsLootFunctionMixin(Optional<Holder<LootItemCondition>> conditions) {
         super(conditions);
     }
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     @WrapOperation(
-            method = "process",
+            method = "run",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/enchantment/EnchantmentHelper;enchant(Lnet/minecraft/util/math/random/Random;Lnet/minecraft/item/ItemStack;ILnet/minecraft/registry/DynamicRegistryManager;Ljava/util/Optional;)Lnet/minecraft/item/ItemStack;"
+                    target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;enchantItem(Lnet/minecraft/util/RandomSource;Lnet/minecraft/world/item/ItemStack;ILnet/minecraft/core/HolderLookup$Provider;Ljava/util/Optional;)Lnet/minecraft/world/item/ItemStack;"
             )
     )
     private ItemStack titanfabric$removeFireEnchantmentsFromLoot(
             RandomSource random,
             ItemStack stack,
             int level,
-            RegistryAccess registryManager,
+            HolderLookup.Provider registryManager,
             Optional<HolderSet<Enchantment>> options,
             Operation<ItemStack> original,
             @Local(argsOnly = true) LootContext lootContext
@@ -52,7 +53,7 @@ public abstract class EnchantWithLevelsLootFunctionMixin extends LootItemConditi
 
         Stream<net.minecraft.core.Holder<Enchantment>> availableEnchantments = options
                 .map(HolderSet::stream)
-                .orElseGet(() -> registryManager.registryOrThrow(Registries.ENCHANTMENT).holders().map(entry -> entry));
+                .orElseGet(() -> registryManager.lookupOrThrow(Registries.ENCHANTMENT).listElements().map(entry -> entry));
         ItemStack result = EnchantmentHelper.enchantItem(
                 random,
                 stack,

@@ -33,10 +33,10 @@ public class CrossbowItemMixin implements SelectableArrow {
         return BuiltInRegistries.ITEM.stream().filter(item -> item.getDefaultInstance().is(TitanFabricTags.Items.DEFAULT_CROSSBOW_ARROWS)).toList();
     }
 
-    @Inject(method = "getSpeed", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getShootingPower", at = @At("HEAD"), cancellable = true)
     private static void getPotionSpeed(ChargedProjectiles stack, CallbackInfoReturnable<Float> cir) {
-        for (ItemStack projectile : stack.getItems()) {
-            Item projectileItem = projectile.getItem();
+        for (var projectile : stack.items()) {
+            Item projectileItem = projectile.create().getItem();
             if (projectileItem instanceof PotionItem) {
                 cir.setReturnValue(TitanCrossBowItem.getPotionSpeed());
                 return;

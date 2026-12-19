@@ -24,11 +24,11 @@ import java.util.Optional;
 @Mixin(EnchantRandomlyFunction.class)
 public abstract class EnchantRandomlyLootFunctionMixin extends LootItemConditionalFunction {
 
-    protected EnchantRandomlyLootFunctionMixin(List<LootItemCondition> conditions) {
+    protected EnchantRandomlyLootFunctionMixin(Optional<Holder<LootItemCondition>> conditions) {
         super(conditions);
     }
 
-    @Inject(method = "process", at = @At("RETURN"))
+    @Inject(method = "run", at = @At("RETURN"))
     private void titanfabric$capGeneratedLevels(
             ItemStack stack, LootContext context, CallbackInfoReturnable<ItemStack> cir
     ) {
@@ -36,10 +36,10 @@ public abstract class EnchantRandomlyLootFunctionMixin extends LootItemCondition
     }
 
     @WrapOperation(
-            method = "process",
+            method = "run",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/util/Util;getRandomOrEmpty(Ljava/util/List;Lnet/minecraft/util/math/random/Random;)Ljava/util/Optional;"
+                    target = "Lnet/minecraft/util/Util;getRandomSafe(Ljava/util/List;Lnet/minecraft/util/RandomSource;)Ljava/util/Optional;"
             )
     )
     private Optional<Holder<Enchantment>> titanfabric$removeFireEnchantmentsFromRandomLoot(
