@@ -1,7 +1,8 @@
 package net.shirojr.titanfabric.mixin;
 
+import com.mojang.serialization.DataResult;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.component.BundleContents;
 import org.apache.commons.lang3.math.Fraction;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,8 +23,8 @@ public abstract class BundleContentsComponentMixin implements TooltipComponent {
     private static final Fraction POTION = Fraction.getFraction(1, 9);
 
 
-    @Inject(method = "getOccupancy*", at = @At("RETURN"), cancellable = true)
-    private static void getOccupancy(ItemStack stack, CallbackInfoReturnable<Fraction> cir) {
-        cir.setReturnValue(cir.getReturnValue().multiplyBy(BIG));
+    @Inject(method = "getWeight", at = @At("RETURN"), cancellable = true)
+    private static void getOccupancy(ItemInstance stack, CallbackInfoReturnable<DataResult<Fraction>> cir) {
+        cir.setReturnValue(cir.getReturnValue().map(weight -> weight.multiplyBy(BIG)));
     }
 }

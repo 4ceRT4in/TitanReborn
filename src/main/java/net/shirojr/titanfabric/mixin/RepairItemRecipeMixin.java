@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** The Enchanted Diamond Apple is intentionally repaired only at the smithing table. */
 @Mixin(RepairItemRecipe.class)
 public abstract class RepairItemRecipeMixin {
-    @Inject(method = "canCombineStacks", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "canCombine", at = @At("HEAD"), cancellable = true)
     private static void titanfabric$excludeEnchantedDiamondApple(ItemStack first, ItemStack second,
                                                                  CallbackInfoReturnable<Boolean> cir) {
         if (first.is(TitanFabricItems.ENCHANTED_DIAMOND_APPLE)

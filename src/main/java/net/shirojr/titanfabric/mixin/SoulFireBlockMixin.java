@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -42,19 +44,21 @@ public abstract class SoulFireBlockMixin extends BaseFireBlock {
         return SoulFireStateHelper.getStateForPosition(context.getLevel(), context.getClickedPos());
     }
 
-    @Inject(method = "canPlaceAt", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "canSurvive", at = @At("HEAD"), cancellable = true)
     private void canPlaceAt(BlockState state, LevelReader world, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(SoulFireStateHelper.canPlaceAt(world, pos));
     }
 
-    @Inject(method = "getStateForNeighborUpdate", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "updateShape", at = @At("HEAD"), cancellable = true)
     private void titanfabric$updateDirectionalState(
             BlockState state,
-            net.minecraft.core.Direction direction,
-            BlockState neighborState,
-            LevelAccessor world,
+            LevelReader world,
+            ScheduledTickAccess ticks,
             BlockPos pos,
+            net.minecraft.core.Direction direction,
             BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random,
             CallbackInfoReturnable<BlockState> cir
     ) {
         if (!SoulFireStateHelper.canPlaceAt(world, pos)) {

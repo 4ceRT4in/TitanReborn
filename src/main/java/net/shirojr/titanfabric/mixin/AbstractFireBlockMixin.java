@@ -1,10 +1,10 @@
 package net.shirojr.titanfabric.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -26,8 +26,9 @@ public abstract class AbstractFireBlockMixin extends Block {
         super(settings);
     }
 
-    @Inject(method = "onEntityCollision", at = @At("HEAD"))
-    private void onEntityCollisionMixin(BlockState state, Level world, BlockPos pos, Entity entity, CallbackInfo ci) {
+    @Inject(method = "entityInside", at = @At("HEAD"))
+    private void onEntityCollisionMixin(BlockState state, Level world, BlockPos pos, Entity entity,
+                                        InsideBlockEffectApplier effects, boolean isMoving, CallbackInfo ci) {
         boolean soulFire = state.is(Blocks.SOUL_FIRE);
         boolean fire = state.is(Blocks.FIRE);
 
@@ -40,49 +41,19 @@ public abstract class AbstractFireBlockMixin extends Block {
         }
     }
 
-    @WrapOperation(
-            method = "onEntityCollision",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;setFireTicks(I)V")
-    )
-    private void titanfabric$setSoulFireTicks(
-            Entity instance,
-            int fireTicks,
-            Operation<Void> original,
-            BlockState state,
-            Level world,
-            BlockPos pos,
-            Entity entity
-    ) {
-        if (state.is(Blocks.SOUL_FIRE)) {
-            if (entity instanceof Player player && player.getAbilities().instabuild) {
-                original.call(instance, 1);
-                return;
+    @Inject(method = "entityInside", at = @At("TAIL"))
+    private void titanfabric$extendSoulFire(BlockState state, Level world, BlockPos pos, Entity entity,
+                                            InsideBlockEffectApplier effects, boolean isMoving, CallbackInfo ci) {
+        if (!state.is(Blocks.SOUL_FIRE)) return;
+        effects.runAfter(InsideBlockEffectType.FIRE_IGNITE, affected -> {
+            if (affected.fireImmune()) return;
+            if (affected instanceof Player player && player.getAbilities().instabuild) {
+                affected.setRemainingFireTicks(1);
+            } else if (affected.getRemainingFireTicks() > 0) {
+                affected.setRemainingFireTicks(Math.max(affected.getRemainingFireTicks(),
+                        titanfabric$getSoulFireBaseTicks(affected)));
             }
-            if (fireTicks > 0) {
-                fireTicks = Math.max(fireTicks, titanfabric$getSoulFireBaseTicks(entity));
-            }
-        }
-        original.call(instance, fireTicks);
-    }
-
-    @WrapOperation(
-            method = "onEntityCollision",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;setOnFireFor(F)V")
-    )
-    private void titanfabric$skipVanillaSoulFireOnFireFor(
-            Entity instance,
-            float seconds,
-            Operation<Void> original,
-            BlockState state,
-            Level world,
-            BlockPos pos,
-            Entity entity
-    ) {
-        if (state.is(Blocks.SOUL_FIRE)) {
-            original.call(instance, titanfabric$getSoulFireBaseTicks(entity) / 20.0F);
-            return;
-        }
-        original.call(instance, seconds);
+        });
     }
 
     @Unique

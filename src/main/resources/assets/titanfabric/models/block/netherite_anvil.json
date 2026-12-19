@@ -4,7 +4,7 @@
   "textures": {
     "1": "block/netherite_block",
     "4": "block/obsidian",
-    "6": "block/chain",
+    "6": "block/iron_chain",
     "7": "titanfabric:block/bedrock_dark",
     "particle": "titanfabric:block/bedrock_dark"
   },

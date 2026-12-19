@@ -1,6 +1,5 @@
 package net.shirojr.titanfabric.mixin;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
@@ -14,10 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Netherite spears deliberately lose both innate and added weapon-effect data. */
 @Mixin(SmithingTransformRecipe.class)
 public class SmithingTransformRecipeMixin {
-    @Inject(method = "craft", at = @At("RETURN"))
+    @Inject(method = "assemble(Lnet/minecraft/world/item/crafting/SmithingRecipeInput;)Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"))
     private void titanfabric$clearNetheriteSpearEffects(
             SmithingRecipeInput input,
-            HolderLookup.Provider lookup,
             CallbackInfoReturnable<ItemStack> cir
     ) {
         ItemStack result = cir.getReturnValue();

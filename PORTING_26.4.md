@@ -1,5 +1,13 @@
 # Titan Reborn: Port von Minecraft 1.21.1 auf 26.4
 
+## Laufzeitstand 2026-12-19
+
+- Dedizierter Server: `runServer` (Log `C:\Users\Justi\.codex\porting\runserver-26.4-25.log`) erreicht `Titan Reborn initialized!` und hält erst an der nicht akzeptierten Minecraft-EULA. Eine Welt wurde dabei nicht gestartet.
+- Client: `runClient` (Log `C:\Users\Justi\.codex\porting\runclient-26.4-4.log`) erreicht ebenfalls `Titan Reborn initialized!`, lädt die Texturatlanten und startet den Server-Pinger des Hauptmenüs. Der Testprozess wurde danach beendet. Spielwelt und Funktionen sind noch nicht geprüft.
+- Hierfür wurden 26.4-Mixin-Ziele in Effekt-, Spieler-, Kampf-, Rezept-, Feuer-, Erz-, Loot-, Bundle- und Client-Klassen angepasst. Die 58 eigenen Items und 11 Blöcke erhalten ihre Registry-ID bereits in den Properties, wie 26.4 es beim Konstruieren verlangt.
+- Die vom Client gemeldete fehlende Textur `minecraft:block/chain` am Netherite-Anvil-Modell wurde auf die vorhandene 26.4-Textur `minecraft:block/iron_chain` umgestellt. Die Darstellung ist danach noch nicht erneut geprüft.
+- Offene Punkte: GUI-/Gameplay-Tests, Datenkompatibilität, farbige Glints und dynamische Itemmodelle. EMI bleibt nach Nutzerentscheidung ausgesetzt.
+
 ## Ausgangszustand und Sicherung
 
 - Stand: 2026-12-17, Branch `4ceRT4in/26.4`, Commit `606109aad596625a667b2ef7b5b5abe120dc2645`.

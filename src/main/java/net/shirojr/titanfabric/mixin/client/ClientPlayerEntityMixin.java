@@ -1,8 +1,5 @@
 package net.shirojr.titanfabric.mixin.client;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -21,7 +18,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -47,10 +43,10 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayer imple
         this.armorStackBuffer = stack;
     }
 
-    @Inject(method = "updateHealth",
+    @Inject(method = "hurtTo",
             at = @At(
                     value = "FIELD",
-                    target = "Lnet/minecraft/client/network/ClientPlayerEntity;lastDamageTaken:F",
+                    target = "Lnet/minecraft/client/player/LocalPlayer;lastHurt:F",
                     opcode = Opcodes.PUTFIELD
             ),
             cancellable = true
@@ -65,7 +61,7 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayer imple
         ci.cancel();
     }
 
-    @Inject(method = "tickMovement", at = @At("HEAD"))
+    @Inject(method = "tick", at = @At("HEAD"))
     private void titanfabric$disableSwimmingClient(CallbackInfo ci) {
         if (!DisableSwimmingPacket.isClientEnabled()) return;
         if (this.isSwimming()) {
@@ -76,27 +72,14 @@ public abstract class ClientPlayerEntityMixin extends AbstractClientPlayer imple
         }
     }
 
-    @WrapOperation(method = "tickMovement", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;isUsingItem()Z"))
-    private boolean addMultiBowUsageSlowness(LocalPlayer player, Operation<Boolean> original) {
-        boolean originalEvaluation = original.call(player);
-
-        ItemStack multiBowStack = player.getMainHandItem();
-        if (!(multiBowStack.getItem() instanceof MultiBowItem)) multiBowStack = player.getOffhandItem();
-        if (!(multiBowStack.getItem() instanceof MultiBowItem)) return originalEvaluation;
-        //TODO: nbt is not available on client side
-
-        return originalEvaluation || ((ArrowShootingHandler) player).titanfabric$isShootingArrows();
-    }
-
-    @ModifyExpressionValue(
-            method = "canStartSprinting",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/network/ClientPlayerEntity;hasStatusEffect(Lnet/minecraft/registry/entry/RegistryEntry;)Z"
-            )
-    )
-    private boolean sprintableBlindness(boolean original) {
-        return false;
+    @Inject(method = "isSlowDueToUsingItem", at = @At("RETURN"), cancellable = true)
+    private void addMultiBowUsageSlowness(CallbackInfoReturnable<Boolean> cir) {
+        ItemStack multiBowStack = this.getMainHandItem();
+        if (!(multiBowStack.getItem() instanceof MultiBowItem)) multiBowStack = this.getOffhandItem();
+        if (multiBowStack.getItem() instanceof MultiBowItem
+                && ((ArrowShootingHandler) this).titanfabric$isShootingArrows()) {
+            cir.setReturnValue(true);
+        }
     }
 
     @Inject(method = "canStartSprinting", at = @At("RETURN"), cancellable = true)

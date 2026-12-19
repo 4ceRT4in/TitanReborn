@@ -18,9 +18,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(OreFeature.class)
 public abstract class OreFeatureMixin {
 
-    @Redirect(method = "generateVeinPart", at = @At(
+    @Redirect(method = "doPlace", at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/world/chunk/ChunkSection;setBlockState(IIILnet/minecraft/block/BlockState;Z)Lnet/minecraft/block/BlockState;"
+            target = "Lnet/minecraft/world/level/chunk/LevelChunkSection;setBlockState(IIILnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;"
     ))
     private BlockState redirectSetBlockState(LevelChunkSection instance, int x, int y, int z, BlockState state, boolean lock, @Local(argsOnly = true) RandomSource random) {
         BlockState previousState = instance.setBlockState(x, y, z, state, lock);

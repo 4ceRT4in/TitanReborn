@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 @Mixin(LootTable.class)
 public abstract class LootTableMixin {
 
-    @Inject(method = "processStacks", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "createStackSplitter", at = @At("RETURN"), cancellable = true)
     private static void titanfabric$sanitizeLootStacks(
             ServerLevel world,
             Consumer<ItemStack> consumer,

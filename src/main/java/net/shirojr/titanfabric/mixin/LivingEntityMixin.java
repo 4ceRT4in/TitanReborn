@@ -2,6 +2,7 @@ package net.shirojr.titanfabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.shirojr.titanfabric.access.HealthAccessor;
 import net.minecraft.core.Holder;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.shirojr.titanfabric.access.EntityAccessor;
@@ -51,13 +53,13 @@ import java.util.Map;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin implements HealthAccessor {
     @Shadow
-    public abstract boolean canHaveStatusEffect(MobEffectInstance effect);
+    public abstract boolean canBeAffected(MobEffectInstance effect);
 
     @WrapOperation(
-            method = "damage",
+            method = "hurtServer",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/entity/LivingEntity;hasStatusEffect(Lnet/minecraft/registry/entry/RegistryEntry;)Z"
+                    target = "Lnet/minecraft/world/entity/LivingEntity;hasEffect(Lnet/minecraft/core/Holder;)Z"
             )
     )
     private boolean titanfabric$normalFireResistanceDoesNotBlockSoulFire(
@@ -73,14 +75,14 @@ public abstract class LivingEntityMixin implements HealthAccessor {
     }
 
     @Shadow
-    protected abstract void onStatusEffectUpgraded(MobEffectInstance effect, boolean reapplyEffect, @Nullable Entity source);
+    protected abstract void onEffectUpdated(MobEffectInstance effect, boolean reapplyEffect, @Nullable Entity source);
 
     @Shadow
     @Final
-    private Map<Holder<MobEffect>, MobEffectInstance> activeStatusEffects;
+    private Map<Holder<MobEffect>, MobEffectInstance> activeEffects;
 
     @Shadow
-    protected abstract void onStatusEffectApplied(MobEffectInstance effect, @Nullable Entity source);
+    protected abstract void onEffectAdded(MobEffectInstance effect, @Nullable Entity source);
 
     @Shadow
     public abstract void setHealth(float health);
@@ -91,7 +93,7 @@ public abstract class LivingEntityMixin implements HealthAccessor {
     @Shadow
     public abstract float getMaxHealth();
 
-    @Inject(method = "onStatusEffectApplied", at = @At("TAIL"), cancellable = true)
+    @Inject(method = "onEffectAdded", at = @At("TAIL"), cancellable = true)
     private void onStatusEffectApplied(MobEffectInstance effect, Entity source, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         MobEffect statusEffect = effect.getEffect().value();
@@ -130,11 +132,11 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         }
     }
 
-    @Inject(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z", cancellable = true, at = @At("HEAD"))
+    @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", cancellable = true, at = @At("HEAD"))
     private void titanfabric$addStatusEffect(MobEffectInstance effect, Entity source, CallbackInfoReturnable<Boolean> cir) {
         Entity entity = (LivingEntity) (Object) this;
         if (effect.getEffect().value() instanceof RecoveryStatusEffect incomingRecovery) {
-            for (MobEffectInstance activeEffect : List.copyOf(activeStatusEffects.values())) {
+            for (MobEffectInstance activeEffect : List.copyOf(activeEffects.values())) {
                 if (!(activeEffect.getEffect().value() instanceof RecoveryStatusEffect activeRecovery)) continue;
                 if (incomingRecovery.getProfile().getMaxBufferAmount() <= activeRecovery.getProfile().getMaxBufferAmount()) continue;
                 ((LivingEntity) (Object) this).removeEffect(activeEffect.getEffect());
@@ -142,7 +144,7 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         }
         if (!(entity instanceof Player player))
             return;
-        if (!canHaveStatusEffect(effect))
+        if (!canBeAffected(effect))
             return;
 
         List<Holder<MobEffect>> blockedEffectList = List.of(MobEffects.BLINDNESS, MobEffects.POISON, MobEffects.WEAKNESS, MobEffects.WITHER, MobEffects.SLOWNESS);
@@ -176,35 +178,37 @@ public abstract class LivingEntityMixin implements HealthAccessor {
             );
         }
 
-        MobEffectInstance statusEffectInstance = activeStatusEffects.get(effect.getEffect());
+        MobEffectInstance statusEffectInstance = activeEffects.get(effect.getEffect());
 
         if (statusEffectInstance == null) {
-            activeStatusEffects.put(newStatusEffectInstance.getEffect(), newStatusEffectInstance);
-            onStatusEffectApplied(newStatusEffectInstance, source);
+            activeEffects.put(newStatusEffectInstance.getEffect(), newStatusEffectInstance);
+            onEffectAdded(newStatusEffectInstance, source);
             cir.setReturnValue(true);
             return;
         }
         if (newStatusEffectInstance != null && statusEffectInstance.update(newStatusEffectInstance)) {
-            onStatusEffectUpgraded(statusEffectInstance, true, source);
+            onEffectUpdated(statusEffectInstance, true, source);
             cir.setReturnValue(true);
         } else if (statusEffectInstance.update(effect)) {
-            onStatusEffectUpgraded(statusEffectInstance, true, source);
+            onEffectUpdated(statusEffectInstance, true, source);
             cir.setReturnValue(true);
         }
         cir.setReturnValue(false);
     }
 
-    @WrapOperation(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;getFinalGravity()D"))
-    private double modifyGravityForParachute(LivingEntity instance, Operation<Double> original) {
+    @ModifyReturnValue(method = "getEffectiveGravity", at = @At("RETURN"))
+    private double modifyGravityForParachute(double original) {
+        LivingEntity instance = (LivingEntity) (Object) this;
         if (instance.isInWater() || instance.getDeltaMovement().y() >= 0 || !ParachuteItem.isParachuteActivated(instance)) {
-            return original.call(instance);
+            return original;
         }
         instance.resetFallDistance();
         return 0.002;
     }
 
-    @Inject(method = "damage", at = @At("HEAD"), cancellable = true)
-    private void titanfabric$reduceEmberDamageTickChance(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void titanfabric$reduceEmberDamageTickChance(ServerLevel level, DamageSource source, float amount,
+                                                          CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
         if (entity.level() == null || entity.level().isClientSide()) return;
         if (amount <= 0) return;
@@ -219,8 +223,13 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         }
     }
 
-    @Inject(method = "onStatusEffectRemoved", at = @At("TAIL"))
-    private void titanfabric$onStatusEffectRemoved(MobEffectInstance effect, CallbackInfo ci) {
+    @Inject(method = "onEffectsRemoved", at = @At("TAIL"))
+    private void titanfabric$onEffectsRemoved(java.util.Collection<MobEffectInstance> effects, CallbackInfo ci) {
+        for (MobEffectInstance effect : effects) titanfabric$handleEffectRemoved(effect);
+    }
+
+    @Unique
+    private void titanfabric$handleEffectRemoved(MobEffectInstance effect) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.level().isClientSide()) return;
         if (effect.getEffect().equals(TitanFabricStatusEffects.DIAMOND_ABSORPTION)) {
@@ -245,8 +254,8 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         ImmunityEffect.resetImmunity(self);
     }
 
-    @ModifyVariable(method = "damage", at = @At("HEAD"), ordinal = 0, argsOnly = true)
-    private float modifyDamageAmount(float amount, DamageSource source) {
+    @ModifyVariable(method = "hurtServer", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+    private float modifyDamageAmount(float amount, @Local(argsOnly = true) DamageSource source) {
         LivingEntity entity = (LivingEntity) (Object) this;
         if (entity.level() == null || entity.level().isClientSide() || source == null) return amount;
 
@@ -287,7 +296,7 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         return Math.min(entity.getAbsorptionAmount(), DiamondAbsorptionHelper.getVanillaAbsorptionAmount(absorptionEffect.getAmplifier()));
     }
 
-    @ModifyVariable(method = "applyMovementInput", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+    @ModifyVariable(method = "travel", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private Vec3 titanfabric$applyMovementInputMixin(Vec3 original) {
         LivingEntity entity = (LivingEntity) (Object) this;
         if (entity.getDeltaMovement().y() < 0 && ParachuteItem.isParachuteActivated(entity)) {
@@ -296,8 +305,8 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         return original;
     }
 
-    @Inject(method = "getHandSwingDuration", at = @At("RETURN"), cancellable = true)
-    private void titanfabric$matchHandSwingWithItemCooldown(CallbackInfoReturnable<Integer> cir) {
+    @Inject(method = "getModifiedSwingDuration", at = @At("RETURN"), cancellable = true)
+    private void titanfabric$matchHandSwingWithItemCooldown(SwingAnimation animation, CallbackInfoReturnable<Integer> cir) {
         if (!((LivingEntity) (Object) this instanceof Player player)) return;
         ItemStack stack = player.getMainHandItem();
         int defaultCooldown = cir.getReturnValue();
@@ -315,7 +324,7 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         }
     }
 
-    @Inject(method = "pushAwayFrom", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "push(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
     private void pushAwayFrom(Entity entity, CallbackInfo ci) {
         if (entity instanceof Player player) {
             if (player.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(TitanFabricGamerules.LEGACY_COMBAT)) {
@@ -324,36 +333,7 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         }
     }
 
-    @Inject(method = "blockedByShield", at = @At("HEAD"))
-    private void blockedByShield(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-        if (NetheriteBowItem.isNetheriteBowArrow(source)) return;
-        LivingEntity self = (LivingEntity) (Object) this;
-
-        if (source.getEntity() instanceof Player attacker) {
-            if (self instanceof Player target) {
-                // If the target is blocking and holding a shield
-                boolean isCrit = attacker.fallDistance > 0.0F
-                        && !attacker.onGround()
-                        && !attacker.onClimbable()
-                        && !attacker.isInWater()
-                        && !attacker.hasEffect(MobEffects.BLINDNESS)
-                        && !attacker.isPassenger()
-                        && !attacker.isSprinting();
-                if (isCrit) {
-                    if (target.isBlocking()) {
-                        ItemStack blockingItem = target.getItemBlockingWith();
-                        if (!blockingItem.isEmpty()) {
-                            target.getCooldowns().addCooldown(blockingItem, 100);
-                            target.stopUsingItem();
-                        }
-                    }
-                }
-
-            }
-        }
-    }
-
-    @ModifyVariable(method = "setOnFireForTicks", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = "igniteForTicks", at = @At("HEAD"), argsOnly = true)
     private int handleFireTicksForArmor(int ticks) {
         if (ticks <= 0) return ticks;
 
@@ -364,8 +344,8 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         return Math.max(0, Math.round(ticks * durationMultiplier));
     }
 
-    @Inject(method = "dropInventory", at = @At("HEAD"))
-    private void dropExtendedInventories(CallbackInfo ci) {
+    @Inject(method = "dropEquipment", at = @At("HEAD"))
+    private void dropExtendedInventories(ServerLevel level, CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
         ExtendedInventoryComponent entityExtendedInventory = ExtendedInventoryComponent.getEntity(entity);
         if (entityExtendedInventory.shouldDropInventory()) {
@@ -384,28 +364,28 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         }
     }
 
-    @ModifyConstant(method = "modifyAppliedDamage", constant = @Constant(intValue = 5))
+    @ModifyConstant(method = "getDamageAfterMagicAbsorb", constant = @Constant(intValue = 5))
     private int modifyAppliedDamageInt5(int original) {
         return 3;
     }
 
-    @ModifyConstant(method = "modifyAppliedDamage", constant = @Constant(intValue = 25))
+    @ModifyConstant(method = "getDamageAfterMagicAbsorb", constant = @Constant(intValue = 25))
     private int modifyAppliedDamageInt25(int original) {
         return 20;
     }
 
-    @ModifyConstant(method = "modifyAppliedDamage", constant = @Constant(floatValue = 25.0F))
+    @ModifyConstant(method = "getDamageAfterMagicAbsorb", constant = @Constant(floatValue = 25.0F))
     private float modifyAppliedDamageFloat25(float original) {
         return 20.0F;
     }
 
-    @WrapOperation(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;getAbsorptionAmount()F", ordinal = 0))
+    @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getAbsorptionAmount()F", ordinal = 0))
     private float titanfabric$countConvertedDiamondAbsorption(LivingEntity instance, Operation<Float> original,
                                                              @Local(argsOnly = true) DamageSource source) {
         return DiamondAbsorptionHelper.getDamageableAbsorption(instance, source);
     }
 
-    @WrapOperation(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;setAbsorptionAmount(F)V", ordinal = 0))
+    @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setAbsorptionAmount(F)V", ordinal = 0))
     private void titanfabric$trackAbsorptionDamage(LivingEntity instance, float absorptionAmount, Operation<Void> original,
                                                    @Local(argsOnly = true) DamageSource source) {
         float before = instance.getAbsorptionAmount();
@@ -416,7 +396,7 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         DiamondAbsorptionHelper.recordAbsorptionDamage(instance, source, before, absorptionAmount);
     }
 
-    @WrapOperation(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;setAbsorptionAmount(F)V", ordinal = 1))
+    @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setAbsorptionAmount(F)V", ordinal = 1))
     private void titanfabric$keepDiamondAbsorptionAfterHealthDamage(LivingEntity instance, float absorptionAmount,
                                                                     Operation<Void> original,
                                                                     @Local(argsOnly = true) DamageSource source) {
@@ -425,17 +405,4 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         original.call(instance, absorptionAmount);
     }
 
-    @Debug(export = true)
-    @Inject(method = "getEquipmentChanges",
-            at = @At(
-                    value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;applyAttributeModifiers(Lnet/minecraft/entity/EquipmentSlot;Ljava/util/function/BiConsumer;)V",
-                    ordinal = 0,
-                    shift = At.Shift.AFTER
-            )
-    )
-    private void afterEquipmentChanges(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir) {
-        /*LivingEntity livingEntity = (LivingEntity) (Object) this;
-        FrostburnComponent frostburnComponent = FrostburnComponent.get(livingEntity);
-        frostburnComponent.setPhase(FrostburnComponent.Phase.INCREASE);*/
-    }
 }

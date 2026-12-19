@@ -34,7 +34,7 @@ public abstract class GrindstoneScreenHandlerMixin extends AbstractContainerMenu
         titanfabric$platingAction = value;
     }
 
-    @Inject(method = "getOutputStack", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "computeResult", at = @At("HEAD"), cancellable = true)
     private void getOutputStack(ItemStack firstInput, ItemStack secondInput, CallbackInfoReturnable<ItemStack> cir) {
         titanfabric$platingAction = false;
         if (firstInput.is(TitanFabricItems.ENCHANTED_DIAMOND_APPLE)

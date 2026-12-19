@@ -7,6 +7,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -67,18 +68,15 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
     }
 
     @Shadow
-    public abstract void incrementStat(Stat<?> stat);
+    public abstract void awardStat(Stat<?> stat);
 
     @Shadow
-    public abstract ItemCooldowns getItemCooldownManager();
-
-    @Shadow
-    public abstract void remove(RemovalReason reason);
+    public abstract ItemCooldowns getCooldowns();
 
     @Shadow
     public abstract Inventory getInventory();
 
-    @Inject(method = "initDataTracker", at = @At("TAIL"))
+    @Inject(method = "defineSynchedData", at = @At("TAIL"))
     private void titanfabric$appendSelectedArrowDataTracker(SynchedEntityData.Builder builder, CallbackInfo ci) {
         builder.define(SHOOTING_ARROWS, false);
     }
@@ -125,7 +123,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
     }
 
 
-    @Inject(method = "getProjectileType", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getProjectile", at = @At("HEAD"), cancellable = true)
     private void titanfabric$handleArrowSelection(ItemStack stack, CallbackInfoReturnable<ItemStack> cir) {
         ItemStack selectedArrowStack = SelectableArrow.getSelectedArrowStack(stack, (Player) (Object) this);
         if (selectedArrowStack == null) return;
@@ -135,23 +133,23 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
         cir.setReturnValue(selectedArrowStack);
     }
 
-    @ModifyVariable(method = "attack(Lnet/minecraft/entity/Entity;)V", at = @At("STORE"), ordinal = 2)
-    private boolean attack(boolean bl3, Entity target) {
+    @Inject(method = "canCriticalAttack", at = @At("RETURN"), cancellable = true)
+    private void titanfabric$diamondCriticalAttack(Entity target, CallbackInfoReturnable<Boolean> cir) {
         Player self = (Player) (Object) this;
-        if (!(target instanceof LivingEntity livingEntity)) return bl3;
-        if (hasFullDiamondArmor(livingEntity)) return false;
-        if (livingEntity.getInvulnerableTime() > 10) return bl3;
+        if (!(target instanceof LivingEntity livingEntity)) return;
+        if (hasFullDiamondArmor(livingEntity)) {
+            cir.setReturnValue(false);
+            return;
+        }
+        if (livingEntity.getInvulnerableTime() > 10) return;
 
         ItemStack stack = self.getItemInHand(InteractionHand.MAIN_HAND);
-        if (stack == null) return bl3;
+        if (stack == null) return;
         boolean diamondWeapon = Arrays.asList(Items.DIAMOND_SWORD, TitanFabricItems.DIAMOND_SWORD, TitanFabricItems.DIAMOND_GREATSWORD).contains(stack.getItem())
                 || stack.getItem() instanceof TitanFabricSpearItem spear && spear.getTier() == SpearTier.DIAMOND;
-        if (diamondWeapon) {
-            if (self.getRandom().nextFloat() < 0.5f) {
-                return true;
-            }
+        if (diamondWeapon && self.getRandom().nextFloat() < 0.5F) {
+            cir.setReturnValue(true);
         }
-        return bl3;
     }
 
     /**
@@ -159,9 +157,11 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
      * target filtering, sound and particles). Vanilla only enables that path for
      * swords, so extend that single eligibility decision to our spears.
      */
-    @ModifyVariable(method = "attack(Lnet/minecraft/entity/Entity;)V", at = @At("STORE"), ordinal = 3)
-    private boolean titanfabric$allowSpearSweep(boolean original) {
-        return original || this.getMainHandItem().getItem() instanceof TitanFabricSpearItem;
+    @WrapOperation(method = "isSweepAttack", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"))
+    private boolean titanfabric$allowSpearSweep(ItemStack stack, TagKey<net.minecraft.world.item.Item> tag,
+                                                 Operation<Boolean> original) {
+        return original.call(stack, tag) || tag == ItemTags.SWORDS && stack.getItem() instanceof TitanFabricSpearItem;
     }
 
     @Unique
@@ -172,8 +172,9 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
                 && entity.getItemBySlot(EquipmentSlot.FEET).is(Items.DIAMOND_BOOTS);
     }
 
-    @Inject(method = "damage", at = @At(value = "TAIL", shift = At.Shift.BEFORE), cancellable = true)
-    private void titanfabric$damageMixin(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+    private void titanfabric$damageMixin(ServerLevel level, DamageSource source, float amount,
+                                         CallbackInfoReturnable<Boolean> cir) {
         if (amount > 0.00001f && (this.getInvulnerableTime() <= 10 || amount > this.lastHurt)) {
             Player player = (Player) (Object) this;
             if (source.is(DamageTypes.WITHER) || source.is(DamageTypes.MAGIC)) {
@@ -193,12 +194,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
         }
     }
 
-    @ModifyConstant(method = "attack",
-            constant = @Constant(floatValue = 1.5f),
-            slice = @Slice(
-                    to = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;getMovementSpeed()F")
-            )
-    )
+    @ModifyConstant(method = "attack", constant = @Constant(floatValue = 1.5f))
     private float titanfabric$critChanges(float constant, Entity target) {
         Player player = (Player) (Object) this;
         ItemStack stack = player.getMainHandItem();
@@ -231,7 +227,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
 
         int cooldown = 0;
         if (stack.getItem() instanceof TitanFabricSwordItem titanFabricSwordItem) {
-            if (this.getItemCooldownManager().isOnCooldown(stack)) {
+            if (this.getCooldowns().isOnCooldown(stack)) {
                 ci.cancel();
                 return;
             }
@@ -253,47 +249,55 @@ public abstract class PlayerEntityMixin extends LivingEntity implements ArrowSho
             return;
         }
         if (cooldown <= 0) return;
-        this.getItemCooldownManager().addCooldown(stack, cooldown);
+        this.getCooldowns().addCooldown(stack, cooldown);
     }
 
-    @Inject(method = "getAttackCooldownProgressPerTick", at = @At("HEAD"), cancellable = true)
-    private void titanfabric$getAttackCooldownProgressPerTickMixin(CallbackInfoReturnable<Float> cir) {
+    @Inject(method = "getAttackStrengthScale", at = @At("HEAD"), cancellable = true)
+    private void titanfabric$getAttackCooldownProgressPerTickMixin(float partialTick, CallbackInfoReturnable<Float> cir) {
         if (this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(TitanFabricGamerules.LEGACY_COMBAT)) {
-            cir.setReturnValue(Float.MIN_NORMAL);
+            cir.setReturnValue(1.0F);
         }
     }
 
-    @Inject(method = "damageShield", at = @At("HEAD"))
-    private void titanfabric$damageShield(float amount, CallbackInfo ci) {
-        if (!(this.useItem.getItem() instanceof TitanFabricShieldItem)) return;
-        if (amount < 3.0f) return;
-        if (!level().isClientSide()) this.incrementStat(Stats.ITEM_USED.get(this.useItem.getItem()));
-        int i = 1 + Mth.floor(amount);
-        InteractionHand hand = this.getUsedItemHand();
-        this.useItem.hurtAndBreak(i, this, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
-        if (!this.useItem.isEmpty()) return;
-
-        if (hand == InteractionHand.MAIN_HAND) this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        else this.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        this.useItem = ItemStack.EMPTY;
-        this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + getRandom().nextFloat() * 0.4F);
+    @ModifyArg(method = "blockUsingItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/component/BlocksAttacks;disable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;FLnet/minecraft/world/item/ItemStack;)V"), index = 2)
+    private float titanfabric$customShieldCooldown(float vanillaSeconds) {
+        ItemStack blocking = ((Player) (Object) this).getItemBlockingWith();
+        if (blocking != null && blocking.getItem() instanceof TitanFabricShieldItem shield) {
+            return shield.getCooldown() / 20.0F;
+        }
+        return vanillaSeconds;
     }
 
-    @Inject(method = "disableShield", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/ItemCooldownManager;set(Lnet/minecraft/item/Item;I)V"))
-    public void titanfabric$disableNeMuelchShield(CallbackInfo ci) {
-        this.getItemCooldownManager().addCooldown(new ItemStack(TitanFabricItems.DIAMOND_SHIELD), 80);
-        this.getItemCooldownManager().addCooldown(new ItemStack(TitanFabricItems.LEGEND_SHIELD), 60);
-        this.getItemCooldownManager().addCooldown(new ItemStack(TitanFabricItems.NETHERITE_SHIELD), 40);
+    @Inject(method = "blockUsingItem", at = @At("HEAD"))
+    private void titanfabric$criticalHitDisablesShield(ServerLevel level, LivingEntity attacker,
+                                                        DamageSource source, float amount, boolean blocked,
+                                                        CallbackInfo ci) {
+        if (NetheriteBowItem.isNetheriteBowArrow(source)
+                || !(source.getEntity() instanceof Player attackingPlayer)) return;
+        boolean critical = attackingPlayer.fallDistance > 0.0F
+                && !attackingPlayer.onGround()
+                && !attackingPlayer.onClimbable()
+                && !attackingPlayer.isInWater()
+                && !attackingPlayer.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
+                && !attackingPlayer.isPassenger()
+                && !attackingPlayer.isSprinting();
+        if (!critical) return;
+        Player target = (Player) (Object) this;
+        ItemStack blockingItem = target.getItemBlockingWith();
+        if (blockingItem == null || blockingItem.isEmpty()) return;
+        target.getCooldowns().addCooldown(blockingItem, 100);
+        target.stopUsingItem();
     }
 
     @Debug(export = true)
-    @WrapOperation(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;getAbsorptionAmount()F", ordinal = 0))
+    @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAbsorptionAmount()F", ordinal = 0))
     private float titanfabric$countConvertedDiamondAbsorption(Player instance, Operation<Float> original,
                                                              @Local(argsOnly = true) DamageSource source) {
         return DiamondAbsorptionHelper.getDamageableAbsorption(instance, source);
     }
 
-    @WrapOperation(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;setAbsorptionAmount(F)V"))
+    @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setAbsorptionAmount(F)V"))
     private void titanfabric$trackAbsorptionDamage(Player instance, float amount, Operation<Void> original,
                                                    @Local(argsOnly = true) DamageSource source) {
         float before = instance.getAbsorptionAmount();

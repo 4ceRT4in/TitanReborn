@@ -15,10 +15,10 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin({FlintAndSteelItem.class, FireChargeItem.class})
 public abstract class FirePlacementItemMixin {
     @WrapOperation(
-            method = "useOnBlock",
+            method = "useOn",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/util/math/BlockPos;offset(Lnet/minecraft/util/math/Direction;)Lnet/minecraft/util/math/BlockPos;"
+                    target = "Lnet/minecraft/core/BlockPos;relative(Lnet/minecraft/core/Direction;)Lnet/minecraft/core/BlockPos;"
             )
     )
     private BlockPos titanfabric$targetReplaceablePlant(
@@ -31,10 +31,10 @@ public abstract class FirePlacementItemMixin {
     }
 
     @WrapOperation(
-            method = "useOnBlock",
+            method = "useOn",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/block/AbstractFireBlock;canPlaceAt(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)Z"
+                    target = "Lnet/minecraft/world/level/block/BaseFireBlock;canBePlacedAt(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z"
             )
     )
     private boolean titanfabric$useBucketPlacementBehavior(

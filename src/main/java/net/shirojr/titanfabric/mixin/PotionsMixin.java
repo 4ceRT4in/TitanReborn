@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class PotionsMixin {
     @ModifyArg(
             method = "<clinit>",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/potion/Potions;register(Ljava/lang/String;Lnet/minecraft/potion/Potion;)Lnet/minecraft/registry/entry/RegistryEntry;"),
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/alchemy/Potions;register(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/item/alchemy/Potion;)Lnet/minecraft/core/Holder;"),
             index = 1
     )
     private static Potion titanfabric$rebalancePotionDuration(Potion potion) {
