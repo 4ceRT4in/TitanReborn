@@ -39,8 +39,8 @@ public class LegendBowItem extends TitanFabricBowItem implements Anvilable {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-        super.appendHoverText(stack, context, tooltip, type);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, display, tooltip, type);
         TitanFabricDyeProviders.applyExtendedTooltip(tooltip, "tooltip.titanfabric.legendBowKeybind");
     }
 

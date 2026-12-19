@@ -2,17 +2,18 @@ package net.shirojr.titanfabric.util.items;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.init.TitanFabricGamerules;
+import net.shirojr.titanfabric.item.custom.TitanFabricSwordItem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -24,12 +25,14 @@ public final class FireEnchantmentBanHelper {
     }
 
     public static boolean isFireEnchantmentBanEnabled(@Nullable Level world) {
-        return world != null && world.getGameRules().get(TitanFabricGamerules.DISABLE_FIRE_ENCHANTMENTS);
+        return world instanceof ServerLevel serverLevel
+                && serverLevel.getGameRules().get(TitanFabricGamerules.DISABLE_FIRE_ENCHANTMENTS);
     }
 
     public static boolean isRestrictedCombatItem(ItemStack stack) {
         if (stack.isEmpty()) return false;
-        return stack.getItem() instanceof SwordItem || stack.getItem() instanceof BowItem;
+        return stack.is(ItemTags.SWORDS) || stack.getItem() instanceof TitanFabricSwordItem
+                || stack.getItem() instanceof BowItem;
     }
 
     public static boolean isFireEnchantment(Holder<Enchantment> enchantment) {
@@ -46,7 +49,7 @@ public final class FireEnchantmentBanHelper {
 
     public static List<EnchantmentInstance> filterFireEnchantments(List<EnchantmentInstance> entries) {
         return entries.stream()
-                .filter(entry -> !isFireEnchantment(entry.enchantment))
+                .filter(entry -> !isFireEnchantment(entry.enchantment()))
                 .toList();
     }
 
@@ -93,7 +96,7 @@ public final class FireEnchantmentBanHelper {
     }
 
     private static boolean shouldSanitizeStack(ItemStack stack) {
-        return stack.getItem() instanceof EnchantedBookItem || isRestrictedCombatItem(stack);
+        return stack.is(Items.ENCHANTED_BOOK) || isRestrictedCombatItem(stack);
     }
 
     private static boolean shouldSanitizeLootStack(ItemStack stack) {

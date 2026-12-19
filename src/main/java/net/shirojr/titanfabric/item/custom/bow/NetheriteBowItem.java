@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.Level;
 import net.shirojr.titanfabric.data.BackPackContent;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
@@ -23,12 +24,7 @@ import java.util.function.Predicate;
 
 public class NetheriteBowItem extends TitanFabricBowItem {
     public NetheriteBowItem(Properties settings) {
-        super(settings);
-    }
-
-    @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack ingredient) {
-        return ingredient.is(Items.NETHERITE_INGOT);
+        super(settings.repairable(ItemTags.NETHERITE_TOOL_MATERIALS));
     }
 
     @Override
@@ -42,7 +38,7 @@ public class NetheriteBowItem extends TitanFabricBowItem {
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
+    public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
         if (!world.isClientSide() && user instanceof Player player) {
             Integer bagSlot = getSelectedIndexOfBag(stack);
             if (bagSlot != null) {
@@ -58,7 +54,7 @@ public class NetheriteBowItem extends TitanFabricBowItem {
                 }
             }
         }
-        super.releaseUsing(stack, world, user, remainingUseTicks);
+        return super.releaseUsing(stack, world, user, remainingUseTicks);
     }
 
     @Override
@@ -78,9 +74,9 @@ public class NetheriteBowItem extends TitanFabricBowItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-        super.appendHoverText(stack, context, tooltip, type);
-        tooltip.add(Component.translatable("tooltip.titanfabric.MultiBowKeybind"));
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, display, tooltip, type);
+        tooltip.accept(Component.translatable("tooltip.titanfabric.MultiBowKeybind"));
     }
 
     public static boolean isNetheriteBowArrow(DamageSource source) {

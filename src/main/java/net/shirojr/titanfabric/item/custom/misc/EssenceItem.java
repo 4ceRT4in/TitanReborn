@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.util.VariationHolder;
 import net.shirojr.titanfabric.util.effects.EffectHelper;
@@ -15,6 +16,7 @@ import net.shirojr.titanfabric.util.items.WeaponEffectCrafting;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 public class EssenceItem extends Item implements WeaponEffectCrafting, VariationHolder {
     public EssenceItem(Item.Properties settings) {
@@ -50,7 +52,7 @@ public class EssenceItem extends Item implements WeaponEffectCrafting, Variation
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
         Optional<WeaponEffectData> data = WeaponEffectData.get(stack, WeaponEffectType.INNATE_EFFECT);
         if (data.isPresent() && data.get().weaponEffect() != null) {
             String tooltipPrefix = "tooltip.titanfabric.";
@@ -61,9 +63,9 @@ public class EssenceItem extends Item implements WeaponEffectCrafting, Variation
                 case WEAK -> tooltipPrefix = tooltipPrefix + "weaknessEssenceItem";
                 case WITHER -> tooltipPrefix = tooltipPrefix + "witherEssenceItem";
             }
-            tooltip.add(Component.translatable(tooltipPrefix));
+            tooltip.accept(Component.translatable(tooltipPrefix));
         }
-        super.appendHoverText(stack, context, tooltip, type);
+        super.appendHoverText(stack, context, display, tooltip, type);
     }
 
     @Override

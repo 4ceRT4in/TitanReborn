@@ -16,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.shirojr.titanfabric.color.TitanFabricDyeProviders;
@@ -116,7 +117,8 @@ public class BackPackItem extends Item {
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
-        if (stack.has(DataComponents.HIDE_TOOLTIP) || stack.has(DataComponents.HIDE_ADDITIONAL_TOOLTIP)) return Optional.empty();
+        TooltipDisplay display = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        if (display.hideTooltip() || !display.shows(TitanFabricDataComponents.BACKPACK_CONTENT)) return Optional.empty();
         BackPackContent content = stack.get(TitanFabricDataComponents.BACKPACK_CONTENT);
         if (content == null || content.getItems().isEmpty()) return Optional.empty();
         List<ItemStack> previewStacks = new ArrayList<>();
@@ -135,8 +137,8 @@ public class BackPackItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-        super.appendHoverText(stack, context, tooltip, type);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, display, tooltip, type);
         TitanFabricDyeProviders.applyColorTooltip(tooltip, stack);
     }
 

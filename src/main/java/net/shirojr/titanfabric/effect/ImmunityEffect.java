@@ -1,6 +1,7 @@
 package net.shirojr.titanfabric.effect;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -41,7 +42,7 @@ public class ImmunityEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
         if (entity.level().isClientSide()) return false;
 
         MobEffectInstance immunityEffect = entity.getEffect(TitanFabricStatusEffects.IMMUNITY);
@@ -61,7 +62,7 @@ public class ImmunityEffect extends MobEffect {
 
 
     public static void checkAndBlockNegativeEffect(LivingEntity entity, MobEffectInstance newEffect) {
-        if (entity.level() == null || entity.level().isClientSide) return;
+        if (entity.level() == null || entity.level().isClientSide()) return;
         MobEffectInstance immunityEffect = entity.getEffect(TitanFabricStatusEffects.IMMUNITY);
 
         if (immunityEffect != null && newEffect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {

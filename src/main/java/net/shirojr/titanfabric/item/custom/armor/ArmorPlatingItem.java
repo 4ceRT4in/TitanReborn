@@ -23,25 +23,25 @@ public class ArmorPlatingItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-        super.appendHoverText(stack, context, tooltip, type);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, display, tooltip, type);
         ArmorPlateType plateType = getPlateType();
         if (plateType != null) {
             switch (plateType) {
                 case CITRIN:
-                    tooltip.add(Component.translatable("tooltip.titanfabric.citrin_armor_plating"));
+                    tooltip.accept(Component.translatable("tooltip.titanfabric.citrin_armor_plating"));
                     break;
                 case DIAMOND:
-                    tooltip.add(Component.translatable("tooltip.titanfabric.diamond_armor_plating"));
+                    tooltip.accept(Component.translatable("tooltip.titanfabric.diamond_armor_plating"));
                     break;
                 case NETHERITE:
-                    tooltip.add(Component.translatable("tooltip.titanfabric.netherite_armor_plating"));
+                    tooltip.accept(Component.translatable("tooltip.titanfabric.netherite_armor_plating"));
                     break;
                 case LEGEND:
-                    tooltip.add(Component.translatable("tooltip.titanfabric.legend_armor_plating"));
+                    tooltip.accept(Component.translatable("tooltip.titanfabric.legend_armor_plating"));
                     break;
                 case EMBER:
-                    tooltip.add(Component.translatable("tooltip.titanfabric.ember_armor_plating"));
+                    tooltip.accept(Component.translatable("tooltip.titanfabric.ember_armor_plating"));
                     break;
                 default:
                     break;

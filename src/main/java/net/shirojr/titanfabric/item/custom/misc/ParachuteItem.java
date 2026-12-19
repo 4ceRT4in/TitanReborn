@@ -1,19 +1,22 @@
 package net.shirojr.titanfabric.item.custom.misc;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.shirojr.titanfabric.color.TitanFabricDyeProviders;
@@ -21,29 +24,29 @@ import net.shirojr.titanfabric.init.TitanFabricDataComponents;
 import net.shirojr.titanfabric.init.TitanFabricItems;
 import net.shirojr.titanfabric.sound.TitanFabricSoundHandler;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 public class ParachuteItem extends Item {
 
     public ParachuteItem(Properties settings) {
-        super(settings);
+        super(settings.repairable(ItemTags.WOOL));
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean selected) {
-        super.inventoryTick(stack, world, entity, slot, selected);
+    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, EquipmentSlot slot) {
+        super.inventoryTick(stack, world, entity, slot);
         boolean isActive = stack.getOrDefault(TitanFabricDataComponents.ACTIVATED, false);
         if (!(entity instanceof Player playerEntity)) return;
         boolean shouldReset = playerEntity.onGround() || playerEntity.isFallFlying() || playerEntity.isInWater() || playerEntity.isInLava();
         if (shouldReset) {
             stack.set(TitanFabricDataComponents.ACTIVATED, false);
-            if (playerEntity.getCooldowns().isOnCooldown(this)) {
-                playerEntity.getCooldowns().removeCooldown(this);
+            if (playerEntity.getCooldowns().isOnCooldown(stack)) {
+                playerEntity.getCooldowns().removeCooldown(BuiltInRegistries.ITEM.getKey(this));
                 return;
             }
         }
         if (!isActive) return;
-        if (!selected && !playerEntity.getOffhandItem().getItem().equals(this)) {
+        if (slot != EquipmentSlot.MAINHAND && !playerEntity.getOffhandItem().getItem().equals(this)) {
             removeParachute(stack, playerEntity);
         }
         if (shouldReset) {
@@ -62,10 +65,10 @@ public class ParachuteItem extends Item {
     @Override
     public InteractionResult use(Level world, Player user, InteractionHand hand) {
         if(user.isInWater() || user.onGround() || user.isPassenger()) {
-            user.displayClientMessage(Component.translatable("actionbar.titanfabric.parachute_warning"), true);
+            user.sendOverlayMessage(Component.translatable("actionbar.titanfabric.parachute_warning"));
             return super.use(world, user, hand);
         }
-        user.displayClientMessage(Component.empty(), true);
+        user.sendOverlayMessage(Component.empty());
         if (user.isShiftKeyDown()) {
             if (removeParachute(user.getItemInHand(hand), user)) {
                 return super.use(world, user, hand);
@@ -91,7 +94,7 @@ public class ParachuteItem extends Item {
         boolean isActive = stack.getOrDefault(TitanFabricDataComponents.ACTIVATED, false);
         if (isActive) {
             stack.set(TitanFabricDataComponents.ACTIVATED, false);
-            user.getCooldowns().addCooldown(this, 80);
+            user.getCooldowns().addCooldown(stack, 80);
             if (!user.level().isClientSide()) {
                 user.level().playSound(null, user.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1f, 0.8f);
                 user.level().playSound(null, user.blockPosition(), SoundEvents.ARMOR_EQUIP_ELYTRA.value(), SoundSource.PLAYERS, 1f, 0.8f);
@@ -113,16 +116,10 @@ public class ParachuteItem extends Item {
 
 
     @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack ingredient) {
-        return ingredient.is(ItemTags.WOOL);
-    }
-
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
-        super.appendHoverText(stack, context, tooltip, type);
-        tooltip.add(Component.translatable("tooltip.titanfabric.parachute_line1"));
-        tooltip.add(Component.translatable("tooltip.titanfabric.parachute_line2"));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
+        super.appendHoverText(stack, context, display, tooltip, type);
+        tooltip.accept(Component.translatable("tooltip.titanfabric.parachute_line1"));
+        tooltip.accept(Component.translatable("tooltip.titanfabric.parachute_line2"));
         TitanFabricDyeProviders.applyColorTooltip(tooltip, stack);
     }
 }

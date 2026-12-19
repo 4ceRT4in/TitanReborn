@@ -4,8 +4,8 @@ import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -82,7 +82,7 @@ public class OverpoweredEnchantmentsHelper {
     }
 
     private static ItemEnchantments getEffectiveEnchantments(ItemStack stack) {
-        if (stack.getItem() instanceof EnchantedBookItem) {
+        if (stack.is(Items.ENCHANTED_BOOK)) {
             ItemEnchantments storedEnchantments = stack.get(DataComponents.STORED_ENCHANTMENTS);
             return storedEnchantments == null ? ItemEnchantments.EMPTY : storedEnchantments;
         }
@@ -110,7 +110,7 @@ public class OverpoweredEnchantmentsHelper {
     }
 
     public static boolean isOverpoweredEnchantmentBook(ItemStack stack) {
-        if (stack.getItem() instanceof EnchantedBookItem) {
+        if (stack.is(Items.ENCHANTED_BOOK)) {
             ItemEnchantments storedEnchantments = stack.get(DataComponents.STORED_ENCHANTMENTS);
             if (storedEnchantments != null) {
                 for (Holder<Enchantment> enchantmentEntry : storedEnchantments.keySet()) {

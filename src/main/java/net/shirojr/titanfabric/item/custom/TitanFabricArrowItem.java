@@ -59,10 +59,10 @@ public class TitanFabricArrowItem extends ArrowItem implements WeaponEffectCraft
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltip, TooltipFlag type) {
         HashSet<WeaponEffectData> data = stack.get(TitanFabricDataComponents.WEAPON_EFFECTS);
         if (data == null) {
-            super.appendHoverText(stack, context, tooltip, type);
+            super.appendHoverText(stack, context, display, tooltip, type);
             return;
         }
         WeaponEffect weaponEffect = null;
@@ -72,7 +72,7 @@ public class TitanFabricArrowItem extends ArrowItem implements WeaponEffectCraft
             break;
         }
         if (weaponEffect == null) {
-            super.appendHoverText(stack, context, tooltip, type);
+            super.appendHoverText(stack, context, display, tooltip, type);
             return;
         }
         String tooltipPrefix = "tooltip.titanfabric.";
@@ -83,8 +83,8 @@ public class TitanFabricArrowItem extends ArrowItem implements WeaponEffectCraft
             case WEAK -> tooltipPrefix = tooltipPrefix + "weaknessArrowEffect";
             case WITHER -> tooltipPrefix = tooltipPrefix + "witherArrowEffect";
         }
-        tooltip.add(Component.translatable(tooltipPrefix));
-        super.appendHoverText(stack, context, tooltip, type);
+        tooltip.accept(Component.translatable(tooltipPrefix));
+        super.appendHoverText(stack, context, display, tooltip, type);
     }
 
     @Override

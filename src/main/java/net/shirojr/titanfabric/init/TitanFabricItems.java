@@ -145,11 +145,12 @@ public interface TitanFabricItems {
             new TitanFabricArrowItem(new Item.Properties().stacksTo(32)));
 
     TitanFabricShieldItem DIAMOND_SHIELD = register("diamond_shield",
-            new TitanFabricShieldItem(new Item.Properties().stacksTo(1).durability(1685),4, Items.DIAMOND));
+            new TitanFabricShieldItem(new Item.Properties().stacksTo(1).durability(1685),4, net.minecraft.tags.ItemTags.DIAMOND_TOOL_MATERIALS));
     TitanFabricShieldItem NETHERITE_SHIELD = register("netherite_shield",
-            new TitanFabricShieldItem(new Item.Properties().stacksTo(1).durability(3370).fireResistant(),2, Items.NETHERITE_INGOT));
+            new TitanFabricShieldItem(new Item.Properties().stacksTo(1).durability(3370).fireResistant(),2, net.minecraft.tags.ItemTags.NETHERITE_TOOL_MATERIALS));
     TitanFabricShieldItem LEGEND_SHIELD = register("legend_shield",
-            new TitanFabricShieldItem(new Item.Properties().stacksTo(1).component(DataComponents.UNBREAKABLE, Unit.INSTANCE),3, TitanFabricItems.LEGEND_INGOT));
+            new TitanFabricShieldItem(new Item.Properties().stacksTo(1).component(DataComponents.UNBREAKABLE, Unit.INSTANCE),3,
+                    net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, TitanFabric.getId("repair_materials/legend"))));
 
     ArmorPlatingItem CITRIN_ARMOR_PLATING = register("citrin_armor_plating",
             new ArmorPlatingItem(new Item.Properties().stacksTo(16), ArmorPlateType.CITRIN));

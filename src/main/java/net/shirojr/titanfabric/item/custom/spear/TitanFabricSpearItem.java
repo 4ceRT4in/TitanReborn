@@ -3,6 +3,7 @@ package net.shirojr.titanfabric.item.custom.spear;
 import net.shirojr.titanfabric.entity.SpearEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.shirojr.titanfabric.TitanFabric;
@@ -36,8 +38,10 @@ import net.shirojr.titanfabric.util.items.WeaponEffectCrafting;
 import net.shirojr.titanfabric.util.items.ToolTipHelper;
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 
 public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCrafting, Anvilable {
     public static final int MIN_THROW_CHARGE = 10;
@@ -52,9 +56,11 @@ public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCra
     private static Item.Properties settings(SpearTier tier, Item.Properties settings) {
         settings.stacksTo(1)
                 .component(DataComponents.TOOL, TridentItem.createToolProperties())
+                .enchantable(tier.material().getEnchantmentValue())
                 .attributes(attributes(tier.material(), tier.damage()));
         if (tier.durability() > 0) {
-            settings.durability(tier.durability());
+            settings.durability(tier.durability())
+                    .repairable(tier.material().toToolMaterial().repairItems());
         }
         if (tier.innateEffect() != null) {
             settings.component(TitanFabricDataComponents.WEAPON_EFFECTS, new HashSet<>(Set.of(
@@ -73,13 +79,6 @@ public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCra
                 .build();
     }
 
-    @Override public int getEnchantmentValue() { return tier.material().getEnchantmentValue(); }
-
-    @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack ingredient) {
-        return tier.durability() > 0 && tier.material().getRepairIngredient().test(ingredient);
-    }
-
     @Override public ItemUseAnimation getUseAnimation(ItemStack stack) { return ItemUseAnimation.SPEAR; }
     @Override public int getUseDuration(ItemStack stack, LivingEntity user) { return 72000; }
     public SpearTier getTier() { return tier; }
@@ -90,20 +89,20 @@ public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCra
 
     public static boolean hasSpearCooldown(Player player) {
         for (Item item : TitanFabricItems.ALL_ITEMS) {
-            if (item instanceof TitanFabricSpearItem && player.getCooldowns().isOnCooldown(item)) return true;
+            if (item instanceof TitanFabricSpearItem && player.getCooldowns().isOnCooldown(item.getDefaultInstance())) return true;
         }
         return false;
     }
 
     public static void setSpearCooldown(Player player, int ticks) {
         for (Item item : TitanFabricItems.ALL_ITEMS) {
-            if (item instanceof TitanFabricSpearItem) player.getCooldowns().addCooldown(item, ticks);
+            if (item instanceof TitanFabricSpearItem) player.getCooldowns().addCooldown(item.getDefaultInstance(), ticks);
         }
     }
 
     public static void clearSpearCooldown(Player player) {
         for (Item item : TitanFabricItems.ALL_ITEMS) {
-            if (item instanceof TitanFabricSpearItem) player.getCooldowns().removeCooldown(item);
+            if (item instanceof TitanFabricSpearItem) player.getCooldowns().removeCooldown(BuiltInRegistries.ITEM.getKey(item));
         }
     }
 
@@ -126,9 +125,10 @@ public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCra
     }
 
     @Override
-    public void releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
+    public boolean releaseUsing(ItemStack stack, Level world, LivingEntity user, int remainingUseTicks) {
         if (!(user instanceof Player player) || getUseDuration(stack, user) - remainingUseTicks < MIN_THROW_CHARGE
-                || world.isClientSide || hasSpearCooldown(player)) return;
+                || hasSpearCooldown(player)) return false;
+        if (world.isClientSide()) return true;
         ItemStack thrown = stack.copy();
         thrown.setCount(1);
         SpearEntity entity = new SpearEntity(world, player, thrown, tier, player.getUsedItemHand());
@@ -143,6 +143,7 @@ public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCra
         world.addFreshEntity(entity);
         world.playSound(null, entity, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
         setSpearCooldown(player, tier.throwCooldown());
+        return true;
     }
 
     @Override
@@ -151,30 +152,32 @@ public class TitanFabricSpearItem extends TridentItem implements WeaponEffectCra
     }
 
     @Override
-    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        if (!target.level().isClientSide) {
+    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        if (!target.level().isClientSide()) {
             target.level().playSound(null, target, SoundEvents.TRIDENT_HIT,
                     SoundSource.PLAYERS, 1.0f, 1.0f);
         }
         EffectHelper.applyWeaponEffectsOnTarget(target.level(), stack, target);
-        return super.hurtEnemy(stack, target, attacker);
+        super.hurtEnemy(stack, target, attacker);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag type) {
         if (tier.innateEffect() != null) {
-            tooltip.add(Component.translatable("tooltip.titanfabric.spear.innate." + tier.innateEffect().getId()));
+            tooltip.accept(Component.translatable("tooltip.titanfabric.spear.innate." + tier.innateEffect().getId()));
         } else if (tier == SpearTier.DIAMOND) {
-            tooltip.add(Component.translatable("tooltip.titanfabric.spear.innate.crit"));
+            tooltip.accept(Component.translatable("tooltip.titanfabric.spear.innate.crit"));
         }
-        ToolTipHelper.appendSwordToolTip(tooltip, stack);
-        tooltip.add(Component.empty());
-        tooltip.add(Component.translatable(
+        List<Component> effectLines = new ArrayList<>();
+        ToolTipHelper.appendSwordToolTip(effectLines, stack);
+        effectLines.forEach(tooltip);
+        tooltip.accept(Component.empty());
+        tooltip.accept(Component.translatable(
                 "tooltip.titanfabric.spear.cooldown",
                 Component.literal(Integer.toString(tier.throwCooldown() / 20)).withStyle(ChatFormatting.WHITE)
         ).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.empty());
-        super.appendHoverText(stack, context, tooltip, type);
+        tooltip.accept(Component.empty());
+        super.appendHoverText(stack, context, display, tooltip, type);
     }
 
     public boolean isLegendary() {

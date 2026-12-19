@@ -1,6 +1,9 @@
 package net.shirojr.titanfabric.item.custom.misc;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,17 +26,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.shirojr.titanfabric.init.TitanFabricItems;
+import net.shirojr.titanfabric.TitanFabric;
 import net.shirojr.titanfabric.util.FirePlacementHelper;
 import net.shirojr.titanfabric.util.SoulFireStateHelper;
 
 public class FlintAndEmberItem extends FlintAndSteelItem {
     public FlintAndEmberItem(Properties settings) {
-        super(settings);
-    }
-
-    @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack ingredient) {
-        return ingredient.is(TitanFabricItems.EMBER_INGOT);
+        super(settings.repairable(TagKey.create(Registries.ITEM, TitanFabric.getId("repair_materials/ember"))));
     }
 
     @Override
@@ -49,9 +48,9 @@ public class FlintAndEmberItem extends FlintAndSteelItem {
             world.setBlock(pos, state.setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL | Block.UPDATE_IMMEDIATE);
             world.gameEvent(player, GameEvent.BLOCK_PLACE, pos);
             if (player != null) {
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+                stack.hurtAndBreak(1, player, context.getHand());
             }
-            return InteractionResult.sidedSuccess(world.isClientSide());
+            return world.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }
 
         BlockPos firePos = FirePlacementHelper.getPlacementPos(world, pos, context.getClickedFace());
@@ -63,13 +62,13 @@ public class FlintAndEmberItem extends FlintAndSteelItem {
 
         int placed = tryPlaceSoulFire(world, firePos, player);
         if (player != null && placed > 0) {
-            stack.hurtAndBreak(placed, player, LivingEntity.getSlotForHand(context.getHand()));
+            stack.hurtAndBreak(placed, player, context.getHand());
         }
 
         if (player instanceof ServerPlayer && placed > 0) {
             CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer) player, firePos, stack);
         }
-        return InteractionResult.sidedSuccess(world.isClientSide());
+        return world.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
     }
 
     private int tryPlaceSoulFire(Level world, BlockPos pos, Player player) {

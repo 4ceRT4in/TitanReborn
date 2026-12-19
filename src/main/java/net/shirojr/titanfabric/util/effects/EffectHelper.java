@@ -13,7 +13,6 @@ import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
@@ -179,7 +178,7 @@ public final class EffectHelper {
         return random.nextInt(100) < (25 * strength);
     }
 
-    public static <T extends SwordItem> List<ItemStack> generateSwordsStacks(T swordItem, boolean addBaseItem) {
+    public static <T extends TitanFabricSwordItem> List<ItemStack> generateSwordsStacks(T swordItem, boolean addBaseItem) {
         return generateWeaponEffectStacks(swordItem, addBaseItem);
     }
 
