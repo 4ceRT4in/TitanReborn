@@ -58,6 +58,13 @@ Die README beschreibt folgende Funktionen; Code, Ressourcen und Mixins müssen i
 
 ## Prüfprotokoll, Probleme und Fortsetzung
 
+### Fortsetzung nach `3f0dfb0`
+
+- Bundle-Tooltip-Mixin auf `ClientBundleTooltip.getHeight`, `getWidth` und `extractImage` sowie die neue `BundleContents`-Darstellung mit `ItemStackTemplate` umgestellt. Die eigene 3-Spalten-Anzeige und Fortschrittsleiste sind implementiert; Darstellung im Spiel ungeprüft.
+- Nebel-Mixin greift gezielt nach `BlindnessFogEnvironment.setupFog` ein und verdoppelt für Blindheit I die drei Enddistanzen statt den gesamten Vanilla-Nebel zu ersetzen.
+- Im Living-Entity-Mixin Gesundheitswert aus `ValueInput`, Server-Spielregel und Schild-Cooldown an neue APIs angepasst. Weitere alte Mixin-Ziele in dieser Klasse sind noch zu prüfen.
+- `compileJava` weiterhin **fehlgeschlagen**: 125 (`compile-26.4-91.log`), 109 (`compile-26.4-92.log`) und zuletzt 105 Fehler (`compile-26.4-93.log`). Noch kein Client- oder Serverstart möglich. Nächster Fehlerblock: `PlayerEntityMixin` und verbliebene Client-Mixins. EMI bleibt ausgesetzt.
+
 - Ausgangsbuild `./gradlew.bat build --offline`: **erfolgreich**, 2026-12-17, 8 Tasks (1 ausgeführt, 7 aktuell), keine Testquellen. Gradle meldet veraltete Features für Gradle 10.
 - `./gradlew.bat migrateMappings --mappings "net.minecraft:mappings:1.21.1" --output "C:/Users/Justi/.codex/porting/TitanReborn-remappedSrc"`: **erfolgreich**; 260 Java-Dateien im separaten Ausgabeordner. Der automatische Lauf hat nicht alle Mixin-Target-Strings migriert; diese erfordern Einzelprüfung.
 - Die 260 migrierten Dateien wurden in `src/main/java` übernommen, anschließend die 1.21.1-Build-Mappings vorübergehend auf `loom.officialMojangMappings()` gesetzt. Der anschließende Vergleichsbuild ist im nächsten Eintrag dokumentiert; Mixins und Access Widener müssen gesondert geprüft werden.

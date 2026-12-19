@@ -6,7 +6,6 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.shirojr.titanfabric.access.HealthAccessor;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.Containers;
 import net.minecraft.world.damagesource.DamageSource;
@@ -18,6 +17,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -121,14 +122,11 @@ public abstract class LivingEntityMixin implements HealthAccessor {
         }
     }
 
-    @Inject(method = "readCustomDataFromNbt", at = @At("HEAD"))
-    private void titanfabric$readCustomDataFromNbt(CompoundTag nbt, CallbackInfo ci) {
-        if (nbt.contains("Health", Tag.TAG_ANY_NUMERIC)) {
-            final float nbtHealth = nbt.getFloat("Health");
-
-            if (nbtHealth > this.getMaxHealth() && nbtHealth > 0) {
-                titanfabric$restorePoint = nbtHealth;
-            }
+    @Inject(method = "readAdditionalSaveData", at = @At("HEAD"))
+    private void titanfabric$readAdditionalSaveData(ValueInput input, CallbackInfo ci) {
+        float savedHealth = input.getFloatOr("Health", 0.0F);
+        if (savedHealth > this.getMaxHealth()) {
+            titanfabric$restorePoint = savedHealth;
         }
     }
 
@@ -320,7 +318,7 @@ public abstract class LivingEntityMixin implements HealthAccessor {
     @Inject(method = "pushAwayFrom", at = @At("HEAD"), cancellable = true)
     private void pushAwayFrom(Entity entity, CallbackInfo ci) {
         if (entity instanceof Player player) {
-            if (!player.level().isClientSide() && player.level().getGameRules().get(TitanFabricGamerules.LEGACY_COMBAT)) {
+            if (player.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(TitanFabricGamerules.LEGACY_COMBAT)) {
                 ci.cancel();
             }
         }
@@ -343,7 +341,11 @@ public abstract class LivingEntityMixin implements HealthAccessor {
                         && !attacker.isSprinting();
                 if (isCrit) {
                     if (target.isBlocking()) {
-                        target.disableShield();
+                        ItemStack blockingItem = target.getItemBlockingWith();
+                        if (!blockingItem.isEmpty()) {
+                            target.getCooldowns().addCooldown(blockingItem, 100);
+                            target.stopUsingItem();
+                        }
                     }
                 }
 
