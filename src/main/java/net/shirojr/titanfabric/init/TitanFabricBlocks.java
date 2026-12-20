@@ -68,7 +68,9 @@ public interface TitanFabricBlocks {
     }
 
     private static void registerBlockItem(String name, Block block) {
-        Item.Properties settings = new Item.Properties().setId(ResourceKey.create(Registries.ITEM, TitanFabric.getId(name)));
+        Item.Properties settings = new Item.Properties()
+                .setId(ResourceKey.create(Registries.ITEM, TitanFabric.getId(name)))
+                .useBlockDescriptionPrefix();
         if ("ember_block".equals(name) || "ember_barrel_bomb".equals(name)) {
             settings = settings.fireResistant();
         }

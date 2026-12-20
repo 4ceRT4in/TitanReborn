@@ -42,14 +42,15 @@ public class SpearEntityRenderer extends EntityRenderer<SpearEntity, SpearEntity
     @Override
     public void submit(State state, PoseStack matrices, SubmitNodeCollector collector, CameraRenderState camera) {
         matrices.pushPose();
-        // The item sprite is diagonal (bottom-left to top-right).  Normalize that
-        // diagonal first, then align its tip with the actual projectile velocity.
+        // The sprite's tip is at the upper left and its shaft at the lower right.
+        // Rotate that diagonal onto the local +Y axis before aligning it with
+        // the projectile velocity. The opposite rotation made it point sideways.
         matrices.rotateDegrees(Axis.YP, state.flightYaw);
         matrices.rotateDegrees(Axis.XP, 90.0f - state.flightPitch);
         // Renderer-only offset: the tip remains at the hit point while the shaft
         // extends back out of the block.  Physics and the entity position stay intact.
         matrices.translate(0.0f, -0.70f, 0.0f);
-        matrices.rotateDegrees(Axis.ZP, 45.0f);
+        matrices.rotateDegrees(Axis.ZP, -45.0f);
         matrices.scale(1.75f, 1.75f, 1.75f);
         state.item.submit(matrices, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         matrices.popPose();

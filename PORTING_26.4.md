@@ -1,5 +1,14 @@
 # Titan Reborn: Port von Minecraft 1.21.1 auf 26.4
 
+## Fortsetzung 2026-12-20: Namen, Spezialbuch und Speere
+
+- Block-Items verwenden wieder die `block.titanfabric.*`-Übersetzungsschlüssel. Alle 11 registrierten Block-IDs besitzen einen solchen Eintrag in `en_us.json`.
+- Die 12 eigenen Tränke setzen ihren Namen im 26.4-`Potion`-Konstruktor. Vorher wurde für zehn Tränke `null` verwendet, wodurch `PotionContents` den Suffix `empty` wählte. Die zwei zusätzlichen starken Tränke haben jetzt eigene englische Namen für Trank, Wurftrank, Verweiltrank und Pfeil. Alle 12 Trank-IDs haben Schlüssel für die drei Trankformen.
+- Übermächtige verzauberte Bücher verwenden jetzt eine bedingte 26.4-Item-Definition unter `assets/minecraft/items/enchanted_book.json`. Die vorhandene Prüfung der gespeicherten Verzauberungen entscheidet zwischen der eigenen Textur und der Vanilla-Textur. Der alte `models/item`-Override bleibt als 1.21-Referenz, ist in 26.4 aber nicht maßgeblich.
+- Fünf Speer-Definitionen wählen Lade-/Wurfmodelle nun über die eingebaute `minecraft:using_item`-Bedingung. Inventar-, Boden-, Rahmen- und Regalansichten verwenden weiterhin die normale Variante. Effekt- und Stärkevarianten bleiben in beiden Zuständen erhalten.
+- Der Screenshot eines im Sand steckenden Speers zeigte die Speerspitze quer zur Wurfrichtung. Beim Sprite liegt sie oben links; der Projektil-Renderer hatte die Diagonale um +45 statt −45 Grad gedreht. Die neue Drehung richtet die Spitze auf die lokale +Y-Achse und damit auf die Flugrichtung aus. Die Ausrichtung wurde rechnerisch für mehrere Yaw-/Pitch-Werte gegen den Geschwindigkeitsvektor geprüft.
+- `gradlew build` erfolgreich. Der 26.4-Client lud die Item-Texturen ohne Modell-Bake- oder fehlende-Textur-Meldungen. Eine erneute visuelle Prüfung der Speer-Ladehaltung und des Einschlags in der getrennten Testwelt ist noch nötig.
+
 ## Fortsetzung 2026-12-20: Dynamische Itemmodelle
 
 - Die 29 registrierten Items mit alten Modell-Overrides haben jetzt `minecraft:select`-Definitionen unter `assets/titanfabric/items/`. Eine neue clientseitige 26.4-Modelleigenschaft wertet die geordneten Varianten aus; die zuletzt passende Variante gewinnt wie bisher. Sie berücksichtigt Waffeneffekt und Stärke, Speerwurf, Bogen-Auszug und -Pfeilzahl, ausgewählten Effektpfeil, Armbrustladung und -projektil, Schildblocken, Rucksack-/Fallschirmfarbe und Potion-Bundle-Inhalt.

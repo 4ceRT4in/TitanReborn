@@ -1,317 +1,476 @@
 {
   "model": {
     "type": "minecraft:select",
-    "property": "titanfabric:model_variants",
-    "variants": [
-      {
-        "predicate": {
-          "effect": 0.1,
-          "strength": 0.1
-        },
-        "model": "titanfabric:item/blind1_legend_spear"
-      },
-      {
-        "predicate": {
-          "effect": 0.1,
-          "strength": 0.2
-        },
-        "model": "titanfabric:item/blind2_legend_spear"
-      },
-      {
-        "predicate": {
-          "effect": 0.2,
-          "strength": 0.1
-        },
-        "model": "titanfabric:item/fire1_legend_spear"
-      },
-      {
-        "predicate": {
-          "effect": 0.2,
-          "strength": 0.2
-        },
-        "model": "titanfabric:item/fire2_legend_spear"
-      },
-      {
-        "predicate": {
-          "effect": 0.3,
-          "strength": 0.1
-        },
-        "model": "titanfabric:item/poison1_legend_spear"
-      },
-      {
-        "predicate": {
-          "effect": 0.3,
-          "strength": 0.2
-        },
-        "model": "titanfabric:item/poison2_legend_spear"
-      },
-      {
-        "predicate": {
-          "effect": 0.4,
-          "strength": 0.1
-        },
-        "model": "titanfabric:item/weak1_legend_spear"
-      },
-      {
-        "predicate": {
-          "effect": 0.4,
-          "strength": 0.2
-        },
-        "model": "titanfabric:item/weak2_legend_spear"
-      },
-      {
-        "predicate": {
-          "effect": 0.5,
-          "strength": 0.1
-        },
-        "model": "titanfabric:item/wither1_legend_spear"
-      },
-      {
-        "predicate": {
-          "effect": 0.5,
-          "strength": 0.2
-        },
-        "model": "titanfabric:item/wither2_legend_spear"
-      },
-      {
-        "predicate": {
-          "throwing": 1
-        },
-        "model": "titanfabric:item/legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.1,
-          "strength": 0.1,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/blind1_legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.1,
-          "strength": 0.2,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/blind2_legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.2,
-          "strength": 0.1,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/fire1_legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.2,
-          "strength": 0.2,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/fire2_legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.3,
-          "strength": 0.1,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/poison1_legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.3,
-          "strength": 0.2,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/poison2_legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.4,
-          "strength": 0.1,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/weak1_legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.4,
-          "strength": 0.2,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/weak2_legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.5,
-          "strength": 0.1,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/wither1_legend_spear_throwing"
-      },
-      {
-        "predicate": {
-          "effect": 0.5,
-          "strength": 0.2,
-          "throwing": 1
-        },
-        "model": "titanfabric:item/wither2_legend_spear_throwing"
-      }
-    ],
+    "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "titanfabric:item/blind1_legend_spear",
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
         "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/blind1_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/blind2_legend_spear",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/blind2_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/fire1_legend_spear",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/fire1_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/fire2_legend_spear",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/fire2_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/poison1_legend_spear",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/poison1_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/poison2_legend_spear",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/poison2_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/weak1_legend_spear",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/weak1_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/weak2_legend_spear",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/weak2_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/wither1_legend_spear",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/wither1_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/wither2_legend_spear",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/wither2_legend_spear"
-        }
-      },
-      {
-        "when": "titanfabric:item/legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/blind1_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/blind1_legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/blind2_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/blind2_legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/fire1_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/fire1_legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/fire2_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/fire2_legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/poison1_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/poison1_legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/poison2_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/poison2_legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/weak1_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/weak1_legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/weak2_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/weak2_legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/wither1_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/wither1_legend_spear_throwing"
-        }
-      },
-      {
-        "when": "titanfabric:item/wither2_legend_spear_throwing",
-        "model": {
-          "type": "minecraft:model",
-          "model": "titanfabric:item/wither2_legend_spear_throwing"
+          "type": "minecraft:select",
+          "property": "titanfabric:model_variants",
+          "variants": [
+            {
+              "predicate": {
+                "effect": 0.1,
+                "strength": 0.1
+              },
+              "model": "titanfabric:item/blind1_legend_spear"
+            },
+            {
+              "predicate": {
+                "effect": 0.1,
+                "strength": 0.2
+              },
+              "model": "titanfabric:item/blind2_legend_spear"
+            },
+            {
+              "predicate": {
+                "effect": 0.2,
+                "strength": 0.1
+              },
+              "model": "titanfabric:item/fire1_legend_spear"
+            },
+            {
+              "predicate": {
+                "effect": 0.2,
+                "strength": 0.2
+              },
+              "model": "titanfabric:item/fire2_legend_spear"
+            },
+            {
+              "predicate": {
+                "effect": 0.3,
+                "strength": 0.1
+              },
+              "model": "titanfabric:item/poison1_legend_spear"
+            },
+            {
+              "predicate": {
+                "effect": 0.3,
+                "strength": 0.2
+              },
+              "model": "titanfabric:item/poison2_legend_spear"
+            },
+            {
+              "predicate": {
+                "effect": 0.4,
+                "strength": 0.1
+              },
+              "model": "titanfabric:item/weak1_legend_spear"
+            },
+            {
+              "predicate": {
+                "effect": 0.4,
+                "strength": 0.2
+              },
+              "model": "titanfabric:item/weak2_legend_spear"
+            },
+            {
+              "predicate": {
+                "effect": 0.5,
+                "strength": 0.1
+              },
+              "model": "titanfabric:item/wither1_legend_spear"
+            },
+            {
+              "predicate": {
+                "effect": 0.5,
+                "strength": 0.2
+              },
+              "model": "titanfabric:item/wither2_legend_spear"
+            }
+          ],
+          "cases": [
+            {
+              "when": "titanfabric:item/blind1_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/blind1_legend_spear"
+              }
+            },
+            {
+              "when": "titanfabric:item/blind2_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/blind2_legend_spear"
+              }
+            },
+            {
+              "when": "titanfabric:item/fire1_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/fire1_legend_spear"
+              }
+            },
+            {
+              "when": "titanfabric:item/fire2_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/fire2_legend_spear"
+              }
+            },
+            {
+              "when": "titanfabric:item/poison1_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/poison1_legend_spear"
+              }
+            },
+            {
+              "when": "titanfabric:item/poison2_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/poison2_legend_spear"
+              }
+            },
+            {
+              "when": "titanfabric:item/weak1_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/weak1_legend_spear"
+              }
+            },
+            {
+              "when": "titanfabric:item/weak2_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/weak2_legend_spear"
+              }
+            },
+            {
+              "when": "titanfabric:item/wither1_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/wither1_legend_spear"
+              }
+            },
+            {
+              "when": "titanfabric:item/wither2_legend_spear",
+              "model": {
+                "type": "minecraft:model",
+                "model": "titanfabric:item/wither2_legend_spear"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "titanfabric:item/legend_spear"
+          }
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "titanfabric:item/legend_spear"
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "on_true": {
+        "type": "minecraft:select",
+        "property": "titanfabric:model_variants",
+        "variants": [
+          {
+            "predicate": {
+              "effect": 0.1,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/blind1_legend_spear_throwing"
+          },
+          {
+            "predicate": {
+              "effect": 0.1,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/blind2_legend_spear_throwing"
+          },
+          {
+            "predicate": {
+              "effect": 0.2,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/fire1_legend_spear_throwing"
+          },
+          {
+            "predicate": {
+              "effect": 0.2,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/fire2_legend_spear_throwing"
+          },
+          {
+            "predicate": {
+              "effect": 0.3,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/poison1_legend_spear_throwing"
+          },
+          {
+            "predicate": {
+              "effect": 0.3,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/poison2_legend_spear_throwing"
+          },
+          {
+            "predicate": {
+              "effect": 0.4,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/weak1_legend_spear_throwing"
+          },
+          {
+            "predicate": {
+              "effect": 0.4,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/weak2_legend_spear_throwing"
+          },
+          {
+            "predicate": {
+              "effect": 0.5,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/wither1_legend_spear_throwing"
+          },
+          {
+            "predicate": {
+              "effect": 0.5,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/wither2_legend_spear_throwing"
+          }
+        ],
+        "cases": [
+          {
+            "when": "titanfabric:item/blind1_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/blind1_legend_spear_throwing"
+            }
+          },
+          {
+            "when": "titanfabric:item/blind2_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/blind2_legend_spear_throwing"
+            }
+          },
+          {
+            "when": "titanfabric:item/fire1_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/fire1_legend_spear_throwing"
+            }
+          },
+          {
+            "when": "titanfabric:item/fire2_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/fire2_legend_spear_throwing"
+            }
+          },
+          {
+            "when": "titanfabric:item/poison1_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/poison1_legend_spear_throwing"
+            }
+          },
+          {
+            "when": "titanfabric:item/poison2_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/poison2_legend_spear_throwing"
+            }
+          },
+          {
+            "when": "titanfabric:item/weak1_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/weak1_legend_spear_throwing"
+            }
+          },
+          {
+            "when": "titanfabric:item/weak2_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/weak2_legend_spear_throwing"
+            }
+          },
+          {
+            "when": "titanfabric:item/wither1_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/wither1_legend_spear_throwing"
+            }
+          },
+          {
+            "when": "titanfabric:item/wither2_legend_spear_throwing",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/wither2_legend_spear_throwing"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/legend_spear_throwing"
+        }
+      },
+      "on_false": {
+        "type": "minecraft:select",
+        "property": "titanfabric:model_variants",
+        "variants": [
+          {
+            "predicate": {
+              "effect": 0.1,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/blind1_legend_spear"
+          },
+          {
+            "predicate": {
+              "effect": 0.1,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/blind2_legend_spear"
+          },
+          {
+            "predicate": {
+              "effect": 0.2,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/fire1_legend_spear"
+          },
+          {
+            "predicate": {
+              "effect": 0.2,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/fire2_legend_spear"
+          },
+          {
+            "predicate": {
+              "effect": 0.3,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/poison1_legend_spear"
+          },
+          {
+            "predicate": {
+              "effect": 0.3,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/poison2_legend_spear"
+          },
+          {
+            "predicate": {
+              "effect": 0.4,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/weak1_legend_spear"
+          },
+          {
+            "predicate": {
+              "effect": 0.4,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/weak2_legend_spear"
+          },
+          {
+            "predicate": {
+              "effect": 0.5,
+              "strength": 0.1
+            },
+            "model": "titanfabric:item/wither1_legend_spear"
+          },
+          {
+            "predicate": {
+              "effect": 0.5,
+              "strength": 0.2
+            },
+            "model": "titanfabric:item/wither2_legend_spear"
+          }
+        ],
+        "cases": [
+          {
+            "when": "titanfabric:item/blind1_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/blind1_legend_spear"
+            }
+          },
+          {
+            "when": "titanfabric:item/blind2_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/blind2_legend_spear"
+            }
+          },
+          {
+            "when": "titanfabric:item/fire1_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/fire1_legend_spear"
+            }
+          },
+          {
+            "when": "titanfabric:item/fire2_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/fire2_legend_spear"
+            }
+          },
+          {
+            "when": "titanfabric:item/poison1_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/poison1_legend_spear"
+            }
+          },
+          {
+            "when": "titanfabric:item/poison2_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/poison2_legend_spear"
+            }
+          },
+          {
+            "when": "titanfabric:item/weak1_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/weak1_legend_spear"
+            }
+          },
+          {
+            "when": "titanfabric:item/weak2_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/weak2_legend_spear"
+            }
+          },
+          {
+            "when": "titanfabric:item/wither1_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/wither1_legend_spear"
+            }
+          },
+          {
+            "when": "titanfabric:item/wither2_legend_spear",
+            "model": {
+              "type": "minecraft:model",
+              "model": "titanfabric:item/wither2_legend_spear"
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/legend_spear"
+        }
+      }
     }
   }
 }

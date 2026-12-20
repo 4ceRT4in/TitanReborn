@@ -12,9 +12,9 @@ import net.shirojr.titanfabric.TitanFabric;
 public class TitanFabricPotions {
     /** Separate registered variants keep brewing, splash and lingering contents identical. */
     public static Holder<Potion> STRONG_FIRE_RESISTANCE =
-            registerPotion("strong_fire_resistance", "fire_resistance", MobEffects.FIRE_RESISTANCE, 900, 1);
+            registerPotion("strong_fire_resistance", MobEffects.FIRE_RESISTANCE, 900, 1);
     public static Holder<Potion> STRONG_WEAKNESS =
-            registerPotion("strong_weakness", "weakness", MobEffects.WEAKNESS, 300, 3);
+            registerPotion("strong_weakness", MobEffects.WEAKNESS, 300, 3);
     public static Holder<Potion> INDESTRUCTIBLE_POTION =
             registerPotion("indestructibility_potion", TitanFabricStatusEffects.INDESTRUCTIBILITY,
                     1800, 0);
@@ -49,11 +49,8 @@ public class TitanFabricPotions {
                     1800, 0);
 
     public static Holder<Potion> registerPotion(String id, Holder<MobEffect> effect, int duration, int amplifier) {
-        return registerPotion(id, null, effect, duration, amplifier);
-    }
-
-    public static Holder<Potion> registerPotion(String id, String baseName, Holder<MobEffect> effect, int duration, int amplifier) {
-        Potion potion = Registry.register(BuiltInRegistries.POTION, TitanFabric.getId(id), new Potion(baseName, new MobEffectInstance(effect, duration, amplifier)));
+        Potion potion = Registry.register(BuiltInRegistries.POTION, TitanFabric.getId(id),
+                new Potion(id, new MobEffectInstance(effect, duration, amplifier)));
         Holder<Potion> entry = BuiltInRegistries.POTION.wrapAsHolder(potion);
         // Brewing recipes for all three potion item forms live in data/titanfabric/recipe/brewing.
         return entry;

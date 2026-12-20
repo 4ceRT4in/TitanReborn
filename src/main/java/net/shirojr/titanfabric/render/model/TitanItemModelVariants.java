@@ -88,7 +88,7 @@ public record TitanItemModelVariants(List<Variant> variants) implements SelectIt
             case "effect" -> effect(stack, stack.is(TitanFabricItems.ESSENCE)
                     || stack.is(TitanFabricItems.EFFECT_ARROW) ? WeaponEffectType.INNATE_EFFECT : WeaponEffectType.ADDITIONAL_EFFECT);
             case "strength" -> EffectHelper.getEffectStrength(stack, WeaponEffectType.ADDITIONAL_EFFECT) * 0.1f;
-            case "pulling", "throwing", "blocking" -> isUsing(stack, entity) ? 1.0f : 0.0f;
+            case "pulling", "blocking" -> isUsing(stack, entity) ? 1.0f : 0.0f;
             case "pull" -> isUsing(stack, entity)
                     ? (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0f : 0.0f;
             case "arrows" -> entity == null ? 0.0f : MultiBowHelper.getArrowCount(entity) * 0.1f;

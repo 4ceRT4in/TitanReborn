@@ -1,0 +1,14 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "titanfabric:overpowered_book",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/overpowered_enchanted_book"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/enchanted_book"
+    }
+  }
+}

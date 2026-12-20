@@ -1,27 +1,32 @@
 {
   "model": {
     "type": "minecraft:select",
-    "property": "titanfabric:model_variants",
-    "variants": [
-      {
-        "predicate": {
-          "throwing": 1
-        },
-        "model": "titanfabric:item/netherite_spear_throwing"
-      }
-    ],
+    "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "titanfabric:item/netherite_spear_throwing",
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
         "model": {
           "type": "minecraft:model",
-          "model": "titanfabric:item/netherite_spear_throwing"
+          "model": "titanfabric:item/netherite_spear"
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "titanfabric:item/netherite_spear"
+      "type": "minecraft:condition",
+      "property": "minecraft:using_item",
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "titanfabric:item/netherite_spear_throwing"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "titanfabric:item/netherite_spear"
+      }
     }
   }
 }
