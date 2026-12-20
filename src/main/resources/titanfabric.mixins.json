@@ -67,13 +67,22 @@
     "client.ClientPlayerEntityMixin",
     "client.EntityRenderDispatcherMixin",
     "client.EntityRenderStateMixin",
+    "client.EquipmentLayerGlintMixin",
     "client.FlameFeatureRendererMixin",
     "client.HeldItemRendererMixin",
+    "client.ItemFeatureRendererGlintMixin",
+    "client.ItemFeatureSubmitGlintMixin",
+    "client.ItemModelResolverGlintMixin",
+    "client.ItemStackRenderStateGlintMixin",
     "client.InGameHudDiamondAbsorptionMixin",
     "client.InGameHudMixin",
     "client.InGameOverlayRendererMixin",
     "client.InventoryScreenMixin",
     "client.PlayerEntityRendererMixin",
-    "client.PlayerHeldItemFeatureRendererMixin"
+    "client.PlayerHeldItemFeatureRendererMixin",
+    "client.RenderSetupAccessor",
+    "client.RenderTypeAccessor",
+    "client.RenderTypesGlintMixin",
+    "client.TextureBindingAccessor"
   ]
 }
