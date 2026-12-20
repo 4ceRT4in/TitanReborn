@@ -1,5 +1,14 @@
 # Titan Reborn: Port von Minecraft 1.21.1 auf 26.4
 
+## Fortsetzung 2026-12-20: Item-Texturen
+
+- Seit dem letzten Protokoll wurden der Start bis ins Hauptmenü (`582a3bf`), die Welterstellung und der Welteintritt (`d5f62f5`) sowie die Befehlssynchronisierung und Block-Lootdaten (`ce8b496`) repariert. Eine 26.4-Einzelspielerwelt wurde geöffnet; das ist noch kein vollständiger Feature- oder Datenkompatibilitätstest.
+- Ursache der fehlenden Item-Texturen: Für die 58 registrierten Items und 11 Block-Items fehlten die 26.4-Dateien unter `assets/titanfabric/items/`. Die bisherigen Dateien unter `models/item/` und `models/block/` allein genügen nicht mehr. Der Modellgenerator erzeugt jetzt 21 Definitionen (9 Block-Items, 12 Rüstungsteile) samt Rüstungstrim-Auswahl. Die übrigen 48 Definitionen liegen unter `src/main/resources/assets/titanfabric/items/`.
+- Die 12 vom Modellgenerator aktualisierten Rüstungs-Basismodelle enthalten keine veralteten `overrides` mehr; 12 Resin-Trim-Modelle wurden ergänzt. Die zuvor generierten Rezepte, Tags und Weltdaten wurden nach dem gezielten Modellgeneratorlauf unverändert wiederhergestellt.
+- Prüfung: Alle 69 registrierten IDs haben genau eine Definition; alle referenzierten Basismodelle sind vorhanden. Der Gradle-Build ist erfolgreich und die erzeugte 26.4-JAR enthält 69 Item-Definitionen. Die Darstellung im laufenden Spiel ist noch zu prüfen.
+- Der erste Clientstart in einem getrennten Testverzeichnis zeigte zusätzlich einen Bake-Fehler beim Fallschirm-Item (Block- und Item-Texturen im selben Cuboid-Modell) und fehlende Partikeltextur-Referenzen bei drei Schilden. Die Fallschirmschnüre liegen nun auch im Block-Atlas, und die Schildmodelle definieren eine Partikeltextur. Beim erneuten Clientstart wurden beide Fehler nicht mehr gemeldet; der Item-Atlas wurde geladen. Ein visueller Vergleich aller 69 Items im Inventar steht noch aus.
+- Weiter offen: 34 ältere Item-Modelldateien enthalten noch `overrides`, die in 26.4 keine Zustandswechsel mehr auslösen. Betroffen sind insbesondere Waffen, Bögen, Schilde, Effektpfeile, Essenzen, Fallschirm, Potion Bundle und Backpacks. Ihre dynamischen Eigenschaften und Modelle sowie die farbigen Glints müssen portiert werden. EMI bleibt wie vereinbart ausgesetzt. GUI-/Gameplay-Regression, CCA-Datenkompatibilität, dedizierter Server mit Welt und Release-JAR-Installation sind ebenfalls noch offen.
+
 ## Laufzeitstand 2026-12-19
 
 - Dedizierter Server: `runServer` (Log `C:\Users\Justi\.codex\porting\runserver-26.4-25.log`) erreicht `Titan Reborn initialized!` und hält erst an der nicht akzeptierten Minecraft-EULA. Eine Welt wurde dabei nicht gestartet.
