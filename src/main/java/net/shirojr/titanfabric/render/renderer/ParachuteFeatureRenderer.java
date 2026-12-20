@@ -50,8 +50,9 @@ public class ParachuteFeatureRenderer extends RenderLayer<AvatarRenderState, Pla
         pose.pushPose();
         pose.scale(4.0f, 4.0f, 4.0f);
         pose.translate(0.0f, -1.36f, 0.0f);
+        // The last argument is outlineColor in 26.4; zero disables the outline.
         collector.submitModel(this.parachuteModel, state, pose, texture,
-                light, OverlayTexture.NO_OVERLAY, -1);
+                light, OverlayTexture.NO_OVERLAY, 0);
         pose.popPose();
     }
 

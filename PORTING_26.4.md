@@ -1,5 +1,11 @@
 # Titan Reborn: Port von Minecraft 1.21.1 auf 26.4
 
+## Fortsetzung 2026-12-20: Schilde und Fallschirm
+
+- In 26.4 erbt der Vanilla-Schild die Blockfunktion nicht aus `ShieldItem`, sondern erhält `BLOCKS_ATTACKS` über eine verzögert aufgebaute Item-Komponente. Die drei Titan-Reborn-Schilde verwenden jetzt dieselben Vanilla-Werte für Blockwinkel, Schadensreduktion, Verzögerung, Haltbarkeitsschaden, umgehende Schadensarten und Geräusche. Wie beim Vanilla-Schild sind sie außerdem für die Nebenhand und den Dispenser konfiguriert. Der bestehende eigene Schild-Cooldown bleibt aktiv.
+- Der Fallschirm-Feature-Renderer übergab `-1` an den letzten Parameter von `SubmitNodeCollector.submitModel`. Dieser Parameter ist in 26.4 die Umrissfarbe; `-1` erzeugte den leuchtenden Umriss. Er ist jetzt `0` (kein Umriss).
+- `gradlew build` erfolgreich. Der erste Clientlauf zeigte einen frühen Zugriff auf noch ungebundene Vanilla-Item-Komponenten; nach Umstellung auf den Vanilla-Mechanismus `delayedComponent` initialisiert der Client wieder und lädt den Item-Atlas. Schildblocken und Fallschirmdarstellung sind im Spiel visuell noch nachzuprüfen.
+
 ## Fortsetzung 2026-12-20: Farbige Glints und Legend-Rüstung
 
 - Die sechs vorhandenen farbigen Glint-Texturen werden in der 26.4-Render-Pipeline wieder verwendet. Item-Renderzustände speichern die Farbe pro Stack; der spätere Renderauftrag übernimmt sie, bevor die Vanilla-Glint-Pipeline mit ersetztem `GlintSampler` ausgeführt wird. Das deckt normale und spezielle Item-Quads, Schild-/Spezialmodelle und Rüstung einschließlich Trims ab. Nicht betroffene Items behalten den Vanilla-Glint.
