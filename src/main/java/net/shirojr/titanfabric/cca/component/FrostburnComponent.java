@@ -104,8 +104,9 @@ public interface FrostburnComponent extends Component, ServerTickingComponent {
         }
 
         public static class PhaseArgumentType extends StringRepresentableArgument<Phase> {
+            private static final PhaseArgumentType INSTANCE = new PhaseArgumentType();
             public static final SerializableArgument.Type<PhaseArgumentType> TYPE =
-                    SerializableArgument.singletonType(new PhaseArgumentType());
+                    SerializableArgument.singletonType(INSTANCE);
 
             private PhaseArgumentType() {
                 super(Phase.CODEC, Phase::values);
@@ -117,7 +118,7 @@ public interface FrostburnComponent extends Component, ServerTickingComponent {
             }
 
             public static PhaseArgumentType phase() {
-                return new PhaseArgumentType();
+                return INSTANCE;
             }
 
             public static Phase getPhase(CommandContext<CommandSourceStack> context, String id) {
