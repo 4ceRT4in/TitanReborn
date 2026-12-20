@@ -4,9 +4,7 @@
   "cookingtime": 200,
   "experience": 0.7,
   "group": "ember_ingot",
-  "ingredient": {
-    "item": "titanfabric:ember_shard"
-  },
+  "ingredient": "titanfabric:ember_shard",
   "result": {
     "id": "titanfabric:ember_ingot"
   }

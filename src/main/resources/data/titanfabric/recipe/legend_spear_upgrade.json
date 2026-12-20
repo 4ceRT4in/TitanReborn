@@ -1,1 +1,5 @@
-{"type":"titanfabric:effect_upgrade","base":{"item":"titanfabric:legend_spear"},"addition":{"item":"titanfabric:essence"}}
+{
+  "type": "titanfabric:effect_upgrade",
+  "base": "titanfabric:legend_spear",
+  "addition": "titanfabric:essence"
+}

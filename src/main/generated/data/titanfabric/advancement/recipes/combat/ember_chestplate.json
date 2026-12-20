@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:ember_chestplate"
+        "recipes": "titanfabric:ember_chestplate"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "i": {
-      "item": "titanfabric:citrin_shard"
-    }
+    "i": "titanfabric:citrin_shard"
   },
   "pattern": [
     " i ",

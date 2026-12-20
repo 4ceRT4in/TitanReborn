@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:legend_greatsword_upgrade"
+        "recipes": "titanfabric:legend_greatsword_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "#": {
-      "item": "titanfabric:sword_handle"
-    },
-    "X": {
-      "item": "titanfabric:legend_ingot"
-    }
+    "#": "titanfabric:sword_handle",
+    "X": "titanfabric:legend_ingot"
   },
   "pattern": [
     "X",

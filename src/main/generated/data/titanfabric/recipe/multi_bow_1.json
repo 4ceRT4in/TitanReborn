@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "#": {
-      "item": "minecraft:stick"
-    },
-    "e": {
-      "item": "titanfabric:ember_ingot"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "#": "minecraft:stick",
+    "e": "titanfabric:ember_ingot",
+    "s": "minecraft:string"
   },
   "pattern": [
     " #s",

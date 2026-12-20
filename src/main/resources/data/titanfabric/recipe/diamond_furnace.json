@@ -1,23 +1,17 @@
 {
-    "type": "minecraft:crafting_shaped",
-    "pattern": [
-        "###",
-        "#D#",
-        "III"
-    ],
-    "key": {
-        "#": {
-            "item": "minecraft:obsidian"
-        },
-        "D": {
-            "item": "minecraft:diamond_block"
-        },
-        "I": {
-            "item": "minecraft:diamond"
-        }
-    },
-    "result": {
-        "id": "titanfabric:diamond_furnace",
-        "count": 1
-    }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "#D#",
+    "III"
+  ],
+  "key": {
+    "#": "minecraft:obsidian",
+    "D": "minecraft:diamond_block",
+    "I": "minecraft:diamond"
+  },
+  "result": {
+    "id": "titanfabric:diamond_furnace",
+    "count": 1
+  }
 }

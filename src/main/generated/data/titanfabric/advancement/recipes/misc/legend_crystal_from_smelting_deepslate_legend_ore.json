@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:legend_crystal_from_smelting_deepslate_legend_ore"
+        "recipes": "titanfabric:legend_crystal_from_smelting_deepslate_legend_ore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

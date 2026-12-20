@@ -6,15 +6,9 @@
     "=#="
   ],
   "key": {
-    "=": {
-      "item": "titanfabric:ember_ingot"
-    },
-    "#": {
-      "item": "minecraft:gunpowder"
-    },
-    "B": {
-      "item": "minecraft:barrel"
-    }
+    "=": "titanfabric:ember_ingot",
+    "#": "minecraft:gunpowder",
+    "B": "minecraft:barrel"
   },
   "result": {
     "id": "titanfabric:ember_barrel_bomb"

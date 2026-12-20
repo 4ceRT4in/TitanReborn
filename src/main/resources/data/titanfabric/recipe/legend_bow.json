@@ -1,11 +1,7 @@
 {
   "type": "titanfabric:item_upgrade",
-  "base": {
-    "item": "minecraft:bow"
-  },
-  "addition": {
-    "item": "titanfabric:legend_ingot"
-  },
+  "base": "minecraft:bow",
+  "addition": "titanfabric:legend_ingot",
   "result": {
     "id": "titanfabric:legend_bow",
     "count": 1

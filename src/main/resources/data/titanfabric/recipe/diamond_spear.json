@@ -6,12 +6,8 @@
     "/  "
   ],
   "key": {
-    "#": {
-      "item": "minecraft:diamond"
-    },
-    "/": {
-      "item": "titanfabric:spear_pole"
-    }
+    "#": "minecraft:diamond",
+    "/": "titanfabric:spear_pole"
   },
   "result": {
     "id": "titanfabric:diamond_spear"

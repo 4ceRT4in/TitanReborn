@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "titanfabric:citrin_block"
-    }
+    "titanfabric:citrin_block"
   ],
   "result": {
     "count": 9,

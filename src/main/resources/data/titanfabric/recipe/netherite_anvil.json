@@ -1,23 +1,17 @@
 {
-    "type": "minecraft:crafting_shaped",
-    "pattern": [
-        "nnn",
-        "CO ",
-        "OOO"
-    ],
-    "key": {
-        "n": {
-            "item": "minecraft:netherite_ingot"
-        },
-        "C": {
-            "item": "minecraft:chain"
-        },
-        "O": {
-            "item": "minecraft:obsidian"
-        }
-    },
-    "result": {
-        "id": "titanfabric:netherite_anvil",
-        "count": 1
-    }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "nnn",
+    "CO ",
+    "OOO"
+  ],
+  "key": {
+    "n": "minecraft:netherite_ingot",
+    "C": "minecraft:iron_chain",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "titanfabric:netherite_anvil",
+    "count": 1
+  }
 }

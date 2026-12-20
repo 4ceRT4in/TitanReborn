@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:citrin_greatsword"
+        "recipes": "titanfabric:citrin_greatsword"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

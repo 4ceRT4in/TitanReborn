@@ -11,33 +11,38 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.shirojr.titanfabric.util.effects.OverpoweredEnchantmentsHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 @Mixin(EnchantmentHelper.class)
 public abstract class EnchantmentHelperMixin {
 
     @Inject(
-            method = "enchant(Lnet/minecraft/util/math/random/Random;Lnet/minecraft/item/ItemStack;ILjava/util/stream/Stream;)Lnet/minecraft/item/ItemStack;",
+            method = "selectEnchantment",
             at = @At("RETURN")
     )
     private static void titanfabric$capGeneratedEnchantments(
             RandomSource random, ItemStack stack, int level, Stream<Holder<Enchantment>> possibleEnchantments,
-            CallbackInfoReturnable<ItemStack> cir
+            CallbackInfoReturnable<List<EnchantmentInstance>> cir
     ) {
-        OverpoweredEnchantmentsHelper.capGeneratedLevels(cir.getReturnValue());
+        cir.getReturnValue().replaceAll(entry -> new EnchantmentInstance(
+                entry.enchantment(), Math.min(entry.level(), OverpoweredEnchantmentsHelper.getNormalMaximum(entry.enchantment()))
+        ));
     }
 
     @WrapOperation(
-            method = "onTargetDamaged(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/damage/DamageSource;)V",
+            method = "doPostAttackEffectsWithItemSource",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/enchantment/EnchantmentHelper;onTargetDamaged(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/damage/DamageSource;Lnet/minecraft/item/ItemStack;)V"
+                    target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;doPostAttackEffectsWithItemSourceOnBreak(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;Lnet/minecraft/world/item/ItemStack;Ljava/util/function/Consumer;)V"
             )
     )
     private static void titanfabric$removeFireEnchantmentDamageEffects(
@@ -45,9 +50,10 @@ public abstract class EnchantmentHelperMixin {
             Entity target,
             DamageSource source,
             ItemStack stack,
+            Consumer<ItemStack> onBreak,
             Operation<Void> original
     ) {
-        ItemStack sanitized = FireEnchantmentBanHelper.getSanitizedCombatStackForEffects(world, stack);
-        original.call(world, target, source, sanitized);
+        ItemStack sanitized = stack == null ? null : FireEnchantmentBanHelper.getSanitizedCombatStackForEffects(world, stack);
+        original.call(world, target, source, sanitized, onBreak);
     }
 }

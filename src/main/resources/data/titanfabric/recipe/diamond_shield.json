@@ -1,13 +1,8 @@
 {
-    "type": "minecraft:smithing_transform",
-    "base": {
-        "item": "minecraft:shield"
-    },
-    "addition": {
-        "item": "minecraft:diamond"
-    },
-    "template": [],
-    "result": {
-        "id": "titanfabric:diamond_shield"
-    }
+  "type": "titanfabric:item_upgrade",
+  "base": "minecraft:shield",
+  "addition": "minecraft:diamond",
+  "result": {
+    "id": "titanfabric:diamond_shield"
+  }
 }

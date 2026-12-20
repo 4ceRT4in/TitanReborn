@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:ember_greatsword_upgrade"
+        "recipes": "titanfabric:ember_greatsword_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

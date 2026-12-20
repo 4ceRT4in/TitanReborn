@@ -6,12 +6,8 @@
     "/  "
   ],
   "key": {
-    "#": {
-      "item": "titanfabric:legend_ingot"
-    },
-    "/": {
-      "item": "titanfabric:spear_pole"
-   }
+    "#": "titanfabric:legend_ingot",
+    "/": "titanfabric:spear_pole"
   },
   "result": {
     "id": "titanfabric:legend_spear"

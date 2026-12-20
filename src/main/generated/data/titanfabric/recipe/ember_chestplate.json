@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "E": {
-      "item": "minecraft:fire_charge"
-    },
-    "X": {
-      "item": "titanfabric:ember_ingot"
-    }
+    "E": "minecraft:fire_charge",
+    "X": "titanfabric:ember_ingot"
   },
   "pattern": [
     "X X",

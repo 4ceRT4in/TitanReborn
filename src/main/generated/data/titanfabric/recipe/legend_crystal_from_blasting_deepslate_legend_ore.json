@@ -4,9 +4,7 @@
   "cookingtime": 100,
   "experience": 0.7,
   "group": "legend_crystal",
-  "ingredient": {
-    "item": "titanfabric:deepslate_legend_ore"
-  },
+  "ingredient": "titanfabric:deepslate_legend_ore",
   "result": {
     "id": "titanfabric:legend_crystal"
   }

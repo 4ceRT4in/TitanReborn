@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "i": {
-      "item": "minecraft:diamond"
-    },
-    "o": {
-      "item": "titanfabric:diamond_armor_plating"
-    }
+    "i": "minecraft:diamond",
+    "o": "titanfabric:diamond_armor_plating"
   },
   "pattern": [
     " i ",

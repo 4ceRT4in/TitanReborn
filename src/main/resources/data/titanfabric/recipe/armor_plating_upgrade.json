@@ -1,9 +1,5 @@
 {
   "type": "titanfabric:armor_plating",
-  "base": {
-    "tag": "titanfabric:plateable_armor"
-  },
-  "addition": {
-    "tag": "titanfabric:armor_plating"
-  }
+  "base": "#titanfabric:plateable_armor",
+  "addition": "#titanfabric:armor_plating"
 }

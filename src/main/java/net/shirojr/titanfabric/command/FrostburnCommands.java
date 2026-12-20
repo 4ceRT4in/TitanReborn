@@ -2,8 +2,6 @@ package net.shirojr.titanfabric.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -14,6 +12,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.shirojr.titanfabric.cca.component.FrostburnComponent;
@@ -30,14 +30,14 @@ public class FrostburnCommands implements CommandRegistrationCallback {
         dispatcher.register(literal("frostburn").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(literal("force")
                         .then(argument("entity", EntityArgument.entity())
-                                .then(argument("value", FloatArgumentType.floatArg(0))
+                                .then(argument("value", FloatArgument.floatArg(0))
                                         .executes(FrostburnCommands::forceFrostburn)
                                 )
                         )
                 )
                 .then(literal("limit")
                         .then(argument("entity", EntityArgument.entity())
-                                .then(argument("value", FloatArgumentType.floatArg(0))
+                                .then(argument("value", FloatArgument.floatArg(0))
                                         .executes(FrostburnCommands::setLimitFrostburn)
                                 )
                         )
@@ -45,7 +45,7 @@ public class FrostburnCommands implements CommandRegistrationCallback {
                 .then(literal("speed")
                         .then(argument("entity", EntityArgument.entity())
                                 .executes(FrostburnCommands::printFrostburnSpeed)
-                                .then(argument("ticks", IntegerArgumentType.integer(0))
+                                .then(argument("ticks", IntegerArgument.integer(0))
                                         .then(argument("phase", FrostburnComponent.Phase.PhaseArgumentType.phase().toBrigadier())
                                                 .executes(FrostburnCommands::setFrostburnTickSpeed)
                                         )
@@ -64,7 +64,7 @@ public class FrostburnCommands implements CommandRegistrationCallback {
         if (!(EntityArgument.getEntity(context, "entity") instanceof LivingEntity target)) {
             throw NOT_APPLICABLE.create();
         }
-        float frostburn = FloatArgumentType.getFloat(context, "value");
+        float frostburn = FloatArgument.getFloat(context, "value");
 
         FrostburnComponent targetFrostburnComponent = FrostburnComponent.get(target);
         targetFrostburnComponent.forceFrostburn(frostburn, true);
@@ -78,7 +78,7 @@ public class FrostburnCommands implements CommandRegistrationCallback {
         if (!(EntityArgument.getEntity(context, "entity") instanceof LivingEntity target)) {
             throw NOT_APPLICABLE.create();
         }
-        float frostburn = FloatArgumentType.getFloat(context, "value");
+        float frostburn = FloatArgument.getFloat(context, "value");
 
         FrostburnComponent targetFrostburnComponent = FrostburnComponent.get(target);
         targetFrostburnComponent.setFrostburnLimit(frostburn, true);
@@ -92,7 +92,7 @@ public class FrostburnCommands implements CommandRegistrationCallback {
         if (!(EntityArgument.getEntity(context, "entity") instanceof LivingEntity target)) {
             throw NOT_APPLICABLE.create();
         }
-        int tickSpeed = IntegerArgumentType.getInteger(context, "ticks");
+        int tickSpeed = IntegerArgument.getInteger(context, "ticks");
         FrostburnComponent.Phase phase = FrostburnComponent.Phase.PhaseArgumentType.getPhase(context, "phase");
         FrostburnComponent targetFrostburnComponent = FrostburnComponent.get(target);
         switch (phase) {

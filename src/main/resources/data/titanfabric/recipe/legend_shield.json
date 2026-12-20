@@ -1,13 +1,8 @@
 {
-    "type": "minecraft:smithing_transform",
-    "base": {
-        "item": "minecraft:shield"
-    },
-    "addition": {
-        "item": "titanfabric:legend_ingot"
-    },
-    "template": [],
-    "result": {
-        "id": "titanfabric:legend_shield"
-    }
+  "type": "titanfabric:item_upgrade",
+  "base": "minecraft:shield",
+  "addition": "titanfabric:legend_ingot",
+  "result": {
+    "id": "titanfabric:legend_shield"
+  }
 }

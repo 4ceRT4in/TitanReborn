@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:netherite_greatsword_smithing"
+        "recipes": "titanfabric:netherite_greatsword_smithing"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

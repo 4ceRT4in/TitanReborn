@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:citrin_shard_from_smelting_citrin_ore"
+        "recipes": "titanfabric:citrin_shard_from_smelting_citrin_ore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:citrin_armor_plating_increased"
+        "recipes": "titanfabric:citrin_armor_plating_increased"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

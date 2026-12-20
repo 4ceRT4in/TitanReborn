@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:ember_leggings"
+        "recipes": "titanfabric:ember_leggings"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

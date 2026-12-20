@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "i": {
-      "item": "titanfabric:ember_ingot"
-    },
-    "o": {
-      "item": "titanfabric:ember_armor_plating"
-    }
+    "i": "titanfabric:ember_ingot",
+    "o": "titanfabric:ember_armor_plating"
   },
   "pattern": [
     " i ",

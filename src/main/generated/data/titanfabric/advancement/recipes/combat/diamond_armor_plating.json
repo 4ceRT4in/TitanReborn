@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:diamond_armor_plating"
+        "recipes": "titanfabric:diamond_armor_plating"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

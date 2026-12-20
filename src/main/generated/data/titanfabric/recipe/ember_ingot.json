@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "titanfabric:ember_block"
-    }
+    "titanfabric:ember_block"
   ],
   "result": {
     "count": 9,

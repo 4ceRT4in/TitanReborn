@@ -1,12 +1,8 @@
 {
   "type": "titanfabric:dyeable_recipe",
   "ingredients": [
-    {
-      "item": "titanfabric:big_backpack"
-    },
-    {
-      "tag": "titanfabric:dye"
-    }
+    "titanfabric:big_backpack",
+    "#titanfabric:dye"
   ],
   "result": {
     "count": 1,

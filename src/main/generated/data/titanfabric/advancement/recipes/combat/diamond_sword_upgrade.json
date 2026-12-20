@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:diamond_sword_upgrade"
+        "recipes": "titanfabric:diamond_sword_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

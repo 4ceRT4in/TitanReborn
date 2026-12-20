@@ -6,12 +6,8 @@
     "/  "
   ],
   "key": {
-    "#": {
-      "item": "titanfabric:citrin_shard"
-    },
-    "/": {
-      "item": "titanfabric:spear_pole"
-   }
+    "#": "titanfabric:citrin_shard",
+    "/": "titanfabric:spear_pole"
   },
   "result": {
     "id": "titanfabric:citrin_spear"

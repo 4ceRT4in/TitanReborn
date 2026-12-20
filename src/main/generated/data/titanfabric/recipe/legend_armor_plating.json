@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "i": {
-      "item": "titanfabric:legend_ingot"
-    }
+    "i": "titanfabric:legend_ingot"
   },
   "pattern": [
     " i ",

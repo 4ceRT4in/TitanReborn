@@ -12,6 +12,7 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -28,10 +29,10 @@ import net.shirojr.titanfabric.init.TitanFabricRecipeSerializers;
 import java.util.List;
 
 public class DyeableRecipe extends NormalCraftingRecipe {
-    private final ItemStack dyeableResult;
+    private final ItemStackTemplate dyeableResult;
     private final List<Ingredient> dyeableIngredients;
 
-    public DyeableRecipe(String group, CraftingBookCategory category, ItemStack result, List<Ingredient> ingredients) {
+    public DyeableRecipe(String group, CraftingBookCategory category, ItemStackTemplate result, List<Ingredient> ingredients) {
         super(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(category, group));
         this.dyeableResult = result;
         this.dyeableIngredients = ingredients;
@@ -62,7 +63,7 @@ public class DyeableRecipe extends NormalCraftingRecipe {
 
         if (itemToDye.isEmpty() || dye.isEmpty()) return false;
 
-        return itemToDye.getItem() == this.dyeableResult.getItem();
+        return itemToDye.getItem() == this.dyeableResult.item().value();
     }
 
     @Override
@@ -85,7 +86,7 @@ public class DyeableRecipe extends NormalCraftingRecipe {
             return ItemStack.EMPTY;
         }
 
-        ItemStack result = this.dyeableResult.copy();
+        ItemStack result = this.dyeableResult.create();
         if(inputItem.get(TitanFabricDataComponents.BACKPACK_CONTENT) != null) {
             result.set(TitanFabricDataComponents.BACKPACK_CONTENT, inputItem.get(TitanFabricDataComponents.BACKPACK_CONTENT));
         }
@@ -113,13 +114,12 @@ public class DyeableRecipe extends NormalCraftingRecipe {
                 instance -> instance.group(
                         Codec.STRING.optionalFieldOf("group", "").forGetter(DyeableRecipe::group),
                         CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(DyeableRecipe::category),
-                        ItemStack.CODEC.fieldOf("result").forGetter(r -> r.dyeableResult),
+                        ItemStackTemplate.CODEC.fieldOf("result").forGetter(r -> r.dyeableResult),
                         Ingredient.CODEC.listOf().fieldOf("ingredients").flatXmap(ingredients -> {
-                            List<Ingredient> filtered = ingredients.stream().filter(i -> !i.isEmpty()).toList();
-                            if (filtered.size() != 2) {
+                            if (ingredients.size() != 2) {
                                 return DataResult.error(() -> "DyeableRecipe requires exactly 2 ingredients");
                             }
-                            return DataResult.success(filtered);
+                            return DataResult.success(ingredients);
                         }, DataResult::success).forGetter(r -> r.dyeableIngredients)
                 ).apply(instance, DyeableRecipe::new)
         );
@@ -136,7 +136,7 @@ public class DyeableRecipe extends NormalCraftingRecipe {
             for (int i = 0; i < size; i++) {
                 ingredients.add(Ingredient.CONTENTS_STREAM_CODEC.decode(buf));
             }
-            ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
+            ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(buf);
             return new DyeableRecipe(group, category, result, ingredients);
         }
 
@@ -147,7 +147,7 @@ public class DyeableRecipe extends NormalCraftingRecipe {
             for (Ingredient ingredient : recipe.dyeableIngredients) {
                 Ingredient.CONTENTS_STREAM_CODEC.encode(buf, ingredient);
             }
-            ItemStack.STREAM_CODEC.encode(buf, recipe.dyeableResult);
+            ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.dyeableResult);
         }
     }
 

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:legend_armor_plating_increased"
+        "recipes": "titanfabric:legend_armor_plating_increased"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

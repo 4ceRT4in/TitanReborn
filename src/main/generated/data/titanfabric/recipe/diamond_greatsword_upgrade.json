@@ -1,9 +1,5 @@
 {
   "type": "titanfabric:effect_upgrade",
-  "addition": {
-    "item": "titanfabric:essence"
-  },
-  "base": {
-    "item": "titanfabric:diamond_greatsword"
-  }
+  "addition": "titanfabric:essence",
+  "base": "titanfabric:diamond_greatsword"
 }

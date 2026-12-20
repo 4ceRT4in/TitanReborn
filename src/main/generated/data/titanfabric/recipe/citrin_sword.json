@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "#": {
-      "item": "titanfabric:sword_handle"
-    },
-    "X": {
-      "item": "titanfabric:citrin_shard"
-    }
+    "#": "titanfabric:sword_handle",
+    "X": "titanfabric:citrin_shard"
   },
   "pattern": [
     "X",

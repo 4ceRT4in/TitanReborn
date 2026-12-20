@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:ember_helmet"
+        "recipes": "titanfabric:ember_helmet"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

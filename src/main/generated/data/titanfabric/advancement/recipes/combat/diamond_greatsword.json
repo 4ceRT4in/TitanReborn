@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:diamond_greatsword"
+        "recipes": "titanfabric:diamond_greatsword"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

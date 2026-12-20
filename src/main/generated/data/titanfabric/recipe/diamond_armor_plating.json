@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "i": {
-      "item": "minecraft:diamond"
-    }
+    "i": "minecraft:diamond"
   },
   "pattern": [
     " i ",

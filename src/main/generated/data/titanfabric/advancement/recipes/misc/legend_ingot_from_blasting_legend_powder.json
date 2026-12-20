@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:legend_ingot_from_blasting_legend_powder"
+        "recipes": "titanfabric:legend_ingot_from_blasting_legend_powder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

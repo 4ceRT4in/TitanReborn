@@ -6,15 +6,9 @@
     "=#="
   ],
   "key": {
-    "=": {
-      "item": "titanfabric:citrin_shard"
-    },
-    "#": {
-      "item": "minecraft:gunpowder"
-    },
-    "B": {
-      "item": "minecraft:barrel"
-    }
+    "=": "titanfabric:citrin_shard",
+    "#": "minecraft:gunpowder",
+    "B": "minecraft:barrel"
   },
   "result": {
     "id": "titanfabric:citrin_barrel_bomb"

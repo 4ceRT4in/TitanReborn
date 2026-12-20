@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
@@ -22,13 +23,17 @@ import java.util.stream.Stream;
 public class ItemUpgradeRecipe extends SimpleSmithingRecipe {
     final Ingredient base;
     final Ingredient addition;
-    final ItemStack result;
+    final ItemStackTemplate result;
 
-    public ItemUpgradeRecipe(Ingredient base, Ingredient addition, ItemStack result) {
+    public ItemUpgradeRecipe(Ingredient base, Ingredient addition, ItemStackTemplate result) {
         super(new Recipe.CommonInfo(true));
         this.base = base;
         this.addition = addition;
         this.result = result;
+    }
+
+    public ItemUpgradeRecipe(Ingredient base, Ingredient addition, ItemStack result) {
+        this(base, addition, ItemStackTemplate.fromNonEmptyStack(result));
     }
 
     @Override
@@ -41,13 +46,14 @@ public class ItemUpgradeRecipe extends SimpleSmithingRecipe {
         if (!input.template().isEmpty() || !isBaseIngredient(input.base()) || !isAdditionIngredient(input.addition())) {
             return ItemStack.EMPTY;
         }
-        ItemStack output = input.base().transmuteCopy(this.result.getItem(), this.result.getCount());
-        output.applyComponents(this.result.getComponentsPatch());
+        ItemStack resultStack = this.result.create();
+        ItemStack output = input.base().transmuteCopy(resultStack.getItem(), resultStack.getCount());
+        output.applyComponents(resultStack.getComponentsPatch());
         return output;
     }
 
     public ItemStack getResultItem(HolderLookup.Provider registriesLookup) {
-        return this.result;
+        return this.result.create();
     }
 
     @Override
@@ -96,7 +102,7 @@ public class ItemUpgradeRecipe extends SimpleSmithingRecipe {
                 instance -> instance.group(
                                 Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
                                 Ingredient.CODEC.fieldOf("addition").forGetter(recipe -> recipe.addition),
-                                ItemStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
+                                ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
                         )
                         .apply(instance, ItemUpgradeRecipe::new)
         );
@@ -109,14 +115,14 @@ public class ItemUpgradeRecipe extends SimpleSmithingRecipe {
         private static ItemUpgradeRecipe read(RegistryFriendlyByteBuf buf) {
             Ingredient base = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
             Ingredient addition = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
-            ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
+            ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(buf);
             return new ItemUpgradeRecipe(base, addition, result);
         }
 
         private static void write(RegistryFriendlyByteBuf buf, ItemUpgradeRecipe recipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.base);
             Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.addition);
-            ItemStack.STREAM_CODEC.encode(buf, recipe.result);
+            ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.result);
         }
     }
 }

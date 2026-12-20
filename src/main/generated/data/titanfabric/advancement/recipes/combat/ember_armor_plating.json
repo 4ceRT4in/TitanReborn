@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:ember_armor_plating"
+        "recipes": "titanfabric:ember_armor_plating"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

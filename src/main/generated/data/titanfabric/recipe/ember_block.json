@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": {
-      "item": "titanfabric:ember_ingot"
-    }
+    "#": "titanfabric:ember_ingot"
   },
   "pattern": [
     "###",

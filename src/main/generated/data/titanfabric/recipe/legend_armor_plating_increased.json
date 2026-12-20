@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "i": {
-      "item": "titanfabric:legend_ingot"
-    },
-    "o": {
-      "item": "titanfabric:legend_armor_plating"
-    }
+    "i": "titanfabric:legend_ingot",
+    "o": "titanfabric:legend_armor_plating"
   },
   "pattern": [
     " i ",

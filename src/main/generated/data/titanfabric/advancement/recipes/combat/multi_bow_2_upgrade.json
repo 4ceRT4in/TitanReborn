@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:multi_bow_2_upgrade"
+        "recipes": "titanfabric:multi_bow_2_upgrade"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

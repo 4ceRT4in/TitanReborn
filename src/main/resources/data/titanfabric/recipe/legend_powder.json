@@ -1,21 +1,13 @@
 {
-    "type": "minecraft:crafting_shapeless",
-    "ingredients": [
-        {
-            "item": "minecraft:obsidian"
-        },
-        {
-            "item": "titanfabric:legend_crystal"
-        },
-        {
-            "item": "titanfabric:legend_crystal"
-        },
-        {
-            "item": "minecraft:diamond"
-        }
-    ],
-    "result": {
-        "id": "titanfabric:legend_powder",
-        "count": 1
-    }
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:obsidian",
+    "titanfabric:legend_crystal",
+    "titanfabric:legend_crystal",
+    "minecraft:diamond"
+  ],
+  "result": {
+    "id": "titanfabric:legend_powder",
+    "count": 1
+  }
 }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:ember_ingot_from_smelting_ember_shard"
+        "recipes": "titanfabric:ember_ingot_from_smelting_ember_shard"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

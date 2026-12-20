@@ -1,12 +1,8 @@
 {
   "type": "titanfabric:dyeable_recipe",
   "ingredients": [
-    {
-      "item": "titanfabric:parachute"
-    },
-    {
-      "tag": "titanfabric:dye"
-    }
+    "titanfabric:parachute",
+    "#titanfabric:dye"
   ],
   "result": {
     "count": 1,

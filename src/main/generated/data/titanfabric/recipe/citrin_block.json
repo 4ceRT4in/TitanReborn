@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": {
-      "item": "titanfabric:citrin_shard"
-    }
+    "#": "titanfabric:citrin_shard"
   },
   "pattern": [
     "###",

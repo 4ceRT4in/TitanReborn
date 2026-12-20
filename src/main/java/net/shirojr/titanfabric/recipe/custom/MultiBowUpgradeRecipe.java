@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
@@ -23,13 +24,17 @@ import java.util.stream.Stream;
 public class MultiBowUpgradeRecipe extends SimpleSmithingRecipe {
     final Ingredient base;
     final Ingredient addition;
-    final ItemStack result;
+    final ItemStackTemplate result;
 
-    public MultiBowUpgradeRecipe(Ingredient base, Ingredient addition, ItemStack result) {
+    public MultiBowUpgradeRecipe(Ingredient base, Ingredient addition, ItemStackTemplate result) {
         super(new Recipe.CommonInfo(true));
         this.base = base;
         this.addition = addition;
         this.result = result;
+    }
+
+    public MultiBowUpgradeRecipe(Ingredient base, Ingredient addition, ItemStack result) {
+        this(base, addition, ItemStackTemplate.fromNonEmptyStack(result));
     }
 
 
@@ -43,14 +48,15 @@ public class MultiBowUpgradeRecipe extends SimpleSmithingRecipe {
     public ItemStack assemble(SmithingRecipeInput input) {
         Optional<Integer> level = getValidLevel(input.base(), input.addition());
         if (level.isEmpty()) return ItemStack.EMPTY;
-        ItemStack itemStack = input.base().transmuteCopy(this.result.getItem(), this.result.getCount());
+        ItemStack resultStack = this.result.create();
+        ItemStack itemStack = input.base().transmuteCopy(resultStack.getItem(), resultStack.getCount());
         itemStack.set(TitanFabricDataComponents.MULTI_BOW_MAX_ARROWS_COUNT, level.get() + 1);
-        itemStack.applyComponents(this.result.getComponentsPatch());
+        itemStack.applyComponents(resultStack.getComponentsPatch());
         return itemStack;
     }
 
     public ItemStack getResultItem(HolderLookup.Provider registriesLookup) {
-        return this.result;
+        return this.result.create();
     }
 
     private static Optional<Integer> getValidLevel(ItemStack base, ItemStack addition) {
@@ -107,7 +113,7 @@ public class MultiBowUpgradeRecipe extends SimpleSmithingRecipe {
                 instance -> instance.group(
                                 Ingredient.CODEC.fieldOf("base").forGetter(recipe -> recipe.base),
                                 Ingredient.CODEC.fieldOf("addition").forGetter(recipe -> recipe.addition),
-                                ItemStack.CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
+                                ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.result)
                         )
                         .apply(instance, MultiBowUpgradeRecipe::new)
         );
@@ -120,14 +126,14 @@ public class MultiBowUpgradeRecipe extends SimpleSmithingRecipe {
         private static MultiBowUpgradeRecipe read(RegistryFriendlyByteBuf buf) {
             Ingredient ingredient2 = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
             Ingredient ingredient3 = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
-            ItemStack itemStack = ItemStack.STREAM_CODEC.decode(buf);
+            ItemStackTemplate itemStack = ItemStackTemplate.STREAM_CODEC.decode(buf);
             return new MultiBowUpgradeRecipe(ingredient2, ingredient3, itemStack);
         }
 
         private static void write(RegistryFriendlyByteBuf buf, MultiBowUpgradeRecipe recipe) {
             Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.base);
             Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.addition);
-            ItemStack.STREAM_CODEC.encode(buf, recipe.result);
+            ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.result);
         }
     }
 }

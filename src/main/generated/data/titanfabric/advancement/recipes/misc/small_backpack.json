@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:small_backpack"
+        "recipes": "titanfabric:small_backpack"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

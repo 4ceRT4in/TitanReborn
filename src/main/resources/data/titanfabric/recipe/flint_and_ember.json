@@ -1,17 +1,11 @@
 {
-    "type": "minecraft:crafting_shapeless",
-    "ingredients": [
-        {
-            "item": "titanfabric:ember_ingot"
-        },
-        {
-            "item": "minecraft:flint_and_steel"
-        },
-        {
-            "item": "minecraft:blaze_powder"
-        }
-    ],
-    "result": {
-        "id": "titanfabric:flint_and_ember"
-    }
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "titanfabric:ember_ingot",
+    "minecraft:flint_and_steel",
+    "minecraft:blaze_powder"
+  ],
+  "result": {
+    "id": "titanfabric:flint_and_ember"
+  }
 }

@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:essence"
+        "recipes": "titanfabric:essence"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

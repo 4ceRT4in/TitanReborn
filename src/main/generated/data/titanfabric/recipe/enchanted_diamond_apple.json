@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "titanfabric:diamond_apple"
-    },
-    "D": {
-      "item": "minecraft:diamond_block"
-    }
+    "A": "titanfabric:diamond_apple",
+    "D": "minecraft:diamond_block"
   },
   "pattern": [
     " D ",

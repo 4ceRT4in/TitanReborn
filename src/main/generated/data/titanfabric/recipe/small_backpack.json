@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "c": {
-      "item": "minecraft:iron_ingot"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "item": "minecraft:string"
-    },
-    "w": {
-      "tag": "minecraft:wool"
-    }
+    "c": "minecraft:iron_ingot",
+    "l": "minecraft:leather",
+    "s": "minecraft:string",
+    "w": "#minecraft:wool"
   },
   "pattern": [
     "sws",

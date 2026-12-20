@@ -1,16 +1,14 @@
 {
-    "type": "minecraft:crafting_shaped",
-    "pattern": [
-        "i",
-        "i"
-    ],
-    "key": {
-        "i": {
-            "item": "minecraft:iron_ingot"
-        }
-    },
-    "result": {
-        "id": "titanfabric:sword_handle",
-        "count": 1
-    }
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "i",
+    "i"
+  ],
+  "key": {
+    "i": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "titanfabric:sword_handle",
+    "count": 1
+  }
 }

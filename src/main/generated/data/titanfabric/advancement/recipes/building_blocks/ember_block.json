@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:ember_block"
+        "recipes": "titanfabric:ember_block"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

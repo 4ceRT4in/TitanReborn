@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:ember_shard_from_blasting_ember_ore"
+        "recipes": "titanfabric:ember_shard_from_blasting_ember_ore"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

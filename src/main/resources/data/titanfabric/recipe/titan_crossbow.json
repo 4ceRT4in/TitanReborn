@@ -1,11 +1,7 @@
 {
   "type": "titanfabric:item_upgrade",
-  "base": {
-    "item": "minecraft:crossbow"
-  },
-  "addition": {
-    "item": "titanfabric:legend_ingot"
-  },
+  "base": "minecraft:crossbow",
+  "addition": "titanfabric:legend_ingot",
   "result": {
     "id": "titanfabric:legend_crossbow",
     "count": 1

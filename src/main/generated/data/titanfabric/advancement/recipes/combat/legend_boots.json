@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:legend_boots"
+        "recipes": "titanfabric:legend_boots"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

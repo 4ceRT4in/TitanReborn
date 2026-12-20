@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "titanfabric:enchanted_diamond_apple"
+        "recipes": "titanfabric:enchanted_diamond_apple"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

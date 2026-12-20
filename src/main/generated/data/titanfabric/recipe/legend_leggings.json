@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "E": {
-      "item": "titanfabric:legend_crystal"
-    },
-    "X": {
-      "item": "titanfabric:legend_ingot"
-    }
+    "E": "titanfabric:legend_crystal",
+    "X": "titanfabric:legend_ingot"
   },
   "pattern": [
     "XXX",
