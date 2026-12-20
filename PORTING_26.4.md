@@ -1,5 +1,12 @@
 # Titan Reborn: Port von Minecraft 1.21.1 auf 26.4
 
+## Fortsetzung 2026-12-20: Farbige Glints und Legend-Rüstung
+
+- Die sechs vorhandenen farbigen Glint-Texturen werden in der 26.4-Render-Pipeline wieder verwendet. Item-Renderzustände speichern die Farbe pro Stack; der spätere Renderauftrag übernimmt sie, bevor die Vanilla-Glint-Pipeline mit ersetztem `GlintSampler` ausgeführt wird. Das deckt normale und spezielle Item-Quads, Schild-/Spezialmodelle und Rüstung einschließlich Trims ab. Nicht betroffene Items behalten den Vanilla-Glint.
+- Die bisherigen Farbregeln gelten weiter: übermächtige Verzauberungen und Bücher orange, Plattierungen gelb/blau/rot/schwarz/cyan.
+- Der Clientstart mit den neuen Mixins und der vollständige Gradle-Build waren erfolgreich. Ein vorübergehender Start-Smoketest erzeugte außerdem einen orange gefärbten Item-RenderType über die neuen Mixins und erreichte den geladenen Item-Atlas ohne Ausnahme; der Testaufruf wurde danach entfernt. Eine Sichtprüfung der sechs Farben auf allen Item- und Rüstungskontexten steht noch aus.
+- Ein beim Testen beobachteter `Network Protocol Error` hatte die Ursache `ItemStack.getDamageValue: 0 > -16`: `humanoidArmor` hatte den negativen Haltbarkeitsmultiplikator der unzerstörbaren Legend-Rüstung in `MAX_DAMAGE` übernommen. Der Multiplikator ist jetzt positiv; `UNBREAKABLE` bleibt auf allen Legend-Rüstungsteilen gesetzt. Nach dem Fix startete der Client erneut und betrat die Testwelt ohne diesen Fehler; ein erneuter Benutzungstest der Brustplatte steht noch aus.
+
 ## Fortsetzung 2026-12-20: Namen, Spezialbuch und Speere
 
 - Block-Items verwenden wieder die `block.titanfabric.*`-Übersetzungsschlüssel. Alle 11 registrierten Block-IDs besitzen einen solchen Eintrag in `en_us.json`.

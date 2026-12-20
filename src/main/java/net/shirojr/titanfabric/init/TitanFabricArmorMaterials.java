@@ -48,9 +48,11 @@ public interface TitanFabricArmorMaterials {
             30
     );
 
+    // humanoidArmor derives MAX_DAMAGE from this multiplier. A negative value
+    // crashes ItemStack.getDamageValue; LegendArmorItem supplies UNBREAKABLE.
     CustomArmorMaterial LEGEND = new CustomArmorMaterial(
             register(
-                    "legend", -1,
+                    "legend", 1,
                     Map.of(
                             ArmorType.HELMET, 3,
                             ArmorType.CHESTPLATE, 8,
@@ -61,7 +63,7 @@ public interface TitanFabricArmorMaterials {
                     25, 3.0f, 0.0f,
                     repairTag("legend")
             ),
-            -1
+            1
     );
 
 
