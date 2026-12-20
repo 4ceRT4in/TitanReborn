@@ -1,5 +1,13 @@
 # Titan Reborn: Port von Minecraft 1.21.1 auf 26.4
 
+## Fortsetzung 2026-12-20: Dynamische Itemmodelle
+
+- Die 29 registrierten Items mit alten Modell-Overrides haben jetzt `minecraft:select`-Definitionen unter `assets/titanfabric/items/`. Eine neue clientseitige 26.4-Modelleigenschaft wertet die geordneten Varianten aus; die zuletzt passende Variante gewinnt wie bisher. Sie berücksichtigt Waffeneffekt und Stärke, Speerwurf, Bogen-Auszug und -Pfeilzahl, ausgewählten Effektpfeil, Armbrustladung und -projektil, Schildblocken, Rucksack-/Fallschirmfarbe und Potion-Bundle-Inhalt.
+- Die 321 von diesen Definitionen referenzierten Basis- und Zustandsmodelle sowie ihre eigenen Texturen sind vorhanden. Die Fallschirmvarianten verwenden jetzt einheitlich den Block-Atlas. Die drei blockierenden Schildmodelle haben eine Partikeltextur. Die geladenen Armbrust-Projektilmodelle nutzen wieder die eigene Farbquelle.
+- Die alten `overrides` in den Modelldateien bleiben als 1.21-Referenz enthalten; in 26.4 sind die Definitionen unter `items/` maßgeblich. Fünf ältere Modelldateien ohne aktuell registriertes Item wurden nicht zu Item-Definitionen gemacht.
+- Prüfung: `gradlew build` erfolgreich; alle 29 Definitionen enthalten die bisherigen Varianten in unveränderter Reihenfolge, die 26.4-JAR enthält weiterhin 69 Item-Definitionen. Ein Clientstart mit getrenntem Spielverzeichnis erreichte den geladenen Item-Atlas ohne Modell-Bake- oder fehlende-Textur-Meldungen. Die bekannte HTTP-401-Meldung des Entwicklungsaccounts betrifft weiterhin den Online-Dienst.
+- Ein visueller Vergleich aller Varianten im Inventar und beim Benutzen steht noch aus. Farbige Glints, die eigenen Vanilla-Trank-/Buchvarianten und die übrige Feature-Regression bleiben offen. EMI bleibt nach Nutzerentscheidung ausgesetzt.
+
 ## Fortsetzung 2026-12-20: Item-Texturen
 
 - Seit dem letzten Protokoll wurden der Start bis ins Hauptmenü (`582a3bf`), die Welterstellung und der Welteintritt (`d5f62f5`) sowie die Befehlssynchronisierung und Block-Lootdaten (`ce8b496`) repariert. Eine 26.4-Einzelspielerwelt wurde geöffnet; das ist noch kein vollständiger Feature- oder Datenkompatibilitätstest.

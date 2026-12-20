@@ -1,6 +1,154 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/ember_greatsword"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "effect": 0.1,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/blind1_ember_greatsword"
+      },
+      {
+        "predicate": {
+          "effect": 0.2,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/fire1_ember_greatsword"
+      },
+      {
+        "predicate": {
+          "effect": 0.3,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/poison1_ember_greatsword"
+      },
+      {
+        "predicate": {
+          "effect": 0.4,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/weak1_ember_greatsword"
+      },
+      {
+        "predicate": {
+          "effect": 0.5,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/wither1_ember_greatsword"
+      },
+      {
+        "predicate": {
+          "effect": 0.1,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/blind2_ember_greatsword"
+      },
+      {
+        "predicate": {
+          "effect": 0.2,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/fire2_ember_greatsword"
+      },
+      {
+        "predicate": {
+          "effect": 0.3,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/poison2_ember_greatsword"
+      },
+      {
+        "predicate": {
+          "effect": 0.4,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/weak2_ember_greatsword"
+      },
+      {
+        "predicate": {
+          "effect": 0.5,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/wither2_ember_greatsword"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/blind1_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/blind1_ember_greatsword"
+        }
+      },
+      {
+        "when": "titanfabric:item/fire1_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/fire1_ember_greatsword"
+        }
+      },
+      {
+        "when": "titanfabric:item/poison1_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/poison1_ember_greatsword"
+        }
+      },
+      {
+        "when": "titanfabric:item/weak1_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/weak1_ember_greatsword"
+        }
+      },
+      {
+        "when": "titanfabric:item/wither1_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/wither1_ember_greatsword"
+        }
+      },
+      {
+        "when": "titanfabric:item/blind2_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/blind2_ember_greatsword"
+        }
+      },
+      {
+        "when": "titanfabric:item/fire2_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/fire2_ember_greatsword"
+        }
+      },
+      {
+        "when": "titanfabric:item/poison2_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/poison2_ember_greatsword"
+        }
+      },
+      {
+        "when": "titanfabric:item/weak2_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/weak2_ember_greatsword"
+        }
+      },
+      {
+        "when": "titanfabric:item/wither2_ember_greatsword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/wither2_ember_greatsword"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/ember_greatsword"
+    }
   }
 }

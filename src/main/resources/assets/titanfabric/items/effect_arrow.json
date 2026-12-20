@@ -1,6 +1,79 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/effect_arrow"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "effect": 0.1
+        },
+        "model": "titanfabric:item/blindness_arrow"
+      },
+      {
+        "predicate": {
+          "effect": 0.2
+        },
+        "model": "titanfabric:item/fire_arrow"
+      },
+      {
+        "predicate": {
+          "effect": 0.3
+        },
+        "model": "titanfabric:item/poison_arrow"
+      },
+      {
+        "predicate": {
+          "effect": 0.4
+        },
+        "model": "titanfabric:item/weakness_arrow"
+      },
+      {
+        "predicate": {
+          "effect": 0.5
+        },
+        "model": "titanfabric:item/wither_arrow"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/blindness_arrow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/blindness_arrow"
+        }
+      },
+      {
+        "when": "titanfabric:item/fire_arrow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/fire_arrow"
+        }
+      },
+      {
+        "when": "titanfabric:item/poison_arrow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/poison_arrow"
+        }
+      },
+      {
+        "when": "titanfabric:item/weakness_arrow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/weakness_arrow"
+        }
+      },
+      {
+        "when": "titanfabric:item/wither_arrow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/wither_arrow"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/effect_arrow"
+    }
   }
 }

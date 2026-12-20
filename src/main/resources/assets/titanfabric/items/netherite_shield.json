@@ -1,6 +1,27 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/netherite_shield"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "blocking": 1
+        },
+        "model": "titanfabric:item/netherite_shield_blocking"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/netherite_shield_blocking",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/netherite_shield_blocking"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/netherite_shield"
+    }
   }
 }

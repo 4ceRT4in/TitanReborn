@@ -16,6 +16,7 @@ import net.shirojr.titanfabric.event.TitanFabricEvents;
 import net.shirojr.titanfabric.init.TitanFabricBlocks;
 import net.shirojr.titanfabric.init.TitanFabricEntities;
 import net.shirojr.titanfabric.network.TitanFabricS2CNetworking;
+import net.shirojr.titanfabric.render.model.TitanItemModelVariants;
 import net.shirojr.titanfabric.init.TitanFabricScreenHandlers;
 import net.shirojr.titanfabric.screen.custom.BackPackItemScreen;
 import net.shirojr.titanfabric.screen.custom.DiamondFurnaceScreen;
@@ -32,6 +33,7 @@ public class TitanFabricClient implements ClientModInitializer {
         TitanFabricEvents.registerClientEvents();
         TitanFabricKeyBinds.register();
         TitanFabricColorProviders.register();
+        TitanItemModelVariants.register();
 
         TitanFabricS2CNetworking.initialize();
 

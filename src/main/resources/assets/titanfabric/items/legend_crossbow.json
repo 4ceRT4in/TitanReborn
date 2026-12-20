@@ -1,6 +1,128 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/legend_crossbow"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "pulling": 1
+        },
+        "model": "titanfabric:item/legend_crossbow_pulling_0"
+      },
+      {
+        "predicate": {
+          "pulling": 1,
+          "pull": 0.58
+        },
+        "model": "titanfabric:item/legend_crossbow_pulling_1"
+      },
+      {
+        "predicate": {
+          "pulling": 1,
+          "pull": 1.0
+        },
+        "model": "titanfabric:item/legend_crossbow_pulling_2"
+      },
+      {
+        "predicate": {
+          "charged": 0.1
+        },
+        "model": "titanfabric:item/legend_crossbow_spectral_arrow"
+      },
+      {
+        "predicate": {
+          "charged": 0.2
+        },
+        "model": "titanfabric:item/legend_crossbow_potion"
+      },
+      {
+        "predicate": {
+          "charged": 1
+        },
+        "model": "titanfabric:item/legend_crossbow_arrow"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/legend_crossbow_pulling_0",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/legend_crossbow_pulling_0"
+        }
+      },
+      {
+        "when": "titanfabric:item/legend_crossbow_pulling_1",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/legend_crossbow_pulling_1"
+        }
+      },
+      {
+        "when": "titanfabric:item/legend_crossbow_pulling_2",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/legend_crossbow_pulling_2"
+        }
+      },
+      {
+        "when": "titanfabric:item/legend_crossbow_spectral_arrow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/legend_crossbow_spectral_arrow",
+          "tints": [
+            {
+              "type": "titanfabric:crossbow_projectile",
+              "layer": 0
+            },
+            {
+              "type": "titanfabric:crossbow_projectile",
+              "layer": 1
+            }
+          ]
+        }
+      },
+      {
+        "when": "titanfabric:item/legend_crossbow_potion",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/legend_crossbow_potion",
+          "tints": [
+            {
+              "type": "titanfabric:crossbow_projectile",
+              "layer": 0
+            },
+            {
+              "type": "titanfabric:crossbow_projectile",
+              "layer": 1
+            },
+            {
+              "type": "titanfabric:crossbow_projectile",
+              "layer": 2
+            }
+          ]
+        }
+      },
+      {
+        "when": "titanfabric:item/legend_crossbow_arrow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/legend_crossbow_arrow",
+          "tints": [
+            {
+              "type": "titanfabric:crossbow_projectile",
+              "layer": 0
+            },
+            {
+              "type": "titanfabric:crossbow_projectile",
+              "layer": 1
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/legend_crossbow"
+    }
   }
 }

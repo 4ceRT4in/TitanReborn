@@ -1,6 +1,27 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/potion_bundle"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "filled": 1E-07
+        },
+        "model": "titanfabric:item/potion_bundle_filled"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/potion_bundle_filled",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/potion_bundle_filled"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/potion_bundle"
+    }
   }
 }

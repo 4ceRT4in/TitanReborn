@@ -1,6 +1,79 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/essence"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "effect": 0.1
+        },
+        "model": "titanfabric:item/blindness_essence"
+      },
+      {
+        "predicate": {
+          "effect": 0.2
+        },
+        "model": "titanfabric:item/fire_essence"
+      },
+      {
+        "predicate": {
+          "effect": 0.3
+        },
+        "model": "titanfabric:item/poison_essence"
+      },
+      {
+        "predicate": {
+          "effect": 0.4
+        },
+        "model": "titanfabric:item/weakness_essence"
+      },
+      {
+        "predicate": {
+          "effect": 0.5
+        },
+        "model": "titanfabric:item/wither_essence"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/blindness_essence",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/blindness_essence"
+        }
+      },
+      {
+        "when": "titanfabric:item/fire_essence",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/fire_essence"
+        }
+      },
+      {
+        "when": "titanfabric:item/poison_essence",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/poison_essence"
+        }
+      },
+      {
+        "when": "titanfabric:item/weakness_essence",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/weakness_essence"
+        }
+      },
+      {
+        "when": "titanfabric:item/wither_essence",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/wither_essence"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/essence"
+    }
   }
 }

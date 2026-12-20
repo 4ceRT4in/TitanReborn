@@ -1,6 +1,154 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/legend_sword"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "effect": 0.1,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/blind1_legend_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.2,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/fire1_legend_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.3,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/poison1_legend_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.4,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/weak1_legend_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.5,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/wither1_legend_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.1,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/blind2_legend_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.2,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/fire2_legend_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.3,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/poison2_legend_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.4,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/weak2_legend_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.5,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/wither2_legend_sword"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/blind1_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/blind1_legend_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/fire1_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/fire1_legend_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/poison1_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/poison1_legend_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/weak1_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/weak1_legend_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/wither1_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/wither1_legend_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/blind2_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/blind2_legend_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/fire2_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/fire2_legend_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/poison2_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/poison2_legend_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/weak2_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/weak2_legend_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/wither2_legend_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/wither2_legend_sword"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/legend_sword"
+    }
   }
 }

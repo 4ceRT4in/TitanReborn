@@ -1,6 +1,209 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/parachute"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "red": 1.0
+        },
+        "model": "titanfabric:item/parachute_red"
+      },
+      {
+        "predicate": {
+          "orange": 1.0
+        },
+        "model": "titanfabric:item/parachute_orange"
+      },
+      {
+        "predicate": {
+          "blue": 1.0
+        },
+        "model": "titanfabric:item/parachute_blue"
+      },
+      {
+        "predicate": {
+          "gray": 1.0
+        },
+        "model": "titanfabric:item/parachute_gray"
+      },
+      {
+        "predicate": {
+          "lime": 1.0
+        },
+        "model": "titanfabric:item/parachute_lime"
+      },
+      {
+        "predicate": {
+          "pink": 1.0
+        },
+        "model": "titanfabric:item/parachute_pink"
+      },
+      {
+        "predicate": {
+          "purple": 1.0
+        },
+        "model": "titanfabric:item/parachute_purple"
+      },
+      {
+        "predicate": {
+          "light_blue": 1.0
+        },
+        "model": "titanfabric:item/parachute_light_blue"
+      },
+      {
+        "predicate": {
+          "light_gray": 1.0
+        },
+        "model": "titanfabric:item/parachute_light_gray"
+      },
+      {
+        "predicate": {
+          "yellow": 1.0
+        },
+        "model": "titanfabric:item/parachute_yellow"
+      },
+      {
+        "predicate": {
+          "magenta": 1.0
+        },
+        "model": "titanfabric:item/parachute_magenta"
+      },
+      {
+        "predicate": {
+          "cyan": 1.0
+        },
+        "model": "titanfabric:item/parachute_cyan"
+      },
+      {
+        "predicate": {
+          "brown": 1.0
+        },
+        "model": "titanfabric:item/parachute_brown"
+      },
+      {
+        "predicate": {
+          "green": 1.0
+        },
+        "model": "titanfabric:item/parachute_green"
+      },
+      {
+        "predicate": {
+          "black": 1.0
+        },
+        "model": "titanfabric:item/parachute_black"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/parachute_red",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_red"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_orange",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_orange"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_blue"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_gray",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_gray"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_lime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_lime"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_pink",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_pink"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_purple",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_purple"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_light_blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_light_blue"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_light_gray",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_light_gray"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_yellow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_yellow"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_magenta",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_magenta"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_cyan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_cyan"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_brown",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_brown"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_green",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_green"
+        }
+      },
+      {
+        "when": "titanfabric:item/parachute_black",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/parachute_black"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/parachute"
+    }
   }
 }

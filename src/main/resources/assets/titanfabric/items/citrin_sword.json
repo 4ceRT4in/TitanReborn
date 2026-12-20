@@ -1,6 +1,154 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/citrin_sword"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "effect": 0.1,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/blind1_citrin_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.2,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/fire1_citrin_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.3,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/poison1_citrin_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.4,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/weak1_citrin_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.5,
+          "strength": 0.1
+        },
+        "model": "titanfabric:item/wither1_citrin_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.1,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/blind2_citrin_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.2,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/fire2_citrin_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.3,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/poison2_citrin_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.4,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/weak2_citrin_sword"
+      },
+      {
+        "predicate": {
+          "effect": 0.5,
+          "strength": 0.2
+        },
+        "model": "titanfabric:item/wither2_citrin_sword"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/blind1_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/blind1_citrin_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/fire1_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/fire1_citrin_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/poison1_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/poison1_citrin_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/weak1_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/weak1_citrin_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/wither1_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/wither1_citrin_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/blind2_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/blind2_citrin_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/fire2_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/fire2_citrin_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/poison2_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/poison2_citrin_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/weak2_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/weak2_citrin_sword"
+        }
+      },
+      {
+        "when": "titanfabric:item/wither2_citrin_sword",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/wither2_citrin_sword"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/citrin_sword"
+    }
   }
 }

@@ -1,6 +1,222 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "titanfabric:item/big_backpack"
+    "type": "minecraft:select",
+    "property": "titanfabric:model_variants",
+    "variants": [
+      {
+        "predicate": {
+          "red": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_red"
+      },
+      {
+        "predicate": {
+          "orange": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_orange"
+      },
+      {
+        "predicate": {
+          "blue": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_blue"
+      },
+      {
+        "predicate": {
+          "gray": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_gray"
+      },
+      {
+        "predicate": {
+          "lime": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_lime"
+      },
+      {
+        "predicate": {
+          "pink": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_pink"
+      },
+      {
+        "predicate": {
+          "purple": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_purple"
+      },
+      {
+        "predicate": {
+          "light_blue": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_light_blue"
+      },
+      {
+        "predicate": {
+          "light_gray": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_light_gray"
+      },
+      {
+        "predicate": {
+          "yellow": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_yellow"
+      },
+      {
+        "predicate": {
+          "magenta": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_magenta"
+      },
+      {
+        "predicate": {
+          "cyan": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_cyan"
+      },
+      {
+        "predicate": {
+          "brown": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_brown"
+      },
+      {
+        "predicate": {
+          "green": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_green"
+      },
+      {
+        "predicate": {
+          "black": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_black"
+      },
+      {
+        "predicate": {
+          "white": 1.0
+        },
+        "model": "titanfabric:item/backpack_big_white"
+      }
+    ],
+    "cases": [
+      {
+        "when": "titanfabric:item/backpack_big_red",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_red"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_orange",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_orange"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_blue"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_gray",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_gray"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_lime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_lime"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_pink",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_pink"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_purple",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_purple"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_light_blue",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_light_blue"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_light_gray",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_light_gray"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_yellow",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_yellow"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_magenta",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_magenta"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_cyan",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_cyan"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_brown",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_brown"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_green",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_green"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_black",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_black"
+        }
+      },
+      {
+        "when": "titanfabric:item/backpack_big_white",
+        "model": {
+          "type": "minecraft:model",
+          "model": "titanfabric:item/backpack_big_white"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "titanfabric:item/big_backpack"
+    }
   }
 }
